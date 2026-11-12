@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第8回 設計論 - オブジェクト指向設計論</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Zen Maru Gothic"', 'sans-serif'] },
+          colors: { slate: { 700: '#334155' } },
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+    
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: #334155;
+      margin: 0;
+      padding: 0;
+    }
+    
+    p {
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+    
+    h1, h2, h3 {
+      letter-spacing: -0.05em;
+    }
+
+    .highlight {
+      background: linear-gradient(transparent 60%, #fef08a 40%);
+      font-weight: 700;
+      padding: 0 0.2rem;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      transition: all 0.3s ease;
+    }
+
+    .glass:hover {
+      box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    ruby {
+      ruby-position: over;
+      ruby-align: center;
+    }
+
+    rt {
+      font-size: 0.65em;
+      color: #64748b;
+      font-weight: normal;
+      transform: translateY(2px);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    @keyframes float-slow {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+    
+    @keyframes fade-in {
+      0% { opacity: 0; transform: translateY(25px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.9); opacity: 0; }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-float-slow { animation: float-slow 10s ease-in-out infinite; }
+    .animate-fade-in { animation: fade-in 0.8s ease-out forwards; }
+    .animate-pop { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #fcd34d;
+      animation: confetti-fall 2s linear forwards;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen">
+  
+  <!-- 背景アニメーション -->
+  <div class="fixed inset-0 z-[-1] overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100">
+    <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-float-slow"></div>
+    <div class="absolute top-[20%] right-[-10%] w-[40vw] h-[40vw] bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-float-slow" style="animation-delay: 3s"></div>
+    <div class="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] bg-sky-200 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-float-slow" style="animation-delay: 5s"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <!-- 依存関係 -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Babelの設定：組み込みのReactプリセットを直接参照してクラシックモードを適用 -->
+  <script>
+    Babel.registerPreset('react-classic', {
+      presets: [
+        [Babel.availablePresets['react'], { runtime: 'classic' }]
+      ]
+    });
+  </script>
+
+  <!-- アプリケーションコード -->
+  <script type="text/babel" data-presets="react-classic">
+    /** @jsx React.createElement */
+    const { useState, useEffect, useRef } = React;
+
+    // --- アイコンコンポーネント (Lucide風 SVG) ---
+    const IconFolder = ({ className = "w-6 h-6" }) => (
+      <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+    );
+    const IconArrowDownCircle = ({ className = "w-6 h-6" }) => (
+      <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg>
+    );
+    const IconEdit = ({ className = "w-6 h-6" }) => (
+      <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+    );
+    const IconUsers = ({ className = "w-6 h-6" }) => (
+      <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+    );
+    const IconFingerprint = ({ className = "w-6 h-6" }) => (
+      <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12C2 6.48 6.48 2 12 2s10 4.48 10 10"></path><path d="M5 12c0-3.87 3.13-7 7-7s7 3.13 7 7"></path><path d="M8 12c0-2.21 1.79-4 4-4s4 1.79 4 4"></path><path d="M11 12c0-.55.45-1 1-1s1 .45 1 1"></path></svg>
+    );
+    const IconLightbulb = ({ className = "w-5 h-5" }) => (
+      <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2v1"></path><path d="M12 7a5 5 0 1 0 0 10v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1a5 5 0 1 0 4-10z"></path></svg>
+    );
+
+    // --- 汎用コンポーネント ---
+    const Ruby = ({ text, furi }) => (
+      <ruby>{text}<rt>{furi}</rt></ruby>
+    );
+
+    const Confetti = ({ active }) => {
+      if (!active) return null;
+      return (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-50 flex justify-center">
+          {[...Array(30)].map((_, i) => {
+            const colors = ['#fcd34d', '#f472b6', '#60a5fa', '#34d399'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            return (
+              <div key={i} className="confetti" style={{
+                left: `${Math.random() * 100}%`,
+                backgroundColor: color,
+                animationDelay: `${Math.random() * 0.5}s`,
+                animationDuration: `${1 + Math.random()}s`
+              }}></div>
+            )
+          })}
+        </div>
+      );
+    };
+
+    const Accordion = ({ title, children }) => {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <div className="mt-8 border border-white/60 rounded-xl overflow-hidden bg-white/40 backdrop-blur-sm transition-all shadow-sm">
+          <button onClick={() => setIsOpen(!isOpen)} className="w-full p-4 text-left font-bold flex justify-between items-center hover:bg-white/50 transition-colors text-slate-700">
+            <span className="flex items-center gap-2">
+              <IconLightbulb className="text-amber-500 animate-float" />
+              豆知識：{title}
+            </span>
+            <svg className={`w-5 h-5 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+          </button>
+          <div className={`transition-all duration-300 ease-in-out ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}>
+            <div className="p-5 border-t border-white/50 text-sm leading-relaxed text-slate-600 bg-white/20">
+              {children}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const Quiz = ({ question, options, answerIndex, explanation }) => {
+      const [selected, setSelected] = useState(null);
+      const isCorrect = selected === answerIndex;
+
+      return (
+        <div className="mt-8 p-6 bg-white/50 rounded-2xl border border-white/60 shadow-sm">
+          <h3 className="font-bold text-lg mb-4 flex items-center gap-2 text-slate-700">
+            <span className="bg-indigo-100 text-indigo-600 p-1.5 rounded-lg"><IconEdit className="w-5 h-5" /></span>
+            理解度チェック！
+          </h3>
+          <p className="mb-5 font-medium text-slate-700">{question}</p>
+          <div className="space-y-3">
+            {options.map((opt, i) => {
+              let btnClass = "w-full text-left p-4 rounded-xl transition-all font-medium border-2 ";
+              if (selected === null) {
+                btnClass += "bg-white border-transparent hover:border-indigo-200 hover:bg-indigo-50 hover:shadow-md";
+              } else if (i === answerIndex) {
+                btnClass += "bg-green-50 border-green-400 text-green-700 shadow-sm";
+              } else if (selected === i) {
+                btnClass += "bg-red-50 border-red-300 text-red-600 opacity-80";
+              } else {
+                btnClass += "bg-white/50 border-transparent opacity-50";
+              }
+
+              return (
+                <button 
+                  key={i}
+                  disabled={selected !== null}
+                  onClick={() => setSelected(i)}
+                  className={btnClass}
+                >
+                  <span className="mr-2 inline-block w-6 text-center text-sm font-bold opacity-60">{i + 1}.</span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+          {selected !== null && (
+            <div className={`mt-5 p-5 rounded-xl animate-fade-in flex gap-4 ${isCorrect ? 'bg-green-100/80 text-green-800' : 'bg-orange-100/80 text-orange-800'}`}>
+              <div className="text-3xl">{isCorrect ? '🎉' : '💡'}</div>
+              <div>
+                <p className="font-bold mb-1 text-lg">{isCorrect ? '大正解！' : '惜しい！'}</p>
+                <p className="text-sm leading-relaxed">{explanation}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const Section = ({ title, colorTheme, icon: Icon, children }) => {
+      const themes = {
+        blue: 'from-blue-50/80 to-sky-100/80 border-blue-200 icon-blue',
+        green: 'from-emerald-50/80 to-green-100/80 border-green-200 icon-green',
+        orange: 'from-orange-50/80 to-amber-100/80 border-orange-200 icon-orange',
+        purple: 'from-purple-50/80 to-fuchsia-100/80 border-purple-200 icon-purple',
+        pink: 'from-pink-50/80 to-rose-100/80 border-pink-200 icon-pink',
+      };
+      
+      const iconColors = {
+        blue: 'text-blue-500 bg-blue-100',
+        green: 'text-emerald-500 bg-emerald-100',
+        orange: 'text-orange-500 bg-orange-100',
+        purple: 'text-purple-500 bg-purple-100',
+        pink: 'text-pink-500 bg-pink-100',
+      };
+
+      return (
+        <section className={`glass w-full max-w-4xl mx-auto my-16 p-6 md:p-10 animate-fade-in relative overflow-hidden bg-gradient-to-br ${themes[colorTheme]}`}>
+          <div className="flex items-center gap-4 mb-8">
+            <div className={`p-3 rounded-2xl shadow-sm ${iconColors[colorTheme]}`}>
+               <Icon className="w-8 h-8" />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-800">{title}</h2>
+          </div>
+          <div className="space-y-6 text-slate-700 text-lg">
+            {children}
+          </div>
+        </section>
+      );
+    };
+
+    // --- シミュレーターコンポーネント ---
+
+    // 1. パッケージ整理シミュレーター
+    const SimulatorPackage = () => {
+      const [files, setFiles] = useState(1);
+      const isGoal = files === 100;
+
+      return (
+        <div className="mt-8 p-6 bg-white/60 rounded-2xl border border-blue-100 shadow-inner relative overflow-hidden">
+          <Confetti active={isGoal} />
+          <h3 className="font-bold text-blue-800 mb-4 text-center">体験：文化祭の出し物フォルダ整理</h3>
+          <p className="text-sm text-center mb-6">スライダーを動かして、全クラスのファイルをパッケージに整理しよう！</p>
+          
+          <div className="mb-8">
+            <input 
+              type="range" min="1" max="100" value={files} 
+              onChange={(e) => setFiles(parseInt(e.target.value))}
+              className="w-full h-3 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-500"
+            />
+          </div>
+          
+          <div className="flex justify-between items-end h-32 mb-4 border-b-2 border-blue-200 pb-2 relative">
+            <div className="w-1/3 flex flex-col items-center justify-end h-full transition-all duration-300" style={{ height: `${Math.max(10, 100 - files)}%` }}>
+              <div className="w-full bg-slate-300 rounded-t-lg h-full opacity-80 flex items-center justify-center text-xs text-white overflow-hidden">未整理</div>
+              <span className="text-xs mt-1 font-bold">バラバラ</span>
+            </div>
+            <div className="w-1/3 flex flex-col items-center justify-end h-full transition-all duration-500" style={{ height: `${files}%` }}>
+              <div className="w-full bg-blue-400 rounded-t-lg h-full shadow-lg flex items-center justify-center text-xs text-white overflow-hidden font-bold">
+                {files > 20 && '1年A組.pkg'}
+              </div>
+              <span className="text-xs mt-1 font-bold text-blue-700">整理済み</span>
+            </div>
+          </div>
+          
+          {isGoal && (
+            <div className="absolute inset-0 bg-blue-500/90 flex flex-col items-center justify-center text-white animate-pop rounded-2xl">
+              <IconFolder className="w-16 h-16 mb-2 animate-float" />
+              <h4 className="text-2xl font-bold">整理完了！</h4>
+              <p className="text-sm">パッケージ化で名前の衝突も防げました！</p>
+              <button onClick={() => setFiles(1)} className="mt-4 px-4 py-2 bg-white text-blue-600 rounded-full text-sm font-bold shadow-lg hover:scale-105 transition-transform">もう一度</button>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // 2. 継承シミュレーター
+    const SimulatorInherit = () => {
+      const [exp, setExp] = useState(0);
+      const isLeader = exp >= 100;
+
+      return (
+        <div className="mt-8 p-6 bg-white/60 rounded-2xl border border-emerald-100 shadow-inner relative overflow-hidden">
+          <Confetti active={isLeader} />
+          <h3 className="font-bold text-emerald-800 mb-4 text-center">体験：アルバイトの役職クラス拡張</h3>
+          <p className="text-sm text-center mb-6">バイトの経験値を貯めて、「基本スタッフ」クラスを拡張しよう！</p>
+          
+          <div className="mb-6 flex items-center gap-4">
+            <span className="text-sm font-bold text-slate-500">経験値</span>
+            <input 
+              type="range" min="0" max="100" value={exp} 
+              onChange={(e) => setExp(parseInt(e.target.value))}
+              className="flex-1 h-4 bg-emerald-100 rounded-full appearance-none cursor-pointer accent-emerald-500"
+            />
+            <span className="text-sm font-bold w-12 text-right">{exp}/100</span>
+          </div>
+
+          <div className="flex gap-4 items-stretch h-40">
+            <div className="flex-1 bg-white rounded-xl p-4 border-2 border-slate-200 flex flex-col justify-center items-center shadow-sm">
+              <h4 className="font-bold text-slate-700 mb-2">class Staff</h4>
+              <ul className="text-xs space-y-1 text-slate-500 text-left w-full pl-4 list-disc">
+                <li>挨拶する()</li>
+                <li>レジ打ち()</li>
+                <li>時給: 1000円</li>
+              </ul>
+            </div>
+            
+            <div className="flex items-center justify-center w-12">
+              <div className={`transition-all duration-500 ${isLeader ? 'text-emerald-500 scale-125' : 'text-slate-300'}`}>
+                <IconArrowDownCircle className="w-8 h-8 -rotate-90 md:rotate-0" />
+                <span className="text-[10px] font-bold block text-center mt-1 text-emerald-600">{isLeader ? 'extends' : ''}</span>
+              </div>
+            </div>
+
+            <div className={`flex-1 rounded-xl p-4 border-2 transition-all duration-700 flex flex-col justify-center items-center ${isLeader ? 'bg-emerald-50 border-emerald-400 shadow-lg scale-105' : 'bg-slate-50 border-slate-200 opacity-40'}`}>
+              <h4 className={`font-bold mb-2 ${isLeader ? 'text-emerald-700' : 'text-slate-400'}`}>class Leader extends Staff</h4>
+              <ul className={`text-xs space-y-1 text-left w-full pl-4 list-disc ${isLeader ? 'text-emerald-600 font-medium' : 'text-slate-400'}`}>
+                <li className="line-through text-slate-400">挨拶する() (継承)</li>
+                <li className="line-through text-slate-400">レジ打ち() (継承)</li>
+                <li className="text-emerald-700 font-bold bg-emerald-200/50 inline-block px-1 rounded">シフト作成() ✨追加</li>
+                <li className="text-emerald-700 font-bold bg-emerald-200/50 inline-block px-1 rounded">時給: 1200円 ✨追加</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // 3. オーバーライドシミュレーター
+    const SimulatorOverride = () => {
+      const [club, setClub] = useState('base');
+      const [volume, setVolume] = useState(1);
+      const isGoal = volume === 5 && club !== 'base';
+
+      const greetings = {
+        base: { text: "ちわっす！", color: "text-slate-600", bg: "bg-slate-100" },
+        cheer: { text: "おはようございますっ☆", color: "text-pink-600", bg: "bg-pink-100" },
+        karate: { text: "押忍！！", color: "text-orange-700", bg: "bg-orange-100" }
+      };
+
+      return (
+        <div className="mt-8 p-6 bg-white/60 rounded-2xl border border-orange-100 shadow-inner relative overflow-hidden">
+          <Confetti active={isGoal} />
+          <h3 className="font-bold text-orange-800 mb-4 text-center">体験：部活動の挨拶オーバーライド</h3>
+          
+          <div className="flex flex-col md:flex-row gap-6 mb-6">
+            <div className="flex-1 space-y-3">
+              <label className="text-sm font-bold text-slate-600 block">部活を選択（クラス変更）</label>
+              <div className="flex gap-2">
+                <button onClick={() => setClub('base')} className={`flex-1 py-2 text-sm rounded-lg font-bold transition-all ${club === 'base' ? 'bg-slate-700 text-white shadow-md' : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'}`}>帰宅部 (親)</button>
+                <button onClick={() => setClub('cheer')} className={`flex-1 py-2 text-sm rounded-lg font-bold transition-all ${club === 'cheer' ? 'bg-pink-500 text-white shadow-md' : 'bg-white border border-pink-200 text-pink-500 hover:bg-pink-50'}`}>チア部 (子)</button>
+                <button onClick={() => setClub('karate')} className={`flex-1 py-2 text-sm rounded-lg font-bold transition-all ${club === 'karate' ? 'bg-orange-500 text-white shadow-md' : 'bg-white border border-orange-200 text-orange-500 hover:bg-orange-50'}`}>空手部 (子)</button>
+              </div>
+              
+              <div className="pt-4">
+                <label className="text-sm font-bold text-slate-600 block mb-2">声量メーター</label>
+                <input 
+                  type="range" min="1" max="5" value={volume} 
+                  onChange={(e) => setVolume(parseInt(e.target.value))}
+                  className="w-full h-3 bg-orange-100 rounded-lg appearance-none cursor-pointer accent-orange-500"
+                />
+              </div>
+            </div>
+            
+            <div className="flex-1 flex items-center justify-center p-4 border-2 border-dashed border-slate-200 rounded-xl bg-white/50 min-h-[150px] relative">
+              {club !== 'base' && <div className="absolute top-2 left-2 text-[10px] font-bold bg-orange-200 text-orange-800 px-2 py-1 rounded">@Override 適用中</div>}
+              <div className={`transition-all duration-200 font-bold ${greetings[club].color} ${isGoal ? 'animate-pop' : ''}`} style={{ fontSize: `${0.8 + (volume * 0.4)}rem` }}>
+                {greetings[club].text}
+              </div>
+            </div>
+          </div>
+          {isGoal && <p className="text-center font-bold text-orange-600 animate-fade-in text-sm">親クラスのメソッドを見事に上書き（オーバーライド）しました！</p>}
+        </div>
+      );
+    };
+
+    // 4. 多態性（ポリモーフィズム）シミュレーター
+    const SimulatorPoly = () => {
+      const [progress, setProgress] = useState({ sound: 0, art: 0, pr: 0 });
+      const [isRunning, setIsRunning] = useState(false);
+      
+      const isGoal = progress.sound === 100 && progress.art === 100 && progress.pr === 100;
+
+      const handleExecute = () => {
+        if(isRunning || isGoal) return;
+        setIsRunning(true);
+        setProgress({ sound: 0, art: 0, pr: 0 });
+        
+        let s = 0, a = 0, p = 0;
+        const interval = setInterval(() => {
+          s = Math.min(100, s + Math.random() * 15);
+          a = Math.min(100, a + Math.random() * 10);
+          p = Math.min(100, p + Math.random() * 20);
+          
+          setProgress({ sound: s, art: a, pr: p });
+          
+          if(s === 100 && a === 100 && p === 100) {
+            clearInterval(interval);
+            setIsRunning(false);
+          }
+        }, 300);
+      };
+
+      return (
+        <div className="mt-8 p-6 bg-white/60 rounded-2xl border border-purple-100 shadow-inner relative overflow-hidden">
+          <Confetti active={isGoal} />
+          <h3 className="font-bold text-purple-800 mb-2 text-center">体験：実行委員長の一斉指示（多態性）</h3>
+          <p className="text-sm text-center mb-6 text-slate-600">委員長が「配列」に入った各係に、同じ「仕事しろ()」という指示を出します。</p>
+          
+          <div className="text-center mb-6">
+            <button 
+              onClick={handleExecute}
+              disabled={isRunning}
+              className={`px-8 py-3 rounded-full font-bold text-white shadow-lg transition-all ${isRunning ? 'bg-slate-400' : 'bg-purple-600 hover:bg-purple-500 hover:scale-105 active:scale-95'} ${isGoal && !isRunning ? 'bg-green-500' : ''}`}
+            >
+              {isGoal ? 'もう一度指示を出す' : isRunning ? '各係が作業中...' : '全員、仕事しろ() を実行！'}
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              { id: 'sound', name: '音響係', action: 'マイクテスト中...', color: 'bg-blue-500', bg: 'bg-blue-100' },
+              { id: 'art', name: '装飾係', action: '看板ペイント中...', color: 'bg-pink-500', bg: 'bg-pink-100' },
+              { id: 'pr', name: '広報係', action: 'SNS告知中...', color: 'bg-amber-500', bg: 'bg-amber-100' }
+            ].map(dept => (
+              <div key={dept.id} className="flex items-center gap-3">
+                <div className="w-20 text-right text-sm font-bold text-slate-600">{dept.name}</div>
+                <div className="flex-1 h-8 bg-slate-200 rounded-full overflow-hidden relative shadow-inner">
+                  <div 
+                    className={`h-full ${dept.color} transition-all duration-300 ease-out flex items-center pl-3 text-white text-xs font-bold`}
+                    style={{ width: `${progress[dept.id]}%` }}
+                  >
+                    {progress[dept.id] > 20 ? dept.action : ''}
+                  </div>
+                </div>
+                <div className="w-12 text-sm font-bold text-slate-500">{Math.floor(progress[dept.id])}%</div>
+              </div>
+            ))}
+          </div>
+          
+          {isGoal && (
+             <div className="mt-4 p-3 bg-purple-100 text-purple-800 rounded-xl text-center text-sm font-bold animate-fade-in">
+               同じ「仕事しろ()」というメソッド呼び出しで、それぞれのオブジェクトが異なる振る舞いをしました！<br/>これが多態性（ポリモーフィズム）です。
+             </div>
+          )}
+        </div>
+      );
+    };
+
+    // 5. Objectクラスシミュレーター
+    const SimulatorObject = () => {
+      const [match, setMatch] = useState(0);
+      const isGoal = match === 100;
+
+      return (
+        <div className="mt-8 p-6 bg-white/60 rounded-2xl border border-pink-100 shadow-inner relative overflow-hidden">
+          <Confetti active={isGoal} />
+          <h3 className="font-bold text-pink-800 mb-2 text-center">体験：学生証の認証（Objectクラス）</h3>
+          <p className="text-sm text-center mb-6 text-slate-600">スライダーでデータ一致度を上げて、equals() を true にしよう！</p>
+          
+          <input 
+            type="range" min="0" max="100" value={match} 
+            onChange={(e) => setMatch(parseInt(e.target.value))}
+            className="w-full h-3 bg-pink-100 rounded-lg appearance-none cursor-pointer accent-pink-500 mb-8"
+          />
+
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1 bg-white p-4 rounded-xl border-2 border-slate-200 shadow-sm relative">
+              <div className="absolute -top-3 left-4 bg-slate-700 text-white text-xs px-2 py-1 rounded font-bold">手元の学生証 (car1)</div>
+              <div className="font-mono text-xs text-slate-600 space-y-1 mt-2">
+                <p>ID: 12345</p>
+                <p>Name: UserA</p>
+                <p>Hash: 0x8a9b</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center justify-center">
+              <div className={`px-4 py-2 rounded-full font-bold text-sm transition-all duration-300 ${isGoal ? 'bg-green-500 text-white scale-110 shadow-lg' : 'bg-slate-200 text-slate-500'}`}>
+                equals() ➔ {isGoal ? 'TRUE' : 'FALSE'}
+              </div>
+            </div>
+
+            <div className={`flex-1 bg-white p-4 rounded-xl border-2 transition-all duration-300 shadow-sm relative ${isGoal ? 'border-green-400 bg-green-50' : 'border-red-200 bg-red-50/30'}`}>
+              <div className="absolute -top-3 left-4 bg-slate-700 text-white text-xs px-2 py-1 rounded font-bold">DBのデータ (car2)</div>
+              <div className="font-mono text-xs text-slate-600 space-y-1 mt-2">
+                <p>ID: <span className={isGoal ? 'text-green-600 font-bold' : 'text-red-500'}>{match > 80 ? '12345' : '???'}</span></p>
+                <p>Name: <span className={isGoal ? 'text-green-600 font-bold' : 'text-red-500'}>{match > 50 ? 'UserA' : '???'}</span></p>
+                <p>Hash: <span className={isGoal ? 'text-green-600 font-bold' : 'text-red-500'}>{isGoal ? '0x8a9b' : '0x1c2d'}</span></p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="mt-6 p-4 bg-slate-800 text-green-400 font-mono text-xs rounded-lg overflow-hidden">
+            <span className="text-slate-400">System.out.println(car1.toString());</span><br/>
+            <span className="animate-pulse">&gt; Student@8a9b (toStringが返す標準の文字列表現)</span>
+          </div>
+        </div>
+      );
+    };
+
+    // --- メインアプリケーション ---
+    const App = () => {
+      return (
+        <div className="max-w-5xl mx-auto px-4 py-12">
+          
+          <header className="text-center mb-16 animate-fade-in">
+            <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 pb-2">
+              オブジェクト指向設計論
+            </h1>
+            <p className="text-xl text-slate-600 font-medium tracking-wide">第8回：より大きなプログラムを作るために</p>
+          </header>
+
+          <Section title="1. パッケージ (導入→基本)" colorTheme="blue" icon={IconFolder}>
+            <p>プログラムが大きくなると、クラスの数がどんどん増えていきます。文化祭の準備で、いろんなクラスが「看板」という同じ名前の設計図を作ったら、どれがどのクラスのものか分からなくなってしまいますよね。</p>
+            <p>そこで便利なのが<span className="highlight"><Ruby text="パッケージ" furi="ぱっけーじ" /></span>です。関連するクラスを一つの「フォルダ」のようにまとめる機能です。</p>
+            
+            <ul className="list-disc pl-6 space-y-2 mb-6 font-medium text-slate-600">
+              <li>クラスを整理整頓できる</li>
+              <li>同じ名前のクラスがあっても、パッケージが違えば<Ruby text="衝突" furi="しょうとつ" />しない</li>
+              <li>「他のパッケージからは見せない」といった<Ruby text="アクセス制限" furi="あくせすせいげん" />をかけられる</li>
+            </ul>
+
+            <p>使い方は簡単で、コードの先頭に <code>package パッケージ名;</code> と書くだけです。別のパッケージにあるクラスを使いたい時は、<code>import パッケージ名.クラス名;</code> として呼び出します。</p>
+
+            <SimulatorPackage />
+
+            <Accordion title="アクセス制限の3つの違い">
+              クラスや変数につける修飾子によって、どこからアクセスできるかが変わります。<br/><br/>
+              <strong>1. 何も書かない (デフォルト)</strong>：同じパッケージ（同じフォルダ内）からのみ利用可能。<br/>
+              <strong>2. public</strong>：どこからでも（別のパッケージからでも）利用可能。オープンな情報。<br/>
+              <strong>3. private / protected</strong>：クラス内部や、継承したクラスからのみ利用可能。秘密の情報。
+            </Accordion>
+
+            <Quiz 
+              question="別のパッケージにある `Calc` クラスを使いたい場合、正しい書き方はどれ？"
+              options={[
+                "include mylib.Calc;",
+                "import mylib.Calc;",
+                "using mylib.Calc;"
+              ]}
+              answerIndex={1}
+              explanation="Javaでは import キーワードを使って他のパッケージのクラスを読み込みます。「import mylib.*;」と書けば、mylibパッケージ内の全てのクラスをまとめて読み込むこともできます。"
+            />
+          </Section>
+
+          <Section title="2. クラスの継承" colorTheme="green" icon={IconArrowDownCircle}>
+            <p>アルバイトで「基本のスタッフ」の仕事ができるようになったら、次はシフト管理もできる「リーダー」になりますよね。プログラミングでも、既存のクラスをベースにして新しい機能を追加したクラスを作ることができます。</p>
+            <p>これをクラスの<span className="highlight"><Ruby text="継承" furi="けいしょう" />（拡張）</span>と呼びます。ゼロから書き直す必要がなくなり、効率よく開発ができます。</p>
+            
+            <div className="bg-white/50 p-4 rounded-xl border border-green-100 font-mono text-sm mb-4">
+              <span className="text-purple-600">class</span> サブクラス名 <span className="text-purple-600">extends</span> スーパークラス名 {'{'} ... {'}'}
+            </div>
+
+            <p>元になるクラスを<Ruby text="スーパークラス" furi="すーぱーくらす" />（親）、新しく作ったクラスを<Ruby text="サブクラス" furi="さぶくらす" />（子）と呼びます。サブクラスは、親の持つ機能（変数やメソッド）をすべて引き継ぎつつ、新しい機能を<Ruby text="拡張" furi="かくちょう" />できます。</p>
+
+            <SimulatorInherit />
+
+            <Accordion title="親のコンストラクタを呼ぶ super()">
+              サブクラスを作る（インスタンス化する）とき、親クラスの初期設定も実行する必要があります。<br/>
+              そのため、サブクラスのコンストラクタの最初で <code>super(引数);</code> と書くことで、親クラス（スーパークラス）のコンストラクタを呼び出すことができます。
+            </Accordion>
+
+            <Quiz 
+              question="親クラスを継承して新しいクラスを作る際に使用するキーワードは？"
+              options={[
+                "implements",
+                "inherits",
+                "extends"
+              ]}
+              answerIndex={2}
+              explanation="extends（拡張する）というキーワードを使います。「既存のものをベースに機能を広げる」とイメージすると覚えやすいですね。"
+            />
+          </Section>
+
+          <Section title="3. メソッドのオーバーライド" colorTheme="orange" icon={IconEdit}>
+            <p>部活動で、基本の挨拶は「ちわっす！」だとします。でも、チア部だけは「おはようございます☆」と独自の挨拶に変えたいですよね。親クラスから継承した機能を、子クラスで<strong>上書きして書き換える</strong>ことを<span className="highlight"><Ruby text="オーバーライド" furi="おーばーらいど" /></span>と言います。</p>
+            
+            <p>同じ名前のメソッドを子クラスで書き直すだけで適用されます。もし親クラスの元の動きも残したい場合は、メソッドの中で <code>super.メソッド名()</code> を呼び出せばOKです。</p>
+
+            <SimulatorOverride />
+
+            <Accordion title="オーバーロードとの違いに注意！">
+              名前が似ていますが全く別の機能です。<br/><br/>
+              ・<strong>オーバーロード</strong>：同じクラス内に、引数（パラメーター）が違う同名メソッドを複数作ること。<br/>
+              ・<strong>オーバーライド</strong>：親から受け継いだメソッドを、子クラスで上書きすること。<br/>
+              <code>@Override</code> というアノテーション（目印）をメソッドの上に書くと、間違えて別の名前で書いてしまった時にエラーを出してくれるので安全です。
+            </Accordion>
+
+            <Quiz 
+              question="サブクラスの中で、親クラス（スーパークラス）のメソッドを呼び出す正しい書き方は？"
+              options={[
+                "parent.show();",
+                "super.show();",
+                "base.show();"
+              ]}
+              answerIndex={1}
+              explanation="親クラスを指すキーワードは super です。変数にアクセスする時も super.変数名 でアクセスできます。"
+            />
+          </Section>
+
+          <Section title="4. スーパークラスの変数への代入" colorTheme="purple" icon={IconUsers}>
+            <p>文化祭の「実行委員」という大きな枠組み（変数）には、装飾係や音響係など、色々な役職（サブクラス）の人を代入できます。</p>
+            <p>面白いのは、全員を「実行委員の配列」にまとめて入れ、ループ処理で一斉に「仕事しろ！」（メソッド）と指示を出せることです。指示は同じでも、中の人は自分の役職に応じた固有の働き（オーバーライドされた処理）をします。これを<span className="highlight"><Ruby text="多態性" furi="たたいせい" />（ポリモーフィズム）</span>と呼びます。</p>
+
+            <div className="bg-white/50 p-4 rounded-xl border border-purple-100 font-mono text-sm mb-4">
+              <span className="text-slate-500">// 親クラスの配列に、色々な子クラスを入れられる</span><br/>
+              Car[] cars = new Car[2];<br/>
+              cars[0] = new Car();<br/>
+              cars[1] = new RacingCar(); <span className="text-slate-500">// 代入可能！</span>
+            </div>
+
+            <SimulatorPoly />
+
+            <Accordion title="finalキーワードによる制限">
+              クラスやメソッドに <code>final</code> を付けると、「これ以上変更してはダメ！」という絶対的なルールを作れます。<br/>
+              ・メソッドに付ける ➔ サブクラスでオーバーライド（上書き）できなくなる。<br/>
+              ・クラスに付ける ➔ そのクラスを extends（継承）できなくなる。
+            </Accordion>
+
+            <Quiz 
+              question="Car型の変数 `car1` に `RacingCar` オブジェクトを代入し、`car1.show()` を実行しました。どちらの show() が呼ばれる？"
+              options={[
+                "Carクラスの show()",
+                "RacingCarクラスの show()",
+                "エラーになる"
+              ]}
+              answerIndex={1}
+              explanation="変数の型（Car）に関係なく、中に入っている本当のオブジェクト（RacingCar）のクラスのメソッドが呼ばれます。これが多態性の強力なところです。"
+            />
+          </Section>
+
+          <Section title="5. Objectクラス" colorTheme="pink" icon={IconFingerprint}>
+            <p>すべての人間が基本機能として「身分証明書」を持っているように、Javaのすべてのクラスは意識しなくても自動的に<span className="highlight">Objectクラス</span>という究極のスーパークラスを継承しています。</p>
+            
+            <p>そのため、自分で作ったクラスでも、最初からいくつかの便利なメソッドが使えます。</p>
+            <ul className="list-disc pl-6 space-y-2 mb-6 font-medium text-slate-600">
+              <li><code>toString()</code>：オブジェクトの情報を文字列にして返す</li>
+              <li><code>equals()</code>：2つのオブジェクトの中身が同じかどうかを判定する</li>
+              <li><code>getClass()</code>：そのオブジェクトが何のクラスから作られたか調べる</li>
+            </ul>
+
+            <SimulatorObject />
+
+            <Accordion title="なぜ toString() をオーバーライドするの？">
+              デフォルトの <code>toString()</code> は、「クラス名＠ハッシュコード（謎の文字列）」を返すため人間には読めません。<br/>
+              そのため、自分でクラスを作る時は <code>toString()</code> をオーバーライドして、<code>"名前:" + name + ", 年齢:" + age</code> のように、中身のデータが分かりやすく文字で出力されるように作り直すのが一般的です。
+            </Accordion>
+
+            <Quiz 
+              question="2つのオブジェクトが「中身まで全く同じデータか」を判定するために使うメソッドは？"
+              options={[
+                "same()",
+                "==",
+                "equals()"
+              ]}
+              answerIndex={2}
+              explanation="「==」はメモリ上の住所（参照）が同じかを調べます。中身のデータが同じかを調べるには equals() メソッドを使用（またはオーバーライドして使用）します。"
+            />
+          </Section>
+
+          <footer className="text-center text-slate-400 py-10 text-sm">
+            <p>お疲れ様でした！次回までにこのデジタル教材でしっかりと復習しておきましょう。</p>
+            <p className="mt-2">© 2026 Interactive Educational Engineering</p>
+          </footer>
+
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+```eof
