@@ -1,0 +1,3610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>感覚・知覚心理学 パーフェクト対策ラボ</title>
+
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & Babel Standalone CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ベースフォントとゆったりした行間設定 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: #334155;
+      line-height: 1.9;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 45%, #ecfdf5 100%);
+      min-height: 100vh;
+    }
+
+    /* 固定パステル背景とゆっくり漂う大きな浮遊オーブ */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fce7f3 0%, #e0f2fe 50%, #dcfce7 100%);
+    }
+
+    @keyframes floatSlow1 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(40px, -35px) scale(1.08); }
+      66% { transform: translate(-25px, 30px) scale(0.95); }
+    }
+
+    @keyframes floatSlow2 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(-45px, 25px) scale(1.06); }
+      66% { transform: translate(35px, -20px) scale(0.92); }
+    }
+
+    @keyframes floatSlow3 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(30px, 40px) scale(1.1); }
+    }
+
+    .orb-1 { animation: floatSlow1 18s ease-in-out infinite; }
+    .orb-2 { animation: floatSlow2 22s ease-in-out infinite; }
+    .orb-3 { animation: floatSlow3 25s ease-in-out infinite; }
+
+    /* グラスモーフィズム共通スタイル */
+    .glass {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 30px -10px rgba(100, 116, 139, 0.14);
+    }
+
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 32px -8px rgba(100, 116, 139, 0.18);
+    }
+
+    /* 蛍光ペン風ハイライト */
+    .highlight {
+      background: linear-gradient(transparent 56%, rgba(253, 224, 71, 0.72) 56%, rgba(253, 224, 71, 0.72) 94%, transparent 94%);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .highlight-pink {
+      background: linear-gradient(transparent 56%, rgba(249, 168, 212, 0.62) 56%, rgba(249, 168, 212, 0.62) 94%, transparent 94%);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .highlight-blue {
+      background: linear-gradient(transparent 56%, rgba(147, 197, 253, 0.62) 56%, rgba(147, 197, 253, 0.62) 94%, transparent 94%);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* ルビ（フリガナ）の調整 */
+    ruby { ruby-align: center; }
+    rt {
+      font-size: 0.62em;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.02em;
+    }
+
+    /* 解説展開アニメーション */
+    @keyframes slideDownFade {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-expand {
+      animation: slideDownFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* レンジスライダーのカスタムデザイン */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.3);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body>
+  <!-- 固定パステル背景＆浮遊円 -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-pink-300/45 blur-3xl"></div>
+    <div class="orb-2 absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-sky-300/45 blur-3xl"></div>
+    <div class="orb-3 absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-emerald-200/50 blur-3xl"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    /* =========================================================================
+       1. Lucide-react風 自作インラインSVGアイコン群（外部ライブラリ不使用）
+       ========================================================================= */
+    const Icon = ({ name, className = "w-5 h-5", strokeWidth = 2 }) => {
+      const paths = {
+        book: <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />,
+        fileText: (
+          <>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </>
+        ),
+        quiz: (
+          <>
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </>
+        ),
+        chevronLeft: <path d="M15 18l-6-6 6-6" />,
+        chevronRight: <path d="M9 18l6-6-6-6" />,
+        chevronDown: <path d="M6 9l6 6 6-6" />,
+        sparkles: (
+          <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+        ),
+        lightbulb: (
+          <>
+            <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+          </>
+        ),
+        sliders: (
+          <>
+            <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </>
+        ),
+        eye: (
+          <>
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </>
+        ),
+        brain: (
+          <>
+            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54Z" />
+            <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.54Z" />
+          </>
+        ),
+        sun: (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </>
+        ),
+        box: (
+          <>
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </>
+        ),
+        shapes: (
+          <>
+            <path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <circle cx="17.5" cy="17.5" r="3.5" />
+          </>
+        ),
+        target: (
+          <>
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="6" />
+            <circle cx="12" cy="12" r="2" />
+          </>
+        ),
+        baby: (
+          <>
+            <path d="M9 12h.01" /><path d="M15 12h.01" />
+            <path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5" />
+            <path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1" />
+          </>
+        ),
+        checkCircle: (
+          <>
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </>
+        ),
+        xCircle: (
+          <>
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </>
+        ),
+        refresh: (
+          <>
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </>
+        ),
+        trophy: (
+          <>
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </>
+        ),
+        calendar: (
+          <>
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </>
+        ),
+        layers: (
+          <>
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </>
+        ),
+        check: <polyline points="20 6 9 17 4 12" />
+      };
+
+      return (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+        >
+          {paths[name] || null}
+        </svg>
+      );
+    };
+
+    /* =========================================================================
+       2. 共通UIヘルパー（フリガナ付き専門用語、蛍光ペン、アコーディオンTipBox）
+       ========================================================================= */
+    const Ruby = ({ base, rt }) => (
+      <ruby>
+        {base}
+        <rt>{rt}</rt>
+      </ruby>
+    );
+
+    const HL = ({ children, color = "yellow" }) => {
+      const cls =
+        color === "pink"
+          ? "highlight-pink"
+          : color === "blue"
+          ? "highlight-blue"
+          : "highlight";
+      return <span className={cls}>{children}</span>;
+    };
+
+    const TipBox = ({ title, children, badge = "テストのツボ" }) => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div className="glass rounded-2xl overflow-hidden transition-all duration-300 border border-amber-200/80 my-4">
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="w-full px-4 py-3.5 flex items-center justify-between text-left gap-3 hover:bg-white/40 transition-colors"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                <Icon name="lightbulb" className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-800 mr-2">
+                  {badge}
+                </span>
+                <span className="font-bold text-slate-800 text-sm sm:text-base tracking-tight">
+                  {title}
+                </span>
+              </div>
+            </div>
+            <Icon
+              name="chevronDown"
+              className={`w-5 h-5 text-slate-500 shrink-0 transition-transform duration-300 ${
+                open ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+          {open && (
+            <div className="px-5 pb-4 pt-1 text-sm text-slate-700 leading-relaxed border-t border-amber-100/80 bg-amber-50/40 animate-expand">
+              {children}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* =========================================================================
+       3. 各章専用インタラクティブ「ミニ・シミュレーター」群（全7種）
+       ========================================================================= */
+
+    // シミュレーター1：心理物理学（ウェーバー・フェヒナー vs スティーブンス）
+    const PsychophysicsSim = () => {
+      const [intensity, setIntensity] = useState(50);
+      const [stevensExp, setStevensExp] = useState(0.5);
+
+      const fechnerVal = (Math.log10(Math.max(1, intensity)) * 50).toFixed(1);
+      const stevensVal = (Math.pow(intensity / 100, stevensExp) * 100).toFixed(1);
+      const weberDelta = (intensity * 0.1).toFixed(1);
+
+      const fechnerPath = useMemo(() => {
+        let d = "";
+        for (let i = 1; i <= 100; i += 2) {
+          const x = 20 + (i / 100) * 240;
+          const y = 120 - (Math.log10(i) / 2) * 100;
+          d += `${i === 1 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)} `;
+        }
+        return d;
+      }, []);
+
+      const stevensPath = useMemo(() => {
+        let d = "";
+        for (let i = 0; i <= 100; i += 2) {
+          const x = 20 + (i / 100) * 240;
+          const y = 120 - Math.pow(i / 100, stevensExp) * 100;
+          d += `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)} `;
+        }
+        return d;
+      }, [stevensExp]);
+
+      const curX = 20 + (intensity / 100) * 240;
+      const curFechnerY = 120 - (Math.log10(Math.max(1, intensity)) / 2) * 100;
+      const curStevensY = 120 - Math.pow(intensity / 100, stevensExp) * 100;
+
+      return (
+        <div className="glass-strong rounded-3xl p-5 my-5 border border-indigo-200/70">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1">
+              <Icon name="sliders" className="w-3.5 h-3.5" /> ミニ・シミュレーター
+            </span>
+            <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+              物理量 <span className="italic">I</span> と感覚量 <span className="italic">S</span> の関係を動かそう！
+            </h4>
+          </div>
+          <p className="text-xs text-slate-600 mb-3 leading-relaxed">
+            部活のダンベル（刺激強度 <b>I</b>）を重くしていくと、私たちが感じる重さ（感覚量 <b>S</b>）や「違いに気づく最小の増分（<Ruby base="弁別閾" rt="べんべついき" /> ΔI）」はどう変化する？
+          </p>
+
+          <div className="bg-white/75 rounded-2xl p-3 mb-4 border border-slate-100">
+            <svg viewBox="0 0 280 140" className="w-full h-40">
+              <line x1="20" y1="120" x2="265" y2="120" stroke="#94a3b8" strokeWidth="1.5" />
+              <line x1="20" y1="15" x2="20" y2="120" stroke="#94a3b8" strokeWidth="1.5" />
+              <text x="235" y="135" fontSize="9" fill="#64748b">物理量 I</text>
+              <text x="4" y="12" fontSize="9" fill="#64748b">感覚量 S</text>
+              <path d={fechnerPath} fill="none" stroke="#3b82f6" strokeWidth="2.5" strokeDasharray="4 2" />
+              <path d={stevensPath} fill="none" stroke="#ec4899" strokeWidth="2.5" />
+              <line x1={curX} y1="20" x2={curX} y2="120" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="2 2" />
+              <circle cx={curX} cy={curFechnerY} r="4.5" fill="#3b82f6" stroke="#fff" strokeWidth="1.5" />
+              <circle cx={curX} cy={curStevensY} r="4.5" fill="#ec4899" stroke="#fff" strokeWidth="1.5" />
+            </svg>
+            <div className="flex flex-wrap justify-center gap-4 text-xs mt-1">
+              <span className="flex items-center gap-1.5 text-blue-600 font-bold">
+                <span className="w-3 h-1 bg-blue-500 inline-block rounded"></span> フェヒナー (対数)
+              </span>
+              <span className="flex items-center gap-1.5 text-pink-600 font-bold">
+                <span className="w-3 h-1 bg-pink-500 inline-block rounded"></span> スティーブンス (べき乗 n={stevensExp})
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>刺激強度 I</span>
+                <span className="text-indigo-600">{intensity} 単位</span>
+              </div>
+              <input type="range" min="5" max="100" value={intensity} onChange={(e) => setIntensity(Number(e.target.value))} className="w-full" />
+            </div>
+            <div>
+              <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>スティーブンスの指数 n</span>
+                <span className="text-pink-600">
+                  n = {stevensExp} ({stevensExp < 0.8 ? "明るさ・音" : stevensExp <= 1.1 ? "線の長さ" : "痛み・電気刺激"})
+                </span>
+              </div>
+              <input type="range" min="0.3" max="2.2" step="0.1" value={stevensExp} onChange={(e) => setStevensExp(Number(e.target.value))} className="w-full" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 mt-4 text-center">
+            <div className="bg-blue-50/80 rounded-xl p-2.5 border border-blue-100">
+              <div className="text-[10px] text-blue-600 font-bold">フェヒナー S</div>
+              <div className="text-lg font-black text-blue-800">{fechnerVal}</div>
+            </div>
+            <div className="bg-pink-50/80 rounded-xl p-2.5 border border-pink-100">
+              <div className="text-[10px] text-pink-600 font-bold">スティーブンス S</div>
+              <div className="text-lg font-black text-pink-800">{stevensVal}</div>
+            </div>
+            <div className="bg-emerald-50/80 rounded-xl p-2.5 border border-emerald-100">
+              <div className="text-[10px] text-emerald-700 font-bold">気づく差 ΔI</div>
+              <div className="text-lg font-black text-emerald-800">+{weberDelta}</div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // シミュレーター2（新規・第5回）：視覚系の構造＆視覚情報処理経路シミュレーター
+    const VisualPathwaySim = () => {
+      const [step, setStep] = useState(0);
+      const stages = [
+        {
+          id: 0,
+          name: "① 眼球（カメラ・オブスクラ）",
+          en: "Eyeball & Retina",
+          desc: "ケプラーが解明した通り、外界の光は瞳孔から眼球内に入り、後方の網膜に【上下左右が反転した像】として映る！",
+          cx: 45,
+          cy: 75,
+        },
+        {
+          id: 1,
+          name: "② 視神経・視索",
+          en: "Optic nerve & Optic tract",
+          desc: "網膜で電気信号に変換された情報は、眼球の後ろから伸びるケーブル（視神経→視索）を通って脳の奥へ運ばれる！",
+          cx: 105,
+          cy: 75,
+        },
+        {
+          id: 2,
+          name: "③ 外側膝状体（中継駅）",
+          en: "Lateral geniculate body (LGN)",
+          desc: "視床にある超重要な中継基地！眼球からの情報を受け取り、整理して大脳皮質へ送り出すハブの役割を持つよ。",
+          cx: 158,
+          cy: 62,
+        },
+        {
+          id: 3,
+          name: "④ 視放線",
+          en: "Optic radiations",
+          desc: "外側膝状体から後頭葉に向かって扇状に広がる神経線維のハイウェイ！",
+          cx: 205,
+          cy: 68,
+        },
+        {
+          id: 4,
+          name: "⑤ 一次視覚野（後頭葉）",
+          en: "Primary visual cortex (V1)",
+          desc: "脳の一番後ろ（後頭葉）に到着！ここから輪郭・色・動きなどの本格的な「知覚」処理がスタートするよ！",
+          cx: 252,
+          cy: 72,
+        },
+      ];
+
+      const current = stages[step];
+
+      return (
+        <div className="glass-strong rounded-3xl p-5 my-5 border border-cyan-200/70">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold flex items-center gap-1">
+              <Icon name="sliders" className="w-3.5 h-3.5" /> ミニ・シミュレーター
+            </span>
+            <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+              光から知覚へ！視覚情報処理ルートを追跡しよう
+            </h4>
+          </div>
+
+          <div className="bg-slate-900 rounded-2xl p-4 mb-3 text-white">
+            <svg viewBox="0 0 280 135" className="w-full h-36">
+              {/* 外界の矢印（上向き） */}
+              <line x1="12" y1="95" x2="12" y2="55" stroke="#fbbf24" strokeWidth="2.5" />
+              <polygon points="12,50 8,58 16,58" fill="#fbbf24" />
+              <text x="4" y="44" fontSize="8" fill="#fde68a">物体</text>
+
+              {/* 光の交差（カメラ・オブスクラ） */}
+              <line x1="12" y1="55" x2="54" y2="85" stroke="#fde047" strokeWidth="1" strokeDasharray="2 2" opacity="0.7" />
+              <line x1="12" y1="95" x2="54" y2="65" stroke="#fde047" strokeWidth="1" strokeDasharray="2 2" opacity="0.7" />
+
+              {/* 眼球 */}
+              <circle cx="45" cy="75" r="16" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
+              {/* 網膜上の反転像（下向き） */}
+              <line x1="56" y1="67" x2="56" y2="83" stroke="#f472b6" strokeWidth="2" />
+              <polygon points="56,86 53,81 59,81" fill="#f472b6" />
+
+              {/* 脳のシルエット */}
+              <path
+                d="M 85 50 C 90 15, 210 10, 255 45 C 272 60, 268 98, 240 105 C 215 112, 180 98, 150 100 C 120 102, 95 92, 85 50 Z"
+                fill="rgba(51, 65, 85, 0.55)"
+                stroke="#64748b"
+                strokeWidth="1.5"
+              />
+
+              {/* 経路パス */}
+              <path
+                d="M 61 75 L 105 75 L 158 62 L 205 68 L 252 72"
+                fill="none"
+                stroke="#334155"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+              {/* 進捗ハイライトパス */}
+              <path
+                d={
+                  step === 0
+                    ? "M 45 75 L 45 75"
+                    : step === 1
+                    ? "M 61 75 L 105 75"
+                    : step === 2
+                    ? "M 61 75 L 105 75 L 158 62"
+                    : step === 3
+                    ? "M 61 75 L 105 75 L 158 62 L 205 68"
+                    : "M 61 75 L 105 75 L 158 62 L 205 68 L 252 72"
+                }
+                fill="none"
+                stroke="#38bdf8"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+
+              {/* 各ノード */}
+              {stages.map((st, idx) => (
+                <g key={st.id} onClick={() => setStep(idx)} className="cursor-pointer">
+                  <circle
+                    cx={st.cx}
+                    cy={st.cy}
+                    r={step === idx ? 7 : 4.5}
+                    fill={step >= idx ? "#38bdf8" : "#475569"}
+                    stroke={step === idx ? "#fef08a" : "#ffffff"}
+                    strokeWidth={step === idx ? 2.5 : 1.2}
+                  />
+                </g>
+              ))}
+
+              {/* ラベル */}
+              <text x="32" y="106" fontSize="8" fill="#cbd5e1">眼球</text>
+              <text x="88" y="92" fontSize="7.5" fill="#cbd5e1">視神経・視索</text>
+              <text x="136" y="48" fontSize="7.5" fill="#7dd3fc">外側膝状体</text>
+              <text x="192" y="88" fontSize="7.5" fill="#cbd5e1">視放線</text>
+              <text x="220" y="120" fontSize="8" fill="#f9a8d4" fontWeight="bold">一次視覚野(V1)</text>
+            </svg>
+
+            <div className="mt-2 pt-2.5 border-t border-slate-700/80">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="font-black text-cyan-300 text-xs sm:text-sm">{current.name}</span>
+                <span className="text-[10px] text-slate-400 font-mono">{current.en}</span>
+              </div>
+              <p className="text-xs text-slate-200 leading-relaxed">{current.desc}</p>
+            </div>
+          </div>
+
+          <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+            <span>信号の進行ステップ（タップまたはスライド）</span>
+            <span className="text-cyan-700">Step {step + 1} / 5</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="4"
+            step="1"
+            value={step}
+            onChange={(e) => setStep(Number(e.target.value))}
+            className="w-full"
+          />
+        </div>
+      );
+    };
+
+    // シミュレーター3：暗順応曲線＆マイケルソン・コントラスト計算機
+    const BrightnessSim = () => {
+      const [minutes, setMinutes] = useState(7);
+      const [lMax, setLMax] = useState(135);
+      const [lMin, setLMin] = useState(15);
+
+      const isConePhase = minutes < 7;
+      const isKink = minutes === 7;
+      const thresholdVal = useMemo(() => {
+        if (minutes <= 7) return (100 - (minutes / 7) * 55).toFixed(0);
+        return (45 - ((minutes - 7) / 23) * 42).toFixed(0);
+      }, [minutes]);
+
+      const pupilSize = minutes === 0 ? 12 : Math.min(34, 12 + minutes * 12);
+      const safeMax = Math.max(lMax, lMin + 1);
+      const safeMin = Math.min(lMin, safeMax - 1);
+      const michelson = ((safeMax - safeMin) / (safeMax + safeMin)).toFixed(3);
+      const sensitivity = (1 / Math.max(0.001, Number(michelson))).toFixed(1);
+
+      return (
+        <div className="glass-strong rounded-3xl p-5 my-5 border border-amber-200/70 space-y-5">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1">
+                <Icon name="sliders" className="w-3.5 h-3.5" /> シミュレーター①
+              </span>
+              <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+                映画館に入ってからの「<Ruby base="暗順応" rt="あんじゅんのう" />」体験
+              </h4>
+            </div>
+
+            <div className="bg-slate-900 rounded-2xl p-4 text-white mb-3">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-col items-center">
+                  <div className="w-16 h-16 rounded-full bg-amber-100/90 flex items-center justify-center border-2 border-slate-600 shadow-inner">
+                    <div
+                      className="rounded-full bg-slate-950 transition-all duration-300"
+                      style={{ width: `${pupilSize}px`, height: `${pupilSize}px` }}
+                    />
+                  </div>
+                  <span className="text-[10px] text-slate-300 mt-1">
+                    瞳孔径：{minutes === 0 ? "1倍(明所)" : "最大4倍(光量16倍)"}
+                  </span>
+                </div>
+
+                <div className="flex-1">
+                  <svg viewBox="0 0 220 90" className="w-full h-24">
+                    <line x1="15" y1="80" x2="210" y2="80" stroke="#475569" strokeWidth="1" />
+                    <line x1="15" y1="10" x2="15" y2="80" stroke="#475569" strokeWidth="1" />
+                    <path d="M 15 15 Q 35 42 60 44" fill="none" stroke="#fbbf24" strokeWidth="2.5" />
+                    <path d="M 60 44 Q 100 72 205 76" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+                    <circle cx="60" cy="44" r="3.5" fill="#f43f5e" />
+                    <text x="52" y="34" fontSize="8" fill="#fda4af">屈曲点(7分)</text>
+                    <line
+                      x1={15 + (minutes / 30) * 190}
+                      y1="10"
+                      x2={15 + (minutes / 30) * 190}
+                      y2="80"
+                      stroke="#ffffff"
+                      strokeWidth="1.5"
+                      strokeDasharray="2 2"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <div className="mt-2 pt-2 border-t border-slate-700/80 flex items-center justify-between text-xs">
+                <span className="font-bold text-amber-300">
+                  {isKink
+                    ? "★ ちょうど屈曲点（7分）！錐体→杆体へバトンタッチ！"
+                    : isConePhase
+                    ? "現在は【錐体（すいたい）】が順応中（色が見える）"
+                    : "現在は【杆体（かんたい）】が活躍中（ロドプシン再合成）"}
+                </span>
+                <span className="text-sky-300 font-mono">検出閾: {thresholdVal}</span>
+              </div>
+            </div>
+
+            <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>暗所に入ってからの経過時間</span>
+              <span className="text-indigo-600">{minutes} 分</span>
+            </div>
+            <input type="range" min="0" max="30" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} className="w-full" />
+          </div>
+
+          <hr className="border-slate-200/70" />
+
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold flex items-center gap-1">
+                <Icon name="sliders" className="w-3.5 h-3.5" /> シミュレーター②
+              </span>
+              <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+                縞模様のマイケルソン・コントラスト実験
+              </h4>
+            </div>
+
+            <div
+              className="h-14 rounded-2xl border border-slate-200 mb-3 shadow-inner transition-all"
+              style={{
+                background: `repeating-linear-gradient(90deg, rgb(${Math.min(255, safeMin * 1.5)}, ${Math.min(255, safeMin * 1.5)}, ${Math.min(255, safeMin * 1.5)}) 0px, rgb(${Math.min(255, safeMax * 1.5)}, ${Math.min(255, safeMax * 1.5)}, ${Math.min(255, safeMax * 1.5)}) 14px, rgb(${Math.min(255, safeMin * 1.5)}, ${Math.min(255, safeMin * 1.5)}, ${Math.min(255, safeMin * 1.5)}) 28px)`
+              }}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div>
+                <div className="flex justify-between text-xs font-bold text-slate-700">
+                  <span>明部輝度 Lmax</span>
+                  <span>{safeMax} cd/m²</span>
+                </div>
+                <input type="range" min="20" max="160" value={lMax} onChange={(e) => setLMax(Number(e.target.value))} className="w-full" />
+              </div>
+              <div>
+                <div className="flex justify-between text-xs font-bold text-slate-700">
+                  <span>暗部輝度 Lmin</span>
+                  <span>{safeMin} cd/m²</span>
+                </div>
+                <input type="range" min="0" max="150" value={lMin} onChange={(e) => setLMin(Number(e.target.value))} className="w-full" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-center">
+              <div className="bg-sky-50/90 rounded-xl p-2.5 border border-sky-100">
+                <div className="text-[10px] text-sky-700 font-bold">コントラスト C</div>
+                <div className="text-lg font-black text-sky-900">{michelson}</div>
+              </div>
+              <div className="bg-purple-50/90 rounded-xl p-2.5 border border-purple-100">
+                <div className="text-[10px] text-purple-700 font-bold">コントラスト感度 (1 / C)</div>
+                <div className="text-lg font-black text-purple-900">{sensitivity}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // シミュレーター4：両眼視差＆3Dディスプレイ奥行き計算シミュレーター
+    const DepthSim = () => {
+      const [leftImgX, setLeftImgX] = useState(1);
+      const [rightImgX, setRightImgX] = useState(-1);
+
+      const eyeDist = 6;
+      const screenY = 30;
+      const disparity = leftImgX - rightImgX;
+      const denom = eyeDist + disparity;
+      const isParallelOrDiverge = denom <= 0.2;
+      const perceivedY = isParallelOrDiverge ? Infinity : (screenY * eyeDist) / denom;
+      const perceivedX = isParallelOrDiverge ? 0 : -3 + ((leftImgX + 3) * perceivedY) / screenY;
+
+      const mapX = (x) => 140 + x * 12;
+      const mapY = (y) => 150 - Math.min(58, Math.max(0, y)) * 2.2;
+
+      return (
+        <div className="glass-strong rounded-3xl p-5 my-5 border border-emerald-200/70">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1">
+              <Icon name="sliders" className="w-3.5 h-3.5" /> ミニ・シミュレーター
+            </span>
+            <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+              3D映画の仕組み！<Ruby base="両眼視差" rt="りょうがんしさ" />計算ラボ
+            </h4>
+          </div>
+
+          <div className="bg-white/80 rounded-2xl p-3 mb-3 border border-slate-100">
+            <svg viewBox="0 0 280 165" className="w-full h-44">
+              <line x1="20" y1={mapY(30)} x2="260" y2={mapY(30)} stroke="#64748b" strokeWidth="3" />
+              <text x="195" y={mapY(30) - 5} fontSize="8" fill="#475569" fontWeight="bold">画面 (y=30cm)</text>
+              <line x1={mapX(-3)} y1={mapY(0)} x2={isParallelOrDiverge ? mapX(leftImgX) : mapX(perceivedX)} y2={isParallelOrDiverge ? mapY(30) : mapY(perceivedY)} stroke="#3b82f6" strokeWidth="1.5" strokeDasharray="3 2" />
+              <line x1={mapX(3)} y1={mapY(0)} x2={isParallelOrDiverge ? mapX(rightImgX) : mapX(perceivedX)} y2={isParallelOrDiverge ? mapY(30) : mapY(perceivedY)} stroke="#ec4899" strokeWidth="1.5" strokeDasharray="3 2" />
+              <circle cx={mapX(-3)} cy={mapY(0)} r="5" fill="#3b82f6" />
+              <text x={mapX(-3) - 18} y={mapY(0) + 12} fontSize="8" fill="#1d4ed8" fontWeight="bold">左眼(-3)</text>
+              <circle cx={mapX(3)} cy={mapY(0)} r="5" fill="#ec4899" />
+              <text x={mapX(3) - 10} y={mapY(0) + 12} fontSize="8" fill="#be185d" fontWeight="bold">右眼(+3)</text>
+              <circle cx={mapX(leftImgX)} cy={mapY(30)} r="4" fill="#3b82f6" />
+              <circle cx={mapX(rightImgX)} cy={mapY(30)} r="4" fill="#ec4899" />
+              {!isParallelOrDiverge && perceivedY <= 58 && (
+                <>
+                  <circle cx={mapX(perceivedX)} cy={mapY(perceivedY)} r="6.5" fill="#10b981" stroke="#fff" strokeWidth="2" />
+                  <text x={mapX(perceivedX) + 9} y={mapY(perceivedY) + 3} fontSize="9" fill="#047857" fontWeight="bold">
+                    知覚像 ({perceivedX.toFixed(1)}, {perceivedY.toFixed(1)})
+                  </text>
+                </>
+              )}
+            </svg>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <div className="flex justify-between text-xs font-bold text-blue-700">
+                <span>左眼用映像のx座標</span>
+                <span>{leftImgX > 0 ? `+${leftImgX}` : leftImgX} cm</span>
+              </div>
+              <input type="range" min="-4" max="4" step="0.5" value={leftImgX} onChange={(e) => setLeftImgX(Number(e.target.value))} className="w-full" />
+            </div>
+            <div>
+              <div className="flex justify-between text-xs font-bold text-pink-700">
+                <span>右眼用映像のx座標</span>
+                <span>{rightImgX > 0 ? `+${rightImgX}` : rightImgX} cm</span>
+              </div>
+              <input type="range" min="-4" max="4" step="0.5" value={rightImgX} onChange={(e) => setRightImgX(Number(e.target.value))} className="w-full" />
+            </div>
+          </div>
+
+          <div className="bg-emerald-50/90 rounded-2xl p-3 border border-emerald-200 flex items-center justify-between">
+            <div>
+              <div className="text-xs font-bold text-emerald-800">
+                {isParallelOrDiverge
+                  ? "視線が交わりません（無限遠以上）"
+                  : perceivedY < 30
+                  ? "画面より【手前】に飛び出して見える！（交差視差）"
+                  : perceivedY > 30
+                  ? "画面より【奥】に引っ込んで見える！（非交差視差）"
+                  : "ちょうど画面の位置に見える！（視差 0）"}
+              </div>
+              <div className="text-[11px] text-emerald-700 mt-0.5">
+                公式: y = 30 × 6 ÷ (6 + (x左 - x右))
+              </div>
+            </div>
+            <div className="text-right shrink-0 ml-2">
+              <div className="text-[10px] text-emerald-700 font-bold">奥行き y</div>
+              <div className="text-xl font-black text-emerald-900">
+                {isParallelOrDiverge ? "∞" : `${perceivedY.toFixed(1)} cm`}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // シミュレーター5：カニッツァの三角形（モーダル／アモーダル補間）
+    const KanizsaSim = () => {
+      const [rotation, setRotation] = useState(0);
+      const isAligned = Math.abs(rotation) <= 10;
+      const pacmanPath = "M 0 0 L 22 -12.7 A 25 25 0 1 0 22 12.7 Z";
+
+      return (
+        <div className="glass-strong rounded-3xl p-5 my-5 border border-pink-200/70">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-bold flex items-center gap-1">
+              <Icon name="sliders" className="w-3.5 h-3.5" /> ミニ・シミュレーター
+            </span>
+            <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+              カニッツァの三角形：<Ruby base="主観的輪郭" rt="しゅかんてきりんかく" />を消してみよう！
+            </h4>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 mb-3 border border-slate-100 flex flex-col items-center">
+            <svg viewBox="0 0 220 185" className="w-56 h-44">
+              <g transform={`translate(110, 42) rotate(${90 + rotation})`}><path d={pacmanPath} fill="#0f172a" /></g>
+              <g transform={`translate(56, 136) rotate(${-30 + rotation})`}><path d={pacmanPath} fill="#0f172a" /></g>
+              <g transform={`translate(164, 136) rotate(${210 + rotation})`}><path d={pacmanPath} fill="#0f172a" /></g>
+            </svg>
+            <div className="text-center mt-2">
+              <span className={`inline-block text-xs font-bold px-3 py-1 rounded-full transition-colors ${isAligned ? "bg-pink-100 text-pink-800" : "bg-slate-100 text-slate-600"}`}>
+                {isAligned ? "★ 白い正三角形が出現！（モーダル補間＋主観的輪郭）" : "角度がズレると、ただの「欠けた3つの円」に見える！"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
+            <span>黒い円の回転角度</span>
+            <span className="text-pink-600">{rotation}°</span>
+          </div>
+          <input type="range" min="0" max="180" value={rotation} onChange={(e) => setRotation(Number(e.target.value))} className="w-full" />
+        </div>
+      );
+    };
+
+    // シミュレーター6：特徴統合理論（ポップアウト vs 結合探索）
+    const AttentionSearchSim = () => {
+      const [mode, setMode] = useState("feature");
+      const [count, setCount] = useState(16);
+      const [items, setItems] = useState([]);
+      const [startTime, setStartTime] = useState(null);
+      const [resultMs, setResultMs] = useState(null);
+
+      const generateItems = (m, c) => {
+        const targetIdx = Math.floor(Math.random() * c);
+        const arr = [];
+        for (let i = 0; i < c; i++) {
+          if (i === targetIdx) {
+            arr.push({ id: i, color: "red", shape: "circle", isTarget: true });
+          } else if (m === "feature") {
+            arr.push({ id: i, color: "blue", shape: "circle", isTarget: false });
+          } else {
+            const isRedSquare = i % 2 === 0;
+            arr.push({ id: i, color: isRedSquare ? "red" : "blue", shape: isRedSquare ? "square" : "circle", isTarget: false });
+          }
+        }
+        setItems(arr);
+        setStartTime(performance.now());
+        setResultMs(null);
+      };
+
+      useEffect(() => {
+        generateItems(mode, count);
+      }, [mode, count]);
+
+      const handleTap = (item) => {
+        if (item.isTarget && startTime) {
+          setResultMs(Math.round(performance.now() - startTime));
+        }
+      };
+
+      return (
+        <div className="glass-strong rounded-3xl p-5 my-5 border border-purple-200/70">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold flex items-center gap-1">
+              <Icon name="sliders" className="w-3.5 h-3.5" /> ミニ・シミュレーター
+            </span>
+            <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+              「赤い丸（●）」を探せ！特徴統合理論テスト
+            </h4>
+          </div>
+
+          <div className="flex gap-2 mb-3">
+            <button type="button" onClick={() => setMode("feature")} className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${mode === "feature" ? "bg-purple-600 text-white shadow-md" : "bg-white/70 text-slate-600 border border-slate-200"}`}>
+              前注意過程（並列処理）
+            </button>
+            <button type="button" onClick={() => setMode("conjunction")} className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${mode === "conjunction" ? "bg-pink-600 text-white shadow-md" : "bg-white/70 text-slate-600 border border-slate-200"}`}>
+              注意過程（特徴の統合）
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
+            <span>刺激の数：{count}個</span>
+            <button type="button" onClick={() => generateItems(mode, count)} className="text-indigo-600 flex items-center gap-1 hover:underline">
+              <Icon name="refresh" className="w-3.5 h-3.5" /> やり直す
+            </button>
+          </div>
+          <input type="range" min="8" max="36" step="4" value={count} onChange={(e) => setCount(Number(e.target.value))} className="w-full mb-3" />
+
+          <div className="bg-white/85 rounded-2xl p-4 border border-slate-100 min-h-[140px] flex flex-wrap gap-2.5 justify-center items-center">
+            {items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleTap(item)}
+                className={`w-8 h-8 transition-transform active:scale-90 flex items-center justify-center ${item.isTarget && resultMs !== null ? "ring-4 ring-emerald-400 scale-110" : ""}`}
+                aria-label="刺激アイテム"
+              >
+                <span className={`block w-6 h-6 ${item.shape === "circle" ? "rounded-full" : "rounded-md"} ${item.color === "red" ? "bg-rose-500" : "bg-sky-500"}`} />
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-3 text-center">
+            {resultMs !== null ? (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-800 font-bold animate-expand">
+                発見タイム：{resultMs} ms！ {mode === "feature" ? "刺激が増えても「即座（ポップアウト）」に見つかるね！" : "刺激が多いほど1つずつ注意を向けるので時間がかかるね！"}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">上の枠から <b>赤い丸（●）</b> をタップしてタイムを測ってみよう！</p>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // シミュレーター7：乳児の選好注視法＆馴化法シミュレーター
+    const DevelopmentSim = () => {
+      const [expType, setExpType] = useState("preferential");
+      const [habituatedCount, setHabituatedCount] = useState(0);
+      const [babyCanSee, setBabyCanSee] = useState(true);
+
+      const prefStripeSec = babyCanSee ? 8.4 : 4.1;
+      const prefGraySec = babyCanSee ? 1.6 : 3.9;
+      const habOldSec = Math.max(1.2, 7.5 - habituatedCount * 1.5).toFixed(1);
+      const habNewSec = babyCanSee ? "7.8" : habOldSec;
+
+      return (
+        <div className="glass-strong rounded-3xl p-5 my-5 border border-teal-200/70">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold flex items-center gap-1">
+              <Icon name="sliders" className="w-3.5 h-3.5" /> ミニ・シミュレーター
+            </span>
+            <h4 className="font-bold text-slate-800 tracking-tight text-sm sm:text-base">
+              しゃべれない赤ちゃんの視力を測ろう！
+            </h4>
+          </div>
+
+          <div className="flex gap-2 mb-3">
+            <button type="button" onClick={() => setExpType("preferential")} className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${expType === "preferential" ? "bg-teal-600 text-white shadow-md" : "bg-white/70 text-slate-600 border border-slate-200"}`}>
+              選好注視法
+            </button>
+            <button type="button" onClick={() => setExpType("habituation")} className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all ${expType === "habituation" ? "bg-indigo-600 text-white shadow-md" : "bg-white/70 text-slate-600 border border-slate-200"}`}>
+              馴化（じゅんか）法
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between bg-white/75 rounded-xl px-3 py-2 mb-3 text-xs">
+            <span className="font-bold text-slate-700">赤ちゃんの視力設定：</span>
+            <button type="button" onClick={() => setBabyCanSee(!babyCanSee)} className={`px-3 py-1 rounded-full font-bold transition-colors ${babyCanSee ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}`}>
+              {babyCanSee ? "2つを区別できる" : "まだ区別できない"}
+            </button>
+          </div>
+
+          {expType === "preferential" ? (
+            <div className="bg-white/85 rounded-2xl p-4 border border-slate-100">
+              <div className="grid grid-cols-2 gap-3 mb-3">
+                <div className="text-center">
+                  <div className="h-16 rounded-xl bg-slate-400 border border-slate-300 mb-1.5" />
+                  <div className="text-xs font-bold text-slate-700">グレー刺激</div>
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mt-1">
+                    <div className="bg-slate-400 h-full transition-all duration-500" style={{ width: `${prefGraySec * 10}%` }} />
+                  </div>
+                  <div className="text-xs font-black text-slate-600 mt-1">注視 {prefGraySec}秒</div>
+                </div>
+                <div className="text-center">
+                  <div className="h-16 rounded-xl border border-slate-300 mb-1.5" style={{ background: "repeating-linear-gradient(90deg, #0f172a 0px, #0f172a 8px, #ffffff 8px, #ffffff 16px)" }} />
+                  <div className="text-xs font-bold text-slate-700">縞（しま）刺激</div>
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mt-1">
+                    <div className="bg-teal-500 h-full transition-all duration-500" style={{ width: `${prefStripeSec * 10}%` }} />
+                  </div>
+                  <div className="text-xs font-black text-teal-700 mt-1">注視 {prefStripeSec}秒</div>
+                </div>
+              </div>
+              <p className="text-xs text-slate-600 bg-teal-50/70 rounded-xl p-2.5">
+                {babyCanSee ? "縞の方を有意に長く見た！→「区別できる」ことが証明された（十分条件）。" : "見る時間に差がない…→区別できないのか、単にどちらも好みでないのか断定はできない！"}
+              </p>
+            </div>
+          ) : (
+            <div className="bg-white/85 rounded-2xl p-4 border border-slate-100">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold text-slate-700">「丸」を繰り返し見せて飽きさせる（馴化）：{habituatedCount}回</span>
+                <button type="button" onClick={() => setHabituatedCount((c) => (c >= 4 ? 0 : c + 1))} className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold active:scale-95 transition-transform">
+                  {habituatedCount >= 4 ? "リセット" : "繰り返し見せる +1"}
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-3 mb-2">
+                <div className="text-center bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+                  <div className="text-2xl mb-1">🔵</div>
+                  <div className="text-[11px] font-bold">馴化させた刺激</div>
+                  <div className="text-base font-black text-slate-700">注視 {habOldSec}秒</div>
+                </div>
+                <div className="text-center bg-indigo-50 rounded-xl p-2.5 border border-indigo-200">
+                  <div className="text-2xl mb-1">🔺</div>
+                  <div className="text-[11px] font-bold">新しい刺激</div>
+                  <div className="text-base font-black text-indigo-700">注視 {habNewSec}秒</div>
+                </div>
+              </div>
+              <p className="text-xs text-slate-600 bg-indigo-50/70 rounded-xl p-2.5">
+                馴化させた刺激（🔵）の注視時間が有意に<b>短い</b>＝「あ、🔺はさっきと違う！」と区別できている証拠！
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* =========================================================================
+       4. 復習モード：全7章（講義1を削除し、講義5「視覚系の構造」と講義10を拡充）
+       ========================================================================= */
+    const REVIEW_CHAPTERS = [
+      {
+        id: "ch1",
+        num: "第1章",
+        examTag: "第2回・確認問題02",
+        title: "感覚・知覚の測定法と心理物理学",
+        subtitle: "「心の中の大きさ」をどうやって数値化する？",
+        icon: "sliders",
+        accent: "from-indigo-500 to-blue-500",
+        badgeBg: "bg-indigo-100 text-indigo-700",
+        renderContent: () => (
+          <div className="space-y-6">
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-pink-500 inline-block"></span>
+                1. テスト超頻出！3つの心理物理法則
+              </h3>
+              <p className="text-sm sm:text-base text-slate-700 mb-3">
+                部活の重いダンベルを持っているとき、10g足されても気づかないけど、軽い消しゴムに10g足されたらすぐ気づくよね？これが<Ruby base="心理物理学" rt="しんりぶつりがく" />の出発点！
+              </p>
+              <ul className="space-y-3 text-sm">
+                <li className="bg-white/75 rounded-2xl p-3.5 border border-slate-100">
+                  <div className="font-black text-slate-800 mb-1">
+                    <HL>ウェーバーの法則</HL>（ΔI / I = 一定）
+                  </div>
+                  元の刺激強度 <b>I</b> が大きいほど、違いに気づくための増分 <b>ΔI</b> も比例して大きくなる法則。
+                </li>
+                <li className="bg-white/75 rounded-2xl p-3.5 border border-slate-100">
+                  <div className="font-black text-slate-800 mb-1">
+                    <HL>フェヒナー（ウェーバー・フェヒナー）の法則</HL>（S = k log I）
+                  </div>
+                  <HL color="blue"><Ruby base="感覚量" rt="かんかくりょう" /> S</HL> は <HL color="pink"><Ruby base="刺激強度" rt="しげききょうど" /> I</HL> の<Ruby base="対数" rt="たいすう" />に比例する！スマホの音量や明るさを2倍にしても、体感は2倍にならない理由がこれ。
+                </li>
+                <li className="bg-white/75 rounded-2xl p-3.5 border border-slate-100">
+                  <div className="font-black text-slate-800 mb-1">
+                    <HL>スティーブンスのべき法則</HL>（S = a Iⁿ）
+                  </div>
+                  電気ショックのような「強い刺激ほど急激にツラくなる感覚」も表せるように、対数ではなく<b>べき乗（n乗）</b>で表した法則！
+                </li>
+              </ul>
+
+              <PsychophysicsSim />
+            </section>
+
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-emerald-500 inline-block"></span>
+                2. 漢字2文字で覚える「閾値」と「3大測定法」
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm mb-4">
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-emerald-100">
+                  <div className="font-black text-emerald-700 mb-1"><HL><Ruby base="検出" rt="けんしゅつ" />閾値</HL></div>
+                  感覚知覚が<b>生じる</b>ために必要な<HL color="blue">最小</HL>の<HL color="blue">物理</HL>量。
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-emerald-100">
+                  <div className="font-black text-emerald-700 mb-1"><HL><Ruby base="弁別" rt="べんべつ" />閾値</HL></div>
+                  感覚知覚が<b>変化する</b>ために必要な<HL color="blue">最小</HL>の<HL color="blue">物理</HL>量増分値。
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-emerald-100">
+                  <div className="font-black text-emerald-700 mb-1"><HL><Ruby base="主観" rt="しゅかん" />的<Ruby base="等価" rt="とうか" />点 (PSE)</HL></div>
+                  異なる2つの物理刺激に対して<HL color="pink">等価</HL>の感覚量を生じるときの物理量。
+                </div>
+              </div>
+
+              <div className="space-y-2.5 text-sm">
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-slate-100">
+                  <span className="font-black text-indigo-700">① <HL><Ruby base="調整" rt="ちょうせい" />法</HL>：</span>
+                  被験者がツマミなどを<b>自ら調整</b>して合わせる方法。サクッと測れるが誤差が入りやすい。
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-slate-100">
+                  <span className="font-black text-indigo-700">② <HL><Ruby base="極限" rt="きょくげん" />法</HL>：</span>
+                  物理量を上げる<b>上昇系列</b>と下げる<b>下降系列</b>から構成され、回答が反転したところで終了！（下降系列では正答のたびに物理量が<HL color="blue">減少</HL>し、<HL color="pink">誤答</HL>で終了）
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-slate-100">
+                  <span className="font-black text-indigo-700">③ <HL><Ruby base="恒常" rt="こうじょう" />法</HL>：</span>
+                  予め決めた物理量を<b>ランダムな順序</b>で呈示。<HL>最も時間を要するが、精度が一番良い！</HL>
+                </div>
+              </div>
+              <TipBox title="過去問の定番ひっかけポイント！">
+                「3つの測定法のうち、最も時間がかかるが精度が良いのは？」→ 答えは必ず<HL>恒常法</HL>！また、恒常法のグラフで応答率が <b>0.5（50%）</b> になる点が<HL>主観的等価点（PSE）</HL>だよ。
+              </TipBox>
+            </section>
+          </div>
+        ),
+      },
+      {
+        id: "ch_color",
+        num: "追加章",
+        examTag: "確認問題03・色の知覚1&2",
+        title: "色の知覚（三色説・段階説・恒常性）",
+        subtitle: "錐体L/M/S・マンセル表色系・混同色線を総まとめ！",
+        icon: "sparkles",
+        accent: "from-rose-500 to-amber-500",
+        badgeBg: "bg-rose-100 text-rose-800",
+        renderContent: () => (
+          <div className="glass rounded-3xl p-5 sm:p-6 space-y-3 text-sm text-slate-700">
+            <h3 className="text-lg font-black text-slate-800">色の知覚 最重要まとめ</h3>
+            <p>・<HL>L・M・S錐体</HL>：長波長側からL→M→S。1種類では区別できない（<HL color="blue">単一変数の原理</HL>）。</p>
+            <p>・<HL>段階説</HL>：ヘルムホルツの<HL color="pink">三色説</HL>（錐体）→ ヘリングの<HL color="blue">反対色説</HL>（神経節細胞など）。</p>
+            <p>・<HL>マンセル表色系</HL>：垂直軸＝明度、軸からの距離＝彩度、円周＝色相。</p>
+            <p>・<HL>色恒常性</HL>：照明光で変化するのは<HL color="pink">反射光</HL>、変化しないのは<HL color="blue">分光反射率</HL>。</p>
+            <p>・<HL>2色覚（少数派色覚）</HL>：遺伝的要因。見分けられない色を結ぶのが<HL>混同色線</HL>、配慮デザインが<HL color="blue">カラーユニバーサルデザイン</HL>。</p>
+          </div>
+        ),
+      },
+      {
+        id: "ch5_struct",
+        num: "第2章",
+        examTag: "第5回 講義資料",
+        title: "視覚系の構造（眼球から脳へ）",
+        subtitle: "なぜ見えるのか？歴史と視覚情報処理のルート！",
+        icon: "brain",
+        accent: "from-cyan-500 to-sky-500",
+        badgeBg: "bg-cyan-100 text-cyan-800",
+        renderContent: () => (
+          <div className="space-y-6">
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-cyan-500 inline-block"></span>
+                1. 「なぜ見えるのか？」の歴史を変えた3つの考え方
+              </h3>
+              <p className="text-sm sm:text-base text-slate-700 mb-3">
+                暗闇で猫の目がピカッと光るのを見たことがあるよね？昔の人はそれを見て「目からビームが出てるんだ！」って本気で信じていたんだ。
+              </p>
+              <div className="space-y-2.5 text-sm">
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-slate-200">
+                  <div className="font-black text-slate-800">① 古代：<HL><Ruby base="放射説" rt="ほうしゃせつ" /></HL></div>
+                  <p className="text-slate-600 mt-0.5">
+                    「眼から何かが放射されて世界を照らすから、ものが見える」と考えられていた説。
+                  </p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-cyan-100">
+                  <div className="font-black text-cyan-800">② ヨハネス・<HL>ケプラー</HL>（1571–1630）</div>
+                  <p className="text-slate-700 mt-0.5">
+                    実際に牛の眼球を取り出して確認し、<HL color="blue">「眼はカメラ・オブスクラなり」</HL>と唱えた！眼球の後方（<Ruby base="網膜" rt="もうまく" />）に外界の像が映るから見えると説明したよ。
+                  </p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-indigo-100">
+                  <div className="font-black text-indigo-800">③ ルネ・<HL>デカルト</HL>（1596–1650）</div>
+                  <p className="text-slate-700 mt-0.5">
+                    著書『<Ruby base="屈折光学" rt="くっせつこうがく" />』で網膜像の結像を図解し、さらに「心（精神）と身体（物質）の接点は大脳にある」とする<HL color="pink"><Ruby base="交互作用説" rt="こうごさようせつ" /></HL>を唱えたよ！
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-2 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-sky-500 inline-block"></span>
+                2. 眼球から脳への視覚情報処理経路
+              </h3>
+              <p className="text-sm text-slate-700 mb-2">
+                目に入った光は、駅伝のタスキみたいに次の順番で脳の一番後ろまで運ばれるよ！英語名もスライドに載っているからセットでチェックしよう。
+              </p>
+              <div className="bg-cyan-50/80 rounded-2xl p-3.5 border border-cyan-100 text-xs sm:text-sm font-bold text-cyan-950 leading-relaxed mb-3">
+                <HL>眼球</HL> → <HL color="blue"><Ruby base="視神経" rt="ししんけい" />・<Ruby base="視索" rt="しさく" /></HL> (Optic tract) → <HL color="pink"><Ruby base="外側膝状体" rt="がいそくしつじょうたい" /></HL> (Lateral geniculate body) → <HL color="blue"><Ruby base="視放線" rt="しほうせん" /></HL> (Optic radiations) → <HL><Ruby base="一次視覚野" rt="いちじしかくや" /></HL> (Primary visual cortex)
+              </div>
+
+              <VisualPathwaySim />
+
+              <TipBox title="覚え方のコツ：中継駅の漢字に注意！">
+                眼球と一次視覚野の間にある重要な中継地点が<HL><Ruby base="外側膝状体" rt="がいそくしつじょうたい" />（LGN）</HL>！「膝（ひざ）」みたいに曲がった形をしているからこの名前なんだよ。
+              </TipBox>
+            </section>
+          </div>
+        ),
+      },
+      {
+        id: "ch2",
+        num: "第3章",
+        examTag: "第6回・確認問題06",
+        title: "明るさの知覚とコントラスト",
+        subtitle: "映画館で目が慣れる仕組み＆計算問題を完全攻略！",
+        icon: "sun",
+        accent: "from-amber-500 to-orange-500",
+        badgeBg: "bg-amber-100 text-amber-800",
+        renderContent: () => (
+          <div className="space-y-6">
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-amber-500 inline-block"></span>
+                1. 明るい場所→暗い場所の2段階チェンジ
+              </h3>
+              <p className="text-sm sm:text-base text-slate-700 mb-3">
+                夏の真っ昼間に映画館へ入ると、最初は真っ暗で席が見えないよね。でもしばらくすると見えてくる！これには<b>急激な変化</b>と<b>緩やかな変化</b>の2つがあるよ。
+              </p>
+              <div className="space-y-2.5 text-sm">
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-amber-100">
+                  <span className="font-black text-amber-700">① 急激な変化（<HL><Ruby base="瞳孔" rt="どうこう" />径</HL>の拡大）：</span>
+                  カメラの絞りのように瞳孔の直径が<b>最大4倍</b>に広がり、面積（入る光量）が4×4＝<b>16倍</b>になって感度がアップ！
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-sky-100">
+                  <span className="font-black text-sky-700">② 緩やかな変化（<HL><Ruby base="暗順応" rt="あんじゅんのう" />曲線</HL>）：</span>
+                  網膜の視細胞の感度変化で、<HL color="blue"><Ruby base="検出" rt="けんしゅつ" />閾</HL>の時間変化をグラフにしたもの。開始<b>7分</b>あたりに<HL><Ruby base="屈曲" rt="くっきょく" />点</HL>がある！
+                  <ul className="list-disc pl-5 mt-1.5 space-y-1 text-slate-600">
+                    <li>屈曲点より<b>前</b>：明るい所・色担当の <HL><Ruby base="錐体" rt="すいたい" /></HL> の順応</li>
+                    <li>屈曲点より<b>後</b>：暗い所担当の <HL color="blue"><Ruby base="杆体" rt="かんたい" />（桿体）</HL> の順応（<HL color="pink">ロドプシン</HL>の再合成に時間がかかる！）</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-sky-500 inline-block"></span>
+                2. 明暗の境目を見つける「神経節細胞」＆計算公式
+              </h3>
+              <p className="text-sm sm:text-base text-slate-700 mb-3">
+                白黒のクッキリした境界線を見つける主役は<HL><Ruby base="神経節" rt="しんけいせつ" />細胞</HL>！この細胞の<HL color="blue"><Ruby base="受容" rt="じゅよう" />野</HL>は、中心と周辺で<HL color="pink"><Ruby base="符号" rt="ふごう" /></HL>が反転しているため、周辺刺激が中心刺激の検出に対して<HL><Ruby base="抑制" rt="よくせい" />的</HL>に働くよ。
+              </p>
+
+              <div className="bg-indigo-50/80 rounded-2xl p-4 border border-indigo-100 text-xs sm:text-sm space-y-2 mb-3">
+                <div className="font-black text-indigo-900">★ 絶対覚える計算公式3点セット</div>
+                <div>① <b><Ruby base="空間周波数" rt="くうかんしゅうはすう" /></b> (cycle/deg) ＝ 縞の周期数 ÷ 視角（度）</div>
+                <div>② <b>マイケルソン・コントラスト C</b> ＝ (Lmax − Lmin) ÷ (Lmax ＋ Lmin)</div>
+                <div>③ <b>コントラスト感度</b> ＝ 1 ÷ 弁別限界のコントラスト C</div>
+              </div>
+
+              <BrightnessSim />
+            </section>
+          </div>
+        ),
+      },
+      {
+        id: "ch3",
+        num: "第4章",
+        examTag: "第7回・確認問題07",
+        title: "奥行きの知覚と両眼視差",
+        subtitle: "2Dの網膜からどうやって3Dの世界を作っているの？",
+        icon: "box",
+        accent: "from-emerald-500 to-teal-500",
+        badgeBg: "bg-emerald-100 text-emerald-800",
+        renderContent: () => (
+          <div className="space-y-6">
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-emerald-500 inline-block"></span>
+                1. 奥行き手がかりの4大キーワード
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-emerald-100">
+                  <div className="font-black text-emerald-800">① 遠いほど有効 → <HL><Ruby base="空気遠近法" rt="くうきえんきんほう" /></HL></div>
+                  <p className="text-xs text-slate-600 mt-1">遠くの富士山が青白く霞んで見える現象。距離が遠いほど大気の影響で効果を発揮！</p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-blue-100">
+                  <div className="font-black text-blue-800">② 網膜外の情報 → <HL color="blue"><Ruby base="輻輳" rt="ふくそう" /></HL></div>
+                  <p className="text-xs text-slate-600 mt-1">近くの指を見るときの「寄り目」の筋肉の感覚。網膜の映像ではなく目の筋肉の情報！</p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-amber-100">
+                  <div className="font-black text-amber-800">③ 網膜像の動き → <HL><Ruby base="運動視差" rt="うんどうしさ" /></HL></div>
+                  <p className="text-xs text-slate-600 mt-1">電車の窓から外を見ると、近くの電柱は速く、遠くの山はゆっくり動く現象！</p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-pink-100">
+                  <div className="font-black text-pink-800">④ 左右の網膜像の差 → <HL color="pink"><Ruby base="両眼視差" rt="りょうがんしさ" /></HL></div>
+                  <p className="text-xs text-slate-600 mt-1">右目と左目は約6cm離れているので、少しズレた絵が映る。VRや3D映画の原理！</p>
+                </div>
+              </div>
+            </section>
+
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-2 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-teal-500 inline-block"></span>
+                2. 3Dディスプレイの奥行き計算をマスター！
+              </h3>
+              <DepthSim />
+              <TipBox title="一撃で解ける！両眼視差の相似比テクニック">
+                両眼間距離 <b>d (6cm)</b>、画面距離 <b>L (30cm)</b>、「左眼用映像x座標 − 右眼用映像x座標」を <b>s</b> とすると、立体像の奥行きは <b>y ＝ L × d ÷ (d ＋ s)</b> になるよ！
+              </TipBox>
+            </section>
+          </div>
+        ),
+      },
+      {
+        id: "ch4",
+        num: "第5章",
+        examTag: "第8回・確認問題08",
+        title: "線分・形・物体の知覚",
+        subtitle: "ないはずの線が見える！？補間と多義図形の秘密",
+        icon: "shapes",
+        accent: "from-pink-500 to-rose-500",
+        badgeBg: "bg-pink-100 text-pink-800",
+        renderContent: () => (
+          <div className="space-y-6">
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-pink-500 inline-block"></span>
+                1. モーダル補間 vs アモーダル補間
+              </h3>
+              <p className="text-sm sm:text-base text-slate-700 mb-3">
+                文化祭の集合写真で、前の人に隠れた後ろの友達の肩が見えなくても「そこにある」と脳は補うけど、輪郭は実際に見えていないよね（<b>アモーダル補間</b>）。一方、カニッツァの三角形では白い空間にクッキリした輪郭が見えてしまう（<b>モーダル補間</b>）！
+              </p>
+              <div className="space-y-2.5 text-sm">
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-slate-200">
+                  <div className="font-black text-slate-800">① 隠された黒い正円（輪郭の知覚を<HL color="blue">ともなわない</HL>）</div>
+                  <p className="text-slate-600 mt-1">→ <HL>アモーダル補間</HL> または <HL><Ruby base="非感性" rt="ひかんせい" />的補間</HL></p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-pink-200">
+                  <div className="font-black text-pink-800">② 浮かび上がる白い正三角形（輪郭の知覚を<HL color="pink">ともなう</HL>）</div>
+                  <p className="text-slate-700 mt-1">→ <HL>モーダル補間</HL>（<Ruby base="感性" rt="かんせい" />的補間）。この輪郭を <HL color="pink"><Ruby base="主観" rt="しゅかん" />的輪郭</HL> という！</p>
+                </div>
+              </div>
+              <KanizsaSim />
+            </section>
+
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-rose-500 inline-block"></span>
+                2. 多義図形と2つの実験測定法
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="bg-white/75 rounded-2xl p-4 border border-rose-100">
+                  <div className="font-black text-rose-700 mb-1">① <HL><Ruby base="時間累積" rt="じかんるいせき" />法</HL></div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    長い時間じっと観察してもらい、各々の見え方の知覚<HL color="blue">時間</HL>を比較する方法。
+                  </p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-4 border border-indigo-100">
+                  <div className="font-black text-indigo-700 mb-1">② <HL><Ruby base="瞬間呈示" rt="しゅんかんていじ" />法</HL></div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    知覚<HL color="pink"><Ruby base="交代" rt="こうたい" /></HL>が起こらない短時間の観察を複数回行い、知覚<HL color="blue">回数</HL>を比較する方法。
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        ),
+      },
+      {
+        id: "ch_eye",
+        num: "追加章",
+        examTag: "確認問題 09",
+        title: "眼球運動と視野の安定",
+        subtitle: "サッカード抑制・遠心性コピー・クロノスタシスを攻略！",
+        icon: "eye",
+        accent: "from-violet-500 to-purple-500",
+        badgeBg: "bg-violet-100 text-violet-800",
+        renderContent: () => (
+          <div className="glass rounded-3xl p-5 sm:p-6 space-y-3 text-sm text-slate-700">
+            <h3 className="text-lg font-black text-slate-800">眼球運動 最重要まとめ</h3>
+            <p>・<HL>微小眼球運動</HL>：視線を動かさなくても<HL color="blue">無意識</HL>に起こる（<HL color="pink">マイクロサッカード</HL>など）。</p>
+            <p>・<HL>滑動性追従眼球運動</HL>：移動する対象に視線を合わせ続ける動き。</p>
+            <p>・<HL>跳躍眼球運動（サッカード）</HL>：視線を合わせる対象を切り替える動き。</p>
+            <p>・<HL>前庭動眼反射</HL>：頭部の動きと反対方向に眼球が回転する動き。</p>
+            <p>・<HL color="blue">視野の安定</HL>：<HL>遠心性コピー</HL>（移動量の差し引き）と<HL color="pink">サッカード抑制</HL>による。空白時間はサッカード<b>直後</b>の映像で補間され、<HL>クロノスタシス</HL>が起きる。</p>
+          </div>
+        ),
+      },
+      {
+        id: "ch5",
+        num: "第6章",
+        examTag: "第10回・確認問題10",
+        title: "視覚的注意と特徴統合理論",
+        subtitle: "網膜に映っても気づかない！？Posner実験と特徴統合",
+        icon: "target",
+        accent: "from-purple-500 to-indigo-500",
+        badgeBg: "bg-purple-100 text-purple-800",
+        renderContent: () => (
+          <div className="space-y-6">
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-purple-500 inline-block"></span>
+                1. 視覚的注意とは？（講義10の重要ポイント）
+              </h3>
+              <p className="text-sm sm:text-base text-slate-700 mb-3">
+                道案内をしている最中に、目の前を看板が横切った隙に<b>話しかけていた相手が別人にすり替わっても気づかない</b>（変化盲）有名な動画があるよね！視覚系は網膜に映る情報すべてを平等には処理せず、ある対象や位置の情報処理を<HL>選択的に<Ruby base="促進" rt="そくしん" /></HL>するんだ。これが<HL><Ruby base="視覚的注意" rt="しかくてきちゅうい" /></HL>だよ！
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-purple-100">
+                  <div className="font-black text-purple-800">眼球運動をともなう → <HL><Ruby base="顕在" rt="けんざい" />的注意</HL></div>
+                  <p className="text-slate-600 mt-1">英語：<b>Overt attention</b>。視線を直接対象へ向けること。</p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-indigo-100">
+                  <div className="font-black text-indigo-800">眼球運動をともなわない → <HL color="blue"><Ruby base="潜在" rt="せんざい" />的注意</HL></div>
+                  <p className="text-slate-600 mt-1">英語：<b>Covert attention</b>。バスケのノールックパスのように視線を動かさず意識だけ向けること。</p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-amber-100">
+                  <div className="font-black text-amber-800">強い光などで勝手に向く → <HL><Ruby base="受動" rt="じゅどう" />的注意</HL></div>
+                  <p className="text-slate-600 mt-1">視野内のフラッシュなどに思わず引き寄せられるボトムアップの注意。</p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-3.5 border border-pink-100">
+                  <div className="font-black text-pink-800">文字や矢印の指示で向ける → <HL color="pink"><Ruby base="能動" rt="のうどう" />的注意</HL></div>
+                  <p className="text-slate-600 mt-1">矢印などの指示を理解して自分の意志で向けるトップダウンの注意。</p>
+                </div>
+              </div>
+
+              <TipBox title="Posner et al. (1980) の損失利得法と注意のまばたき">
+                <HL>ポズナー（Posner et al., 1980）</HL>は<HL color="blue"><Ruby base="損失利得" rt="そんしつりとく" />法</HL>を使い、視線を固定したまま手がかりとターゲットが同じ位置に出る<b>有効条件</b>の方が、反対に出る<b>無効条件</b>より検出所要時間が<b>短い</b>ことを示して「潜在的注意」の存在を証明したよ！<br />
+                また、注意を要する課題を実施した<b>直後</b>の数百ミリ秒間、次の処理能力が<b>低下</b>する現象を<HL color="pink">注意のまばたき</HL>というよ。
+              </TipBox>
+            </section>
+
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-2 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-pink-500 inline-block"></span>
+                2. <Ruby base="特徴統合理論" rt="とくちょうとうごうりろん" />（前注意 vs 注意）
+              </h3>
+              <p className="text-sm text-slate-700 mb-2">
+                色など1つの特徴だけで探せる場合は<HL><Ruby base="前注意" rt="ぜんちゅうい" />過程</HL>（<HL color="blue">並列</HL>処理）で刺激数に関係なく<HL>即座</HL>に検出。複数特徴を組み合わせる場合は<HL color="pink">注意過程</HL>が必要で、刺激数が<HL>多い</HL>ほど時間がかかる！
+              </p>
+              <AttentionSearchSim />
+            </section>
+          </div>
+        ),
+      },
+      {
+        id: "ch6",
+        num: "第7章",
+        examTag: "第11回・確認問題11",
+        title: "知覚の発達と乳児の実験法",
+        subtitle: "言葉が話せない赤ちゃんの「見えている世界」を探る！",
+        icon: "baby",
+        accent: "from-teal-500 to-cyan-500",
+        badgeBg: "bg-teal-100 text-teal-800",
+        renderContent: () => (
+          <div className="space-y-6">
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-teal-500 inline-block"></span>
+                1. 選好注視法と馴化法の違い
+              </h3>
+              <div className="space-y-3 text-sm">
+                <div className="bg-white/75 rounded-2xl p-4 border border-teal-100">
+                  <div className="font-black text-teal-800 mb-1">① 強制選択 <HL><Ruby base="選好注視" rt="せんこうちゅうし" />法</HL></div>
+                  <p className="text-slate-700 leading-relaxed">
+                    「2つの刺激を見る時間の長さが有意に違う」という結果は、「区別できる」ことを示す<HL color="pink">十分条件</HL>！よって、区別できる視力があっても縞を有意に長く見る<HL>とは限らない</HL>。
+                  </p>
+                </div>
+                <div className="bg-white/75 rounded-2xl p-4 border border-indigo-100">
+                  <div className="font-black text-indigo-800 mb-1">② <HL><Ruby base="馴化" rt="じゅんか" />法</HL></div>
+                  <p className="text-slate-700 leading-relaxed">
+                    成長により<HL color="blue">選好</HL>が弱まる弱点を克服！一方を繰り返し見せて<HL>馴化</HL>させた後、同時呈示して<HL color="blue">注視</HL>時間を比較し、馴化させた刺激が有意に<HL color="pink">短い</HL>なら区別できると示す。別な2刺激で注視が短い方を<HL>同一</HL>と解釈していることも調べられる！
+                  </p>
+                </div>
+              </div>
+              <DevelopmentSim />
+            </section>
+
+            <section className="glass rounded-3xl p-5 sm:p-6">
+              <h3 className="text-lg font-black text-slate-800 tracking-tight mb-3 flex items-center gap-2">
+                <span className="w-2 h-6 rounded-full bg-rose-500 inline-block"></span>
+                2. 医学的弱視と早期発見の大切さ
+              </h3>
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                <HL><Ruby base="医学的弱視" rt="いがくてきじゃくし" /></HL>とは、乳幼児期に何らかの理由で<HL color="blue"><Ruby base="網膜" rt="もうまく" /></HL>に鮮明な像が届かず、<HL color="pink"><Ruby base="視力" rt="しりょく" /></HL>が十分に発達していない状態のこと。眼鏡で矯正可能な近視を<HL>含まない</HL>点と、外界からの適正かつ十分な<HL>刺激</HL>が不可欠な点を押さえよう！
+              </p>
+            </section>
+          </div>
+        ),
+      },
+    ];
+
+    /* =========================================================================
+       5. 新機能：「確認問題PDF そのまま演習モード」データ
+          PDFの実際の文章と空欄[1]〜を忠実に再現（確認問題 02, 06, 07, 08, 10, 11）
+       ========================================================================= */
+    const WORKSHEET_SETS = [
+      
+      {
+        id: "ws02",
+        code: "確認問題 02",
+        title: "色の知覚１",
+        accent: "from-rose-500 to-amber-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "次の文章の空欄 [1]〜[6] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                "網膜の視細胞に3種類ある ",
+                { id: "1", answer: "錐体", options: ["錐体", "桿体", "分光", "単一"] },
+                " 細胞は、その種類により光の ",
+                { id: "2", answer: "波長", options: ["波長", "種類", "応答比率", "分光"] },
+                " に対する応答特性、つまり ",
+                { id: "3", answer: "分光", options: ["分光", "波長", "単一", "3"] },
+                " 感度が異なり、長い波長の光に対して感度の高い順に ",
+                { id: "4-1", answer: "L", options: ["L", "M", "S", "X"] },
+                " 錐体、",
+                { id: "4-2", answer: "M", options: ["L", "M", "S", "Y"] },
+                " 錐体、",
+                { id: "4-3", answer: "S", options: ["L", "M", "S", "X"] },
+                " 錐体と呼ばれる。錐体の応答は色の見えに寄与するが、錐体1種類では色を区別する情報は得られない。これを ",
+                { id: "5", answer: "単一", options: ["単一", "3", "分光", "波長"] },
+                " 変数の原理という。複数の錐体の ",
+                { id: "6", answer: "応答比率", options: ["応答比率", "種類", "波長", "分光"] },
+                " にもとづき色を区別することができる。"
+              ]
+            ],
+            explanation: "長波長側から L（Long）・M（Medium）・S（Short）錐体！1種類の錐体だけでは色の区別ができないことを【単一変数の原理】といいます。"
+          },
+          {
+            qNum: "問２",
+            prompt: "次の文章の空欄 [7]〜[11] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                "ヒトには光の波長に対して反応の異なる3種類の細胞が存在して、それらの反応により色の感覚が生じるという仮説を ",
+                { id: "7", answer: "三色", options: ["三色", "三原色", "加法混色", "等色"] },
+                " 説という。この仮説を導いた実験の手法と同様に、ある波長成分をもつ光に対する色の見えを、それと ",
+                { id: "8", answer: "異なる", options: ["異なる", "等しい"] },
+                " 波長成分をもつ光により再現することを ",
+                { id: "9", answer: "等色", options: ["等色", "条件等色", "加法混色", "三色"] },
+                " という。また、反射率の異なる2つの物体が、ある ",
+                { id: "10", answer: "照明", options: ["照明", "太陽", "等色", "三原色"] },
+                " 光の下で同じ色に見えることを ",
+                { id: "11", answer: "条件等色", options: ["条件等色", "等色", "加法混色", "三色"] },
+                " とよぶ。"
+              ]
+            ],
+            explanation: "異なる波長成分で同じ色に見せるのが【等色】、特定の照明光の下で反射率の異なる2物体が同じ色に見えるのが【条件等色（メタメリズム）】です。"
+          },
+          {
+            qNum: "問３",
+            prompt: "次の文章の空欄 [12]〜[18] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                "2色覚とは、",
+                { id: "12", answer: "錐体", options: ["錐体", "色度", "混同", "異常"] },
+                " のいずれか1種類が無い場合の色の見えをいう。他に色覚 ",
+                { id: "13", answer: "異常", options: ["異常", "少数派", "混同", "遺伝的な"] },
+                "、または言葉の意味に配慮して ",
+                { id: "14", answer: "少数派", options: ["少数派", "異常", "バリアフリー", "ユニバーサル"] },
+                " 色覚という言い方もなされる。主に ",
+                { id: "15", answer: "遺伝的な", options: ["遺伝的な", "幼少時の"] },
+                " 要因にもとづく。このように理論的に見分けることができない色を ",
+                { id: "16", answer: "色度", options: ["色度", "混同", "錐体", "ユニバーサル"] },
+                " 図上で結んだ直線を ",
+                { id: "17", answer: "混同", options: ["混同", "色度", "異常", "少数派"] },
+                " 色線という。上記のような色覚特性をもつ人にも色の違いが判別しやすいように配慮されたデザインのことをカラー ",
+                { id: "18", answer: "ユニバーサル", options: ["ユニバーサル", "バリアフリー"] },
+                " デザインという。"
+              ]
+            ],
+            explanation: "色度図上で見分けられない色を結んだ線が【混同色線】、配慮されたデザインが【カラーユニバーサルデザイン】です。"
+          }
+        ]
+      },
+      {
+        id: "ws03",
+        code: "確認問題 03",
+        title: "色の知覚２",
+        accent: "from-fuchsia-500 to-purple-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "次の文章の空欄 [1]〜[7] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                "視覚系における色の情報処理において、現在一般的に支持されているのは ",
+                { id: "1", answer: "段階", options: ["段階", "三色", "反対色", "マンセル"] },
+                " 説である。段階説とは、",
+                { id: "2", answer: "ヘルムホルツ", options: ["ヘルムホルツ", "ヘリング", "マンセル"] },
+                " らが考案した ",
+                { id: "3", answer: "三色", options: ["三色", "反対色", "段階"] },
+                " 説に対応する ",
+                { id: "4", answer: "錐体", options: ["錐体", "神経節", "大脳"] },
+                " の働きと、その次に続く ",
+                { id: "5", answer: "ヘリング", options: ["ヘリング", "ヘルムホルツ", "マンセル"] },
+                " が考案した ",
+                { id: "6", answer: "反対色", options: ["反対色", "三色", "段階"] },
+                " 説に対応する ",
+                { id: "7", answer: "神経節", options: ["神経節", "錐体", "大脳"] },
+                " 細胞などの働きという過程により、色の情報処理が順序立てておこなわれていることを説明している。"
+              ]
+            ],
+            explanation: "現在の主流は【段階説】！第1段階：ヘルムホルツの三色説（錐体）→ 第2段階：ヘリングの反対色説（神経節細胞など）の順序です。"
+          },
+          {
+            qNum: "問２",
+            prompt: "次の文章の空欄 [8]〜[11] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                { id: "8", answer: "マンセル", options: ["マンセル", "ヘリング", "プラトン"] },
+                " 表色系において色は3つの指標を用いて底面を円とする円筒形により表される。円筒形の垂直軸方向は ",
+                { id: "9", answer: "明度", options: ["明度", "彩度", "色相", "明暗"] },
+                " の変化を、垂直軸からの距離は ",
+                { id: "10", answer: "彩度", options: ["彩度", "明度", "色相", "濃度"] },
+                " の変化を、円周方向は ",
+                { id: "11", answer: "色相", options: ["色相", "明度", "彩度", "色度"] },
+                " の変化をそれぞれ表す。"
+              ]
+            ],
+            explanation: "マンセル表色系の円筒形：縦（垂直軸）＝明度、半径（軸からの距離）＝彩度、円周＝色相！"
+          },
+          {
+            qNum: "問３",
+            prompt: "次の文章の空欄 [12]〜[18] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                "色恒常性とは、環境の変化によらず ",
+                { id: "12", answer: "物体", options: ["物体", "照明光", "反射光", "大気"] },
+                " の色を常に一定に知覚する現象のことである。この現象は、周辺の色や明るさの情報にもとづき ",
+                { id: "13", answer: "照明光", options: ["照明光", "反射光", "分光反射率", "大気"] },
+                " の変化の影響を差し引くことにより実現していると考えられる。なお、光の物理的な性質として、物体の ",
+                { id: "14", answer: "反射光", options: ["反射光", "分光反射率", "照明光", "物体"] },
+                " は照明光により変化するが、物体の ",
+                { id: "15", answer: "分光反射率", options: ["分光反射率", "反射光", "照明光", "大気"] },
+                " は照明光により変化しない。"
+              ],
+              [
+                "カテゴリカル色知覚とは、",
+                { id: "16", answer: "連続", options: ["連続", "同一", "異なる"] },
+                " 的に変化する色情報をある範囲毎に区切って知覚すること。例えば2色を見分ける際、",
+                { id: "17", answer: "同一", options: ["同一", "異なる"] },
+                " カテゴリーの色を見分けることは、",
+                { id: "18", answer: "異なる", options: ["異なる", "同一"] },
+                " カテゴリーの色を見分ける方よりも難しい。"
+              ]
+            ],
+            explanation: "照明光で変わるのが【反射光】、物体固有で変わらないのが【分光反射率】。カテゴリカル色知覚では、同じカテゴリー内の色ほど見分けにくくなります。"
+          }
+        ]
+      },
+      {
+        id: "ws04",
+        code: "確認問題 04",
+        title: "感覚知覚の測定法",
+        accent: "from-indigo-500 to-blue-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "心理物理学的法則について、空欄 [1]〜[4] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "心理物理学的法則において、",
+                { id: "1", answer: "感覚量", options: ["感覚量", "刺激強度", "弁別閾", "検出閾"] },
+                " S が ",
+                { id: "2", answer: "刺激強度", options: ["刺激強度", "感覚量", "物理量増分", "空間周波数"] },
+                " I の対数に比例するという関係を ",
+                { id: "3", answer: "フェヒナー（ウェーバー・フェヒナー）", options: ["フェヒナー（ウェーバー・フェヒナー）", "スティーブンス", "ウェーバー", "ケプラー"] },
+                " の法則といい、S が I のべき乗（n乗）に比例するという関係を ",
+                { id: "4", answer: "スティーブンス", options: ["スティーブンス", "フェヒナー", "ウェーバー", "ポズナー"] },
+                " の法則という。"
+              ]
+            ],
+            explanation: "対数（S = k log I）がフェヒナー（ウェーバー・フェヒナー）の法則、べき乗（S = a Iⁿ）がスティーブンスの法則です。"
+          },
+          {
+            qNum: "問２",
+            prompt: "感覚知覚の閾値・等価点について、空欄 [5]〜[9] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "・",
+                { id: "5", answer: "検出", options: ["検出", "弁別", "主観", "極限"] },
+                "閾値：感覚知覚が生じるために必要な ",
+                { id: "6", answer: "最小", options: ["最小", "最大", "平均", "等価"] },
+                " の物理量。"
+              ],
+              [
+                "・",
+                { id: "7", answer: "弁別", options: ["弁別", "検出", "恒常", "調整"] },
+                "閾値：感覚知覚が変化するために必要な最小の物理量増分値。"
+              ],
+              [
+                "・",
+                { id: "8", answer: "主観", options: ["主観", "客観", "物理", "絶対"] },
+                "的",
+                { id: "9", answer: "等価", options: ["等価", "弁別", "検出", "恒常"] },
+                "点：異なる2つの物理刺激に対して等価の感覚量を生じるときの物理量。"
+              ]
+            ],
+            explanation: "生じる＝検出閾値、変化する＝弁別閾値、等しい感覚＝主観的等価点（PSE）です。"
+          },
+          {
+            qNum: "問３",
+            prompt: "3つの心理物理学的測定法について、空欄 [10]〜[12] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "実験参加者が自ら刺激を調整する ",
+                { id: "10", answer: "調整", options: ["調整", "極限", "恒常", "馴化"] },
+                "法、上昇系列と下降系列からなり回答が反転したところで終了する ",
+                { id: "11", answer: "極限", options: ["極限", "調整", "恒常", "選好"] },
+                "法、予め決めた物理量をランダムに呈示し最も時間はかかるが最も精度が良い ",
+                { id: "12", answer: "恒常", options: ["恒常", "極限", "調整", "瞬間呈示"] },
+                "法がある。"
+              ]
+            ],
+            explanation: "最も時間がかかるが最も精度が高いのは【恒常法】！極限法は上昇・下降系列で反転したら終了します。"
+          }
+        ]
+      },
+      {
+        id: "ws05",
+        code: "確認問題 05",
+        title: "視覚系の構造",
+        accent: "from-cyan-500 to-sky-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "視力や調節力に関する文章の空欄 [1]〜[6] について当てはまる数値や語を選びましょう。",
+            paragraphs: [
+              [
+                "視力検査(5m)で視力 0.4 の人が認識できるランドルト環の切れ目の最小サイズは視角 ",
+                { id: "1", answer: "2.5", options: ["2.5", "0.4", "4.0", "1.5"] },
+                " (分)である。Ａさんは、水晶体の調節により 1m から 2m まで焦点をあわせられる。Ａさんの調節力は ",
+                { id: "2", answer: "0.5", options: ["0.5", "1.0", "1.5", "2.0"] },
+                " Dである。Ａさんのような状態を ",
+                { id: "3", answer: "老", options: ["老", "近", "遠", "乱"] },
+                " 視という。近くが見えず不便なので +1.5D の眼鏡をかける。このとき焦点があう範囲は近点距離が ",
+                { id: "4", answer: "0.4", options: ["0.4", "0.5", "0.6", "0.2"] },
+                " m、遠点距離が ",
+                { id: "5", answer: "0.5", options: ["0.5", "0.4", "0.8", "1.0"] },
+                " mで、矯正後の調節力は ",
+                { id: "6", answer: "0.5", options: ["0.5", "2.0", "1.5", "1.0"] },
+                " Dとなる。"
+              ]
+            ],
+            explanation: "①視角 = 1÷0.4 = 2.5分。②調節力 = 1/1 - 1/2 = 0.5D（調節力が低下し近くが見えない状態＝老視）。③+1.5Dの眼鏡で屈折力は近点 1.0+1.5=2.5D（距離1/2.5=0.4m）、遠点 0.5+1.5=2.0D（距離1/2.0=0.5m）。調節力は 2.5-2.0 = 0.5D のまま変わりません！"
+          },
+          {
+            qNum: "問２",
+            prompt: "眼球各部位の機能や特徴を説明する文章の空欄 [7]〜[15] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                { id: "7", answer: "水晶体", options: ["水晶体", "角膜", "瞳孔", "虹彩"] },
+                "：この厚みの変化により焦点距離が変化する。"
+              ],
+              [
+                { id: "8", answer: "毛様体", options: ["毛様体", "虹彩", "視神経", "網膜"] },
+                "：水晶体の厚みをコントロールする。遠くを見るときはこれが ",
+                { id: "9", answer: "弛緩", options: ["弛緩", "収縮", "拡大", "屈折"] },
+                " して水晶体が薄くなり、近くを見るときはこれが ",
+                { id: "10", answer: "収縮", options: ["収縮", "弛緩", "拡大", "屈折"] },
+                " して水晶体が厚くなる。"
+              ],
+              [
+                { id: "11", answer: "瞳孔", options: ["瞳孔", "虹彩", "角膜", "水晶体"] },
+                "：周囲の明暗や ",
+                { id: "12", answer: "心理", options: ["心理", "屈折", "調節", "運動"] },
+                " 状態によりその直径が変化して、目に入る光量が調節される。"
+              ],
+              [
+                { id: "13", answer: "虹彩", options: ["虹彩", "毛様体", "角膜", "強膜"] },
+                "：瞳孔の周りに輪状に位置し、収縮により瞳孔径を変化させる。"
+              ],
+              [
+                { id: "14", answer: "角膜", options: ["角膜", "網膜", "水晶体", "虹彩"] },
+                "：眼球前面中央の光を通す透明な膜。水晶体よりも大きな ",
+                { id: "15", answer: "屈折", options: ["屈折", "調節", "収縮", "反射"] },
+                " 力をもつ。"
+              ]
+            ],
+            explanation: "遠くを見る＝毛様体が弛緩して水晶体が薄くなる、近くを見る＝毛様体が収縮して水晶体が厚くなる。また、角膜は水晶体よりも大きな【屈折】力をもちます。"
+          }
+        ]
+      },
+      {
+        id: "ws06",
+        code: "確認問題 06",
+        title: "明るさの知覚",
+        accent: "from-amber-500 to-orange-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "次の文章の空欄 [1]〜[6] について当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "明所から急に暗所に移ったときの視覚特性として、急激な変化と緩やかな変化の2種類がある。前者は、",
+                { id: "1", answer: "瞳孔", options: ["瞳孔", "水晶体", "角膜", "視神経"] },
+                " 径を最大4倍程度に拡大する変化であり、眼球内に入る光量を増やし感度を16倍程度上昇できる。後者は、網膜の視細胞の感度変化であり、そのときの ",
+                { id: "2", answer: "光覚", options: ["光覚", "弁別", "色覚", "空間"] },
+                " 閾の時間変化を表したものを ",
+                { id: "3", answer: "暗", options: ["暗", "明", "色", "光"] },
+                " 順応曲線という。暗順応曲線には開始7分程度のところに ",
+                { id: "4", answer: "コールラウシュの屈曲", options: ["コールラウシュの屈曲", "主観的等価", "融合限界", "盲"] },
+                " 点が存在する。これはその点より前は ",
+                { id: "5", answer: "錐", options: ["錐", "桿", "神経節", "双極"] },
+                " 体の順応特性が表れ、その後は ",
+                { id: "6", answer: "桿", options: ["桿", "錐", "水晶", "硝子"] },
+                " 体の順応特性が表れるためである。桿体の順応が遅いのは視物質であるロドプシンの再合成に時間がかかるためである。"
+              ]
+            ],
+            explanation: "PDF原文の完全再現！[2]光覚閾、[3]暗順応曲線、[4]コールラウシュの屈曲点、[5]錐体、[6]桿体です。"
+          },
+          {
+            qNum: "問２",
+            prompt: "明暗変化の検出メカニズムについて、空欄 [7]〜[10] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "空間的な明暗変化の検出に大きく寄与するのは ",
+                { id: "7", answer: "神経節", options: ["神経節", "錐体", "杆体", "水平"] },
+                "細胞であり、その ",
+                { id: "8", answer: "受容", options: ["受容", "視覚", "結合", "促進"] },
+                "野は中心と周辺で ",
+                { id: "9", answer: "符号", options: ["符号", "波長", "視差", "周期"] },
+                " が反転しているため、周辺刺激は中心刺激の検出に対して ",
+                { id: "10", answer: "抑制", options: ["抑制", "促進", "等価", "独立"] },
+                " 的に働く。"
+              ]
+            ],
+            explanation: "神経節細胞の受容野は中心と周辺で符号（オン／オフ）が反転しており、周辺刺激が中心に対して抑制的に働きます。"
+          },
+          {
+            qNum: "問３",
+            prompt: "正弦波縞の計算問題について、空欄 [11]〜[13] に当てはまる数値を選びましょう。",
+            paragraphs: [
+              [
+                "高さ視角4度×幅6度の画面全体に、横方向へ明暗が正弦波状に変化する縞が12周期表示されている。この縞の空間周波数は ",
+                { id: "11", answer: "2", options: ["2", "3", "0.5", "12"] },
+                " cycle/deg である。また、暗部 15 cd/m²・明部 135 cd/m² のとき、マイケルソン・コントラストは ",
+                { id: "12", answer: "0.8", options: ["0.8", "0.9", "0.75", "1.2"] },
+                " である。さらに輝度が 61.5 cd/m² と 58.5 cd/m² で弁別限界になったとき、コントラスト感度は ",
+                { id: "13", answer: "40", options: ["40", "20", "0.025", "80"] },
+                " となる。"
+              ]
+            ],
+            explanation: "① 12÷6 = 2 cycle/deg。② (135-15)/(135+15) = 120/150 = 0.8。③ C = (61.5-58.5)/(61.5+58.5) = 3/120 = 0.025 → 感度 = 1/0.025 = 40！"
+          }
+        ]
+      },
+      {
+        id: "ws07",
+        code: "確認問題 07",
+        title: "奥行きの知覚",
+        accent: "from-emerald-500 to-teal-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "奥行き手がかりの分類について、空欄 [1]〜[4] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "・対象の距離が遠いほど有効な手がかり：",
+                { id: "1", answer: "空気遠近法", options: ["空気遠近法", "輻輳", "両眼視差", "運動視差"] }
+              ],
+              [
+                "・網膜外の情報（眼球の筋肉など）に由来する手がかり：",
+                { id: "2", answer: "輻輳", options: ["輻輳", "空気遠近法", "両眼視差", "陰影"] }
+              ],
+              [
+                "・網膜像の動きの情報に由来する手がかり：",
+                { id: "3", answer: "運動視差", options: ["運動視差", "両眼視差", "輻輳", "空気遠近法"] }
+              ],
+              [
+                "・左右の眼の網膜像のズレを利用する手がかり：",
+                { id: "4", answer: "両眼視差", options: ["両眼視差", "運動視差", "輻輳", "線遠近法"] }
+              ]
+            ],
+            explanation: "遠いほど有効＝空気遠近法、網膜外＝輻輳、動き＝運動視差、左右網膜像の差＝両眼視差です。"
+          },
+          {
+            qNum: "問２",
+            prompt: "両眼視差を用いた立体映像表示に関する空欄 [5]〜[8] に当てはまる数値を選びましょう。",
+            paragraphs: [
+              [
+                "両眼間の中心を原点(0,0)、右方向をx軸正、正面方向をy軸正、両眼間距離6cm（左眼x=-3, 右眼x=+3）、正面ディスプレイまでの距離を30cmとする。このとき、右眼の正面かつ画面の6cm奥、つまり (x,y)=(3,36) に3D映像の点を見せたいとき、幾何学的には左眼用映像では画面上の x = ",
+                { id: "5", answer: "2", options: ["2", "1.5", "2.5", "3"] },
+                " cm、右眼用映像では画面上の x = ",
+                { id: "6", answer: "3", options: ["3", "2", "0", "-3"] },
+                " cm の位置に点を表示するとよい。"
+              ],
+              [
+                "次に、左眼用映像では x = -0.5cm、右眼用映像では x = -2cm の位置にそれぞれ点を表示させた。このとき観察者に見える点の位置は、x = ",
+                { id: "7", answer: "-1", options: ["-1", "-1.25", "-0.5", "1"] },
+                " cm、y = ",
+                { id: "8", answer: "24", options: ["24", "20", "30", "36"] },
+                " cm の位置となる。"
+              ]
+            ],
+            explanation: "前半：(3,36)と左眼(-3,0)を結ぶ直線のy=30でのx座標は -3 + 6×(30/36) = 2cm。右眼(3,0)からは正面なのでx=3cm。後半：s = -0.5 - (-2) = 1.5cm → y = 30×6÷(6+1.5) = 24cm、x = -3 + 2.5×(24/30) = -1cm！"
+          }
+        ]
+      },
+      {
+        id: "ws08",
+        code: "確認問題 08",
+        title: "線分・形・物体の知覚",
+        accent: "from-pink-500 to-rose-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "カニッツァの三角形の補間について、空欄 [1]〜[7] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "一部を白い領域に隠された黒い正円が3つあるように知覚する。このとき白い領域において黒い正円の輪郭 ",
+                { id: "1", answer: "の知覚をともなわない", options: ["の知覚をともなわない", "の知覚をともなう", "を補間できる", "を補間できない"] },
+                " ので、このような知覚は ",
+                { id: "2", answer: "アモーダル", options: ["アモーダル", "モーダル"] },
+                " 補間または ",
+                { id: "3", answer: "非感性", options: ["非感性", "感性"] },
+                " 的補間と呼ばれる。"
+              ],
+              [
+                "一方、黒い正円を隠している白い1つの正三角形が存在するように知覚するが、このとき黒い領域と接する部分以外においても正三角形の輪郭 ",
+                { id: "4", answer: "の知覚をともなう", options: ["の知覚をともなう", "の知覚をともなわない", "を補間できる", "を補間できない"] },
+                " ので、このような知覚は ",
+                { id: "5", answer: "モーダル", options: ["モーダル", "アモーダル"] },
+                " 補間または ",
+                { id: "6", answer: "感性", options: ["感性", "非感性"] },
+                " 的補間と呼ばれる。このとき実際は存在しないが見える輪郭のことを ",
+                { id: "7", answer: "主観", options: ["主観", "客観"] },
+                " 的輪郭という。"
+              ]
+            ],
+            explanation: "[1]の知覚をともなわない、[2]アモーダル、[3]非感性、[4]の知覚をともなう、[5]モーダル、[6]感性、[7]主観 の7点セットです！"
+          },
+          {
+            qNum: "問２",
+            prompt: "多義図形の測定法について、空欄 [8]〜[13] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "見え方により解釈が複数ある図形を ",
+                { id: "8", answer: "多義", options: ["多義", "図と地", "知覚"] },
+                " 図形という。その複数の見え方のうち知覚が生じやすい見え方を実験的に求める方法として、ある程度長い時間の観察で各々の見え方の知覚 ",
+                { id: "9", answer: "時間", options: ["時間", "回数", "速度"] },
+                " を比較する方法を ",
+                { id: "10", answer: "時間累積", options: ["時間累積", "瞬間呈示"] },
+                " 法、知覚 ",
+                { id: "11", answer: "交代", options: ["交代", "知覚", "速度"] },
+                " が起こらない短時間の観察を複数回実施して各々の見え方の知覚 ",
+                { id: "12", answer: "回数", options: ["回数", "時間", "速度"] },
+                " を比較する方法を ",
+                { id: "13", answer: "瞬間呈示", options: ["瞬間呈示", "時間累積"] },
+                " 法という。"
+              ]
+            ],
+            explanation: "長時間で【時間】を比較＝時間累積法、知覚【交代】が起きない短時間で【回数】を比較＝瞬間呈示法です。"
+          }
+        ]
+      },
+      {
+        id: "ws09",
+        code: "確認問題 09",
+        title: "眼球運動",
+        accent: "from-violet-500 to-purple-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "次の文章の空欄 [1]〜[6] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                { id: "1", answer: "微小眼球運動", options: ["微小眼球運動", "滑動性追従眼球運動", "跳躍眼球運動", "反射性眼球運動"] },
+                " とは、視線を移動しないときにも常に ",
+                { id: "2", answer: "無意識", options: ["無意識", "意識的", "断続的"] },
+                " に起こる眼球運動の総称で、",
+                { id: "3", answer: "マイクロサッカード", options: ["マイクロサッカード", "前庭動眼反射", "滑動眼球運動", "跳躍眼球運動"] },
+                " など更に数種類に分類される。",
+                { id: "4", answer: "滑動性追従眼球運動", options: ["滑動性追従眼球運動", "滑動眼球運動", "跳躍眼球運動", "微小眼球運動"] },
+                " とは、主に移動する対象に視線を合わせ続ける時に起こる眼球運動のことを表す。",
+                { id: "5", answer: "跳躍眼球運動", options: ["跳躍眼球運動", "滑動性追従眼球運動", "反射性眼球運動", "微小眼球運動"] },
+                " とは、主に視線を合わせる対象を変えるときに起こる眼球運動のことを表す。",
+                { id: "6", answer: "前庭動眼反射", options: ["前庭動眼反射", "反射性眼球運動", "マイクロサッカード", "跳躍眼球運動"] },
+                " とは、頭部の動きと反対方向に眼球が回転する眼球運動のことである。"
+              ]
+            ],
+            explanation: "止まっていても無意識に動く＝微小眼球運動（マイクロサッカード等）、動くものを追う＝滑動性追従眼球運動、視線を切り替える＝跳躍眼球運動（サッカード）、頭の動きを打ち消す＝前庭動眼反射！"
+          },
+          {
+            qNum: "問２",
+            prompt: "次の文章の空欄 [7]〜[10] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                "跳躍眼球運動時に視野の安定が保たれるために、",
+                { id: "7", answer: "遠心性コピー", options: ["遠心性コピー", "眼球からのフィードバック", "ドリフト", "トロクスラー効果"] },
+                " の利用により網膜像の移動量から視線の移動量を差し引く働きと、サッカード中およびその直前直後の視覚情報伝達が抑えられる ",
+                { id: "8", answer: "サッカード抑制", options: ["サッカード抑制", "クロノスタシス", "トロクスラー効果", "ドリフト"] },
+                " という働きが大きく寄与している。サッカード抑制により生じる視覚情報の空白時間は、サッカード ",
+                { id: "9", answer: "直後", options: ["直後", "直前", "最中"] },
+                " の視覚情報により補間される。これは、サッカード直後に見た視覚情報が通常より長く持続して知覚される ",
+                { id: "10", answer: "クロノスタシス", options: ["クロノスタシス", "トロクスラー効果", "サッカード抑制", "ドリフト"] },
+                " という現象により明示される。"
+              ]
+            ],
+            explanation: "視野安定の2大メカニズム＝【遠心性コピー】と【サッカード抑制】。空白時間はサッカード【直後】の映像で埋められるため、時計の秒針が止まって見える【クロノスタシス】が起きます！"
+          }
+        ]
+      },
+      {
+        id: "ws10",
+        code: "確認問題 10",
+        title: "視覚的注意",
+        accent: "from-purple-500 to-indigo-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "視覚的注意の分類について、空欄 [1]〜[5] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "視線を移動して向ける注意を ",
+                { id: "1", answer: "顕在", options: ["顕在", "潜在", "能動", "受動"] },
+                "的注意、視線を移動せずに向ける注意を ",
+                { id: "2", answer: "潜在", options: ["潜在", "顕在", "能動", "受動"] },
+                "的注意といい、注意を向けた対象の情報処理を ",
+                { id: "3", answer: "促進", options: ["促進", "抑制", "低下", "交代"] },
+                " することができる。また、視野内の強い光などに引き寄せられる ",
+                { id: "4", answer: "受動", options: ["受動", "能動", "顕在", "潜在"] },
+                "的注意と、文字や矢印の指示に従う ",
+                { id: "5", answer: "能動", options: ["能動", "受動", "顕在", "潜在"] },
+                "的注意に分類される。"
+              ]
+            ],
+            explanation: "視線移動あり＝顕在、なし＝潜在、どちらも処理を促進！光で勝手に向く＝受動、矢印の指示＝能動です。"
+          },
+          {
+            qNum: "問２",
+            prompt: "損失利得法と注意のまばたきについて、空欄 [6]〜[11] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "損失利得法による ",
+                { id: "6", answer: "潜在", options: ["潜在", "顕在", "有効", "無効"] },
+                " 的注意の存在証明実験では、手がかり刺激がターゲットと同じ位置に高確率で呈示される ",
+                { id: "7", answer: "有効", options: ["有効", "無効", "潜在", "顕在"] },
+                " 条件と、ターゲットと反対の位置に高確率で呈示される ",
+                { id: "8", answer: "無効", options: ["無効", "有効", "潜在", "顕在"] },
+                " 条件との間で、前者の方がターゲット検出所要時間は ",
+                { id: "9", answer: "短い", options: ["短い", "長い"] },
+                " という結果が得られる。また、注意を要する課題を実施した ",
+                { id: "10", answer: "直後", options: ["直後", "直前"] },
+                " の数百ミリ秒間は次の課題の処理能力が ",
+                { id: "11", answer: "低下", options: ["低下", "向上"] },
+                " する（注意のまばたき）。"
+              ]
+            ],
+            explanation: "損失利得法は眼球運動を伴わない【潜在】的注意の存在証明実験！有効条件の方が所要時間は【短い】結果になります。"
+          },
+          {
+            qNum: "問３",
+            prompt: "特徴統合理論について、空欄 [11]〜[15] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                "注意を要しない ",
+                { id: "11", answer: "前注意", options: ["前注意", "注意", "後注意"] },
+                "過程では低次の特徴ごとに ",
+                { id: "12", answer: "並列", options: ["並列", "逐次", "直列"] },
+                " 処理がされ、ターゲットが1つに絞られる場合は刺激数と無関係に ",
+                { id: "13", answer: "即座", options: ["即座", "緩やか"] },
+                " に検出される。一方、複数特徴を統合する ",
+                { id: "14", answer: "注意", options: ["注意", "前注意", "受動"] },
+                "過程では、刺激数が ",
+                { id: "15", answer: "多い", options: ["多い", "少ない"] },
+                " ほど検出に時間がかかる。"
+              ]
+            ],
+            explanation: "前注意過程＝並列処理で即座に検出、注意過程＝特徴統合が必要なので刺激数が多いほど時間がかかります。"
+          }
+        ]
+      },
+      {
+        id: "ws11",
+        code: "確認問題 11",
+        title: "知覚の発達",
+        accent: "from-teal-500 to-cyan-500",
+        sections: [
+          {
+            qNum: "問１",
+            prompt: "次の文章の空欄 [1]〜[3] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                "乳児にはある物体や画像などを好んで見続けるという性質がある。この性質を利用した強制選択 ",
+                { id: "1", answer: "選好注視", options: ["選好注視", "馴化", "刺激提示"] },
+                "法の実験例では、乳児に2つの刺激を呈示する。このとき、適切な実験条件の下「乳児が2つの刺激を見る時間の長さが有意に違う」という実験結果が出ることは、「乳児が2つの刺激を区別できる」ということを示すための ",
+                { id: "2", answer: "十分", options: ["必要", "十分", "必要十分"] },
+                "条件である。つまり、乳児が縞刺激とグレー刺激を区別できる視力がある場合、乳児が縞刺激の方を有意に長く見る ",
+                { id: "3", answer: "とは限らない", options: ["とは限らない", "結果が得られる", "ことは無い"] },
+                "。"
+              ]
+            ],
+            explanation: "見る時間の差があれば区別できる（十分条件）。逆に区別できても必ず長く見るとは限らない（好みが同じ場合もあるため）！"
+          },
+          {
+            qNum: "問２",
+            prompt: "次の文章の空欄 [4]〜[8] に最も当てはまる語をそれぞれ選択肢から選びましょう。",
+            paragraphs: [
+              [
+                { id: "4", answer: "馴化", options: ["馴化", "選好", "強制", "呈示"] },
+                "法は、選好注視法の「成長により ",
+                { id: "5", answer: "選好", options: ["選好", "馴化", "注視", "呈示"] },
+                " が弱まる」という問題点を解決する方法であり、実験の準備段階として刺激の一方を繰り返し見せて慣れさせた後に、2つの刺激を同時に呈示して ",
+                { id: "6", answer: "注視", options: ["注視", "呈示", "選好", "強制"] },
+                "時間を比較する方法である。その結果、慣れさせた刺激の時間がもう一方の刺激より有意に ",
+                { id: "7", answer: "短い", options: ["長い", "短い"] },
+                " 場合は、被験者が2つの刺激を区別できることを示す。また、慣れさせた刺激とはいずれも異なる2つの刺激を呈示して、時間が短い方の刺激が、慣れさせた刺激と ",
+                { id: "8", answer: "同一", options: ["同一", "異なる"] },
+                " と解釈されていることを示す実験も可能である。"
+              ]
+            ],
+            explanation: "PDF原文そのままの超頻出穴埋め！[4]馴化、[5]選好、[6]注視、[7]短い、[8]同一 の5点セットを完璧にしよう。"
+          },
+          {
+            qNum: "問３",
+            prompt: "医学的弱視について、空欄 [9]〜[13] に当てはまる語を選びましょう。",
+            paragraphs: [
+              [
+                { id: "9", answer: "医学的弱視", options: ["医学的弱視", "社会的弱視", "検査", "視力"] },
+                " とは、乳幼児期に何らかの理由で ",
+                { id: "10", answer: "網膜", options: ["網膜", "水晶体", "視力", "刺激"] },
+                " に鮮明な像が届かず、",
+                { id: "11", answer: "視力", options: ["視力", "網膜", "水晶体", "検査"] },
+                " が十分に発達していない状態をいう。医学的弱視には、眼鏡をかけて矯正可能な近視を ",
+                { id: "12", answer: "含まない", options: ["含まない", "含む"] },
+                "。このように、乳幼児期の機能発達には外界からの適正かつ十分な ",
+                { id: "13", answer: "刺激", options: ["刺激", "検査", "視力", "水晶体"] },
+                " を受けることが必要であり、それを阻害する要因の早期発見、早期治療は非常に重要である。"
+              ]
+            ],
+            explanation: "PDF原文の完全再現！眼鏡で矯正可能な近視を【含まない】点と、外界からの適正かつ十分な【刺激】が必要である点がポイントです。"
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       6. クイズモード：予想問題3年分（2024・2025・2026年度 全45問）
+          ※講義1は除外し、講義5「視覚系の構造」・講義10「視覚的注意」をしっかり収録
+       ========================================================================= */
+    const QUIZ_BANK = [
+      // ==================== 2024年度 予想問題（基礎固め・用語完全定着 15問） ====================
+      {
+        id: "2024-1", year: "2024", category: "ch1", tag: "2024予想・測定法",
+        question: "心理物理学的法則において、感覚量 S が刺激強度 I の対数に比例する（S = k log I）という法則はどれか？",
+        options: ["フェヒナー（ウェーバー・フェヒナー）の法則", "スティーブンスのべき法則", "ウェーバーの法則", "ケプラーの法則"],
+        answer: "フェヒナー（ウェーバー・フェヒナー）の法則",
+        explanation: "感覚量 S が刺激強度 I の対数に比例するのがフェヒナー（ウェーバー・フェヒナー）の法則です。"
+      },
+      {
+        id: "2024-2", year: "2024", category: "ch1", tag: "2024予想・測定法",
+        question: "感覚知覚が「生じる」ために必要な最小の物理量を何というか？",
+        options: ["検出閾値", "弁別閾値", "主観的等価点", "恒常閾値"],
+        answer: "検出閾値",
+        explanation: "ゼロから感覚が生じる最小の物理量が【検出閾値】、変化に気づく最小増分値が【弁別閾値】です。"
+      },
+      {
+        id: "2024-3", year: "2024", category: "ch1", tag: "2024予想・測定法",
+        question: "調整法・極限法・恒常法のうち、最も時間はかかるが、刺激の物理量を適切にすることで最も精度の良い結果が得られるのはどれか？",
+        options: ["恒常法", "極限法", "調整法", "時間累積法"],
+        answer: "恒常法",
+        explanation: "ランダムな順序で繰り返し呈示するため時間はかかりますが、最も精度が高いのは【恒常法】です。"
+      },
+      {
+        id: "2024-4", year: "2024", category: "ch5_struct", tag: "2024予想・視覚系の構造",
+        question: "古代において、暗闇で光る猫の目などから「眼から何かが放射されて世界を照らすからものが見える」と考えられていた説を何というか？",
+        options: ["放射説", "交互作用説", "カメラ・オブスクラ説", "特徴統合理論"],
+        answer: "放射説",
+        explanation: "第5回講義の導入キーワード！眼から何かが放射されて世界を照らすという古代の考え方が【放射説】です。"
+      },
+      {
+        id: "2024-5", year: "2024", category: "ch5_struct", tag: "2024予想・視覚系の構造",
+        question: "実際に牛の眼球を取り出して確認し、「眼はカメラ・オブスクラなり」と説明した科学者は誰か？",
+        options: ["ヨハネス・ケプラー", "ルネ・デカルト", "グスタフ・フェヒナー", "マイケル・ポズナー"],
+        answer: "ヨハネス・ケプラー",
+        explanation: "ヨハネス・ケプラー（1571–1630）は、眼球の後方（網膜）に像が映るから見えると説明し、「眼はカメラ・オブスクラなり」と述べました。"
+      },
+      {
+        id: "2024-6", year: "2024", category: "ch5_struct", tag: "2024予想・視覚系の構造",
+        question: "視覚情報が眼球から大脳の一次視覚野へ伝わる正しい経路はどれか？",
+        options: [
+          "眼球 → 視神経・視索 → 外側膝状体 → 視放線 → 一次視覚野",
+          "眼球 → 視放線 → 外側膝状体 → 視神経・視索 → 一次視覚野",
+          "眼球 → 外側膝状体 → 視神経・視索 → 一次視覚野 → 視放線",
+          "眼球 → 一次視覚野 → 外側膝状体 → 視放線 → 視神経"
+        ],
+        answer: "眼球 → 視神経・視索 → 外側膝状体 → 視放線 → 一次視覚野",
+        explanation: "第5回スライドのメイン図！眼球 → 視神経・視索(Optic tract) → 外側膝状体(Lateral geniculate body) → 視放線(Optic radiations) → 一次視覚野(Primary visual cortex)の順です。"
+      },
+      {
+        id: "2024-7", year: "2024", category: "ch2", tag: "2024予想・明るさ",
+        question: "暗順応曲線で開始7分付近に現れる「屈曲点」より前と後に表れる視細胞の順応の組み合わせとして正しいものはどれか？",
+        options: ["前：錐体 ／ 後：杆体", "前：杆体 ／ 後：錐体", "前：神経節細胞 ／ 後：錐体", "前：瞳孔 ／ 後：水晶体"],
+        answer: "前：錐体 ／ 後：杆体",
+        explanation: "最初の約7分は錐体、屈曲点以降はロドプシン再合成を伴う杆体の暗順応が表れます。"
+      },
+      {
+        id: "2024-8", year: "2024", category: "ch2", tag: "2024予想・明るさ",
+        question: "明暗の空間的変化の検出に大きく寄与し、受容野の中心と周辺で符号が反転している細胞はどれか？",
+        options: ["神経節細胞", "錐体細胞", "杆体細胞", "運動神経細胞"],
+        answer: "神経節細胞",
+        explanation: "網膜の【神経節細胞】の受容野は中心と周辺で符号が反転しており、周辺刺激が中心刺激に対して抑制的に働きます。"
+      },
+      {
+        id: "2024-9", year: "2024", category: "ch3", tag: "2024予想・奥行き",
+        question: "奥行き手がかりのうち、「対象の距離が遠いほど有効」なのはどれか？",
+        options: ["空気遠近法", "輻輳", "両眼視差", "運動視差"],
+        answer: "空気遠近法",
+        explanation: "遠くの山が霞んで青白く見える【空気遠近法】は、距離が遠いほど有効に働きます。"
+      },
+      {
+        id: "2024-10", year: "2024", category: "ch4", tag: "2024予想・形と物体",
+        question: "カニッツァの三角形で、白い正三角形の辺のように実際には存在しないが見える輪郭を何というか？",
+        options: ["主観的輪郭", "客観的輪郭", "アモーダル輪郭", "多義的輪郭"],
+        answer: "主観的輪郭",
+        explanation: "モーダル（感性的）補間によって生じる、実際には描かれていない輪郭を【主観的輪郭】といいます。"
+      },
+      {
+        id: "2024-11", year: "2024", category: "ch4", tag: "2024予想・形と物体",
+        question: "多義図形において、知覚交代が起こらない短時間観察を複数回行い、各々の見え方の知覚回数を比較する方法はどれか？",
+        options: ["瞬間呈示法", "時間累積法", "極限法", "馴化法"],
+        answer: "瞬間呈示法",
+        explanation: "短時間観察で知覚回数を比較するのが【瞬間呈示法】、長時間観察で知覚時間を比較するのが【時間累積法】です。"
+      },
+      {
+        id: "2024-12", year: "2024", category: "ch5", tag: "2024予想・視覚的注意",
+        question: "眼球運動（視線移動）をともなわない注意（Covert attention）を日本語で何というか？",
+        options: ["潜在的注意", "顕在的注意", "受動的注意", "能動的注意"],
+        answer: "潜在的注意",
+        explanation: "視線を動かさずに注意だけ向けるのが【潜在的注意（Covert attention）】、視線を動かすのが【顕在的注意（Overt attention）】です。"
+      },
+      {
+        id: "2024-13", year: "2024", category: "ch5", tag: "2024予想・視覚的注意",
+        question: "注意を要する課題を実施した直後の数百ミリ秒間、次の課題の処理能力が低下する現象を何というか？",
+        options: ["注意のまばたき", "変化盲", "ポップアウト", "損失利得効果"],
+        answer: "注意のまばたき",
+        explanation: "直後の数百ミリ秒間に処理能力が低下する現象が【注意のまばたき】です。"
+      },
+      {
+        id: "2024-14", year: "2024", category: "ch6", tag: "2024予想・知覚の発達",
+        question: "強制選択選好注視法において、「2つの刺激を見る時間の長さが有意に違う」という結果は、「2つの刺激を区別できる」ことを示すための何条件か？",
+        options: ["十分条件", "必要条件", "必要十分条件", "無関係な条件"],
+        answer: "十分条件",
+        explanation: "見る時間に差があれば「区別できる」ことが言えるため【十分条件】です。"
+      },
+      {
+        id: "2024-15", year: "2024", category: "ch6", tag: "2024予想・知覚の発達",
+        question: "選好注視法の「成長により選好が弱まる」という問題点を解決するため、一方の刺激を繰り返し見せて慣れさせる実験法はどれか？",
+        options: ["馴化法", "恒常法", "極限法", "時間累積法"],
+        answer: "馴化法",
+        explanation: "一方を繰り返し見せて飽きさせる（馴化させる）ことで区別能力を調べるのが【馴化法】です。"
+      },
+
+      // ==================== 2025年度 予想問題（本番レベル標準演習 15問） ====================
+      {
+        id: "2025-1", year: "2025", category: "ch1", tag: "2025予想・測定法",
+        question: "電気ショックや痛みのように、物理量が大きくなるほど感覚量が急激に増加する感覚も表現できる法則はどれか？",
+        options: ["スティーブンスのべき法則", "フェヒナーの法則", "ウェーバーの法則", "放射説"],
+        answer: "スティーブンスのべき法則",
+        explanation: "スティーブンスのべき法則（S = a Iⁿ）は、指数 n を1より大きくすることで急激に増える痛みや電気刺激も表現できます。"
+      },
+      {
+        id: "2025-2", year: "2025", category: "ch1", tag: "2025予想・測定法",
+        question: "異なる2つの物理刺激に対して等価の感覚量を生じるときの物理量を何というか？",
+        options: ["主観的等価点", "検出閾値", "弁別閾値", "屈曲点"],
+        answer: "主観的等価点",
+        explanation: "心の中で「同じくらいだ」と感じる点が【主観的等価点（PSE）】です。"
+      },
+      {
+        id: "2025-3", year: "2025", category: "ch5_struct", tag: "2025予想・視覚系の構造",
+        question: "『屈折光学』を著し、「心（精神）と身体（物質）の接点は大脳にある」とする交互作用説を唱えた人物は誰か？",
+        options: ["ルネ・デカルト", "ヨハネス・ケプラー", "グスタフ・フェヒナー", "アン・トリーズマン"],
+        answer: "ルネ・デカルト",
+        explanation: "第5回スライドの超重要人物！ルネ・デカルト（1596–1650）は『屈折光学』と【交互作用説】で知られます。"
+      },
+      {
+        id: "2025-4", year: "2025", category: "ch5_struct", tag: "2025予想・視覚系の構造",
+        question: "視覚経路において、視索（Optic tract）から視覚情報を受け取り、視放線（Optic radiations）を通じて一次視覚野へ中継する部位はどこか？",
+        options: ["外側膝状体（Lateral geniculate body）", "海馬", "小脳", "角膜"],
+        answer: "外側膝状体（Lateral geniculate body）",
+        explanation: "眼球→視神経・視索→【外側膝状体】→視放線→一次視覚野の中継基地です！"
+      },
+      {
+        id: "2025-5", year: "2025", category: "ch2", tag: "2025予想・明るさ計算",
+        question: "明所から暗所に移った際、瞳孔径が最大4倍程度に拡大すると、眼球内に入る光量は約何倍上昇できるか？",
+        options: ["16倍", "4倍", "8倍", "64倍"],
+        answer: "16倍",
+        explanation: "円の面積は直径の2乗に比例するため、4×4＝16倍の光が入るようになります。"
+      },
+      {
+        id: "2025-6", year: "2025", category: "ch2", tag: "2025予想・明るさ計算",
+        question: "高さ視角 4度 × 幅 6度 のディスプレイに、横方向へ明暗が正弦波状に変化する縞が 12周期 表示されている。空間周波数は何 cycle/deg か？",
+        options: ["2", "3", "0.5", "4"],
+        answer: "2",
+        explanation: "横方向の変化なので幅6度を使い、12周期 ÷ 6度 ＝ 2 cycle/deg です。"
+      },
+      {
+        id: "2025-7", year: "2025", category: "ch2", tag: "2025予想・明るさ計算",
+        question: "暗部 15 cd/m²、明部 135 cd/m² の正弦波縞のマイケルソン・コントラストはいくつか？",
+        options: ["0.8", "0.9", "0.5", "0.2"],
+        answer: "0.8",
+        explanation: "(135 - 15) ÷ (135 + 15) = 120 ÷ 150 = 0.8 です！"
+      },
+      {
+        id: "2025-8", year: "2025", category: "ch3", tag: "2025予想・奥行き",
+        question: "奥行き手がかりのうち、「網膜外の情報に由来するもの」と「網膜像の動きの情報に由来するもの」の正しい組み合わせはどれか？",
+        options: ["輻輳 ／ 運動視差", "両眼視差 ／ 空気遠近法", "空気遠近法 ／ 運動視差", "輻輳 ／ 両眼視差"],
+        answer: "輻輳 ／ 運動視差",
+        explanation: "寄り目の筋肉感覚である【輻輳】が網膜外情報、動いたときの網膜像のズレ速度である【運動視差】が動きの情報です。"
+      },
+      {
+        id: "2025-9", year: "2025", category: "ch3", tag: "2025予想・奥行き計算",
+        question: "両眼間距離 6cm、ディスプレイ距離 30cm で、左眼用映像を x=+1cm、右眼用映像を x=-0.5cm に表示すると、立体像の奥行き y は何cmになるか？",
+        options: ["24 cm", "30 cm", "20 cm", "36 cm"],
+        answer: "24 cm",
+        explanation: "s = 1 - (-0.5) = 1.5cm。y = 30 × 6 ÷ (6 + 1.5) = 180 ÷ 7.5 = 24 cm です。"
+      },
+      {
+        id: "2025-10", year: "2025", category: "ch4", tag: "2025予想・形と物体",
+        question: "カニッツァの三角形において、白い領域に隠された「黒い正円」の補間は、輪郭の知覚をともなわないため何と呼ばれるか？",
+        options: ["アモーダル補間（非感性的補間）", "モーダル補間（感性的補間）", "主観的輪郭補間", "時間累積補間"],
+        answer: "アモーダル補間（非感性的補間）",
+        explanation: "隠された後ろ側の黒い円は輪郭の知覚をともなわないため【アモーダル補間（非感性的補間）】と呼ばれます。"
+      },
+      {
+        id: "2025-11", year: "2025", category: "ch5", tag: "2025予想・視覚的注意",
+        question: "Posner et al. (1980) らが潜在的注意の存在を証明するために用いた「損失利得法」で、ターゲット検出所要時間がより短くなるのはどちらの条件か？",
+        options: ["手がかりがターゲットと同じ位置に高確率で出る「有効条件」", "手がかりがターゲットと反対の位置に高確率で出る「無効条件」", "どちらの条件でも所要時間は変わらない", "視線を大きく動かしたときのみ短くなる"],
+        answer: "手がかりがターゲットと同じ位置に高確率で出る「有効条件」",
+        explanation: "視線を固定したままでも【有効条件】の方が検出時間が短くなることで、眼球運動を伴わない潜在的注意の存在が証明されました。"
+      },
+      {
+        id: "2025-12", year: "2025", category: "ch5", tag: "2025予想・視覚的注意",
+        question: "特徴統合理論において、注意を要しない「前注意過程」での情報処理の特徴として正しいものはどれか？",
+        options: ["低次の特徴ごとに並列処理され、刺激数と無関係に即座に検出される", "複数の特徴を1つずつ統合するため、刺激数が多いほど時間がかかる", "眼球運動を必ず伴う顕在的処理である", "処理直後の数百ミリ秒間は機能が低下する"],
+        answer: "低次の特徴ごとに並列処理され、刺激数と無関係に即座に検出される",
+        explanation: "前注意過程は並列処理なので、色など単一特徴で区別できるターゲットは人数や刺激数に関係なく即座に見つかります。"
+      },
+      {
+        id: "2025-13", year: "2025", category: "ch5", tag: "2025予想・視覚的注意",
+        question: "視野内で強い光が光ったときに思わず注意が向かう【A】的注意と、文字や矢印の指示で意識的に向ける【B】的注意の組み合わせはどれか？",
+        options: ["A:受動 / B:能動", "A:能動 / B:受動", "A:顕在 / B:潜在", "A:有効 / B:無効"],
+        answer: "A:受動 / B:能動",
+        explanation: "強い光で勝手に向くのが【受動的注意】、文字や矢印の指示で向けるのが【能動的注意】です。"
+      },
+      {
+        id: "2025-14", year: "2025", category: "ch6", tag: "2025予想・知覚の発達",
+        question: "馴化法で刺激Aに馴化させた後、刺激Aと新しい刺激Bを同時呈示した。乳児が2つを区別できていることを示す結果はどれか？",
+        options: ["馴化させた刺激Aの注視時間が、刺激Bより有意に短い", "馴化させた刺激Aの注視時間が、刺激Bより有意に長い", "刺激Aと刺激Bの注視時間が完全に同じになる", "どちらの刺激も見なくなる"],
+        answer: "馴化させた刺激Aの注視時間が、刺激Bより有意に短い",
+        explanation: "見慣れて飽きた刺激Aの注視時間が有意に【短い】（新しい刺激Bを長く見る）場合に、区別できていると判断します。"
+      },
+      {
+        id: "2025-15", year: "2025", category: "ch6", tag: "2025予想・知覚の発達",
+        question: "医学的弱視の説明として正しいものはどれか？",
+        options: ["乳幼児期に網膜に鮮明な像が届かず視力が十分発達していない状態で、眼鏡で矯正可能な近視を含まない", "眼鏡をかければ1.0以上見える一般的な近視もすべて医学的弱視に含まれる", "成人後にスマホの見過ぎで発症する眼精疲労のことである", "外界からの刺激を完全に遮断することで治療する"],
+        answer: "乳幼児期に網膜に鮮明な像が届かず視力が十分発達していない状態で、眼鏡で矯正可能な近視を含まない",
+        explanation: "眼鏡で矯正できる近視は医学的弱視に【含まない】点が超重要です！"
+      },
+
+      // ==================== 2026年度 予想問題（応用・数値変え計算＆ひっかけ完全対策 15問） ====================
+      {
+        id: "2026-1", year: "2026", category: "ch1", tag: "2026予想・測定法応用",
+        question: "極限法の「下降系列」では、参加者が正答するたびに物理量はどう変化し、どのタイミングで系列が終了するか？",
+        options: ["正答のたびに減少し、誤答で終了する", "正答のたびに増加し、誤答で終了する", "誤答のたびに減少し、正答で終了する", "ランダムに呈示され、一定回数で終了する"],
+        answer: "正答のたびに減少し、誤答で終了する",
+        explanation: "下降系列は明瞭な状態から物理量を【減少】させていき、答えが反転（誤答）したところで終了します。"
+      },
+      {
+        id: "2026-2", year: "2026", category: "ch1", tag: "2026予想・測定法応用",
+        question: "恒常法で2つの光の明るさを比較し、「テスト刺激の方が暗い」と答えた応答率をグラフにしたとき、主観的等価点（PSE）にあたる応答率はいくつか？",
+        options: ["0.5（50%）", "0.0（0%）", "1.0（100%）", "0.25（25%）"],
+        answer: "0.5（50%）",
+        explanation: "主観的に同じ明るさに感じるときは半々（50%＝0.5）で迷うため、応答率0.5の点が主観的等価点になります。"
+      },
+      {
+        id: "2026-3", year: "2026", category: "ch5_struct", tag: "2026予想・視覚系応用",
+        question: "ケプラーの「カメラ・オブスクラ」の原理に従うとき、私たちが真っ直ぐ立っている木を見た場合、網膜上にはどのように像が結ばれるか？",
+        options: ["上下・左右が反転した倒立像として映る", "外界と全く同じ向きの正立像として映る", "左右のみが反転し、上下はそのまま映る", "眼球の前面（角膜）に像が映る"],
+        answer: "上下・左右が反転した倒立像として映る",
+        explanation: "ピンホールカメラ（カメラ・オブスクラ）や凸レンズの光学原理により、網膜上には【上下左右が反転した像】が映ります！"
+      },
+      {
+        id: "2026-4", year: "2026", category: "ch5_struct", tag: "2026予想・視覚系応用",
+        question: "次の視覚系に関する人物・用語と説明の組み合わせのうち、誤っているものはどれか？",
+        options: [
+          "ヨハネス・ケプラー：眼から何かが放射されて世界を照らす「放射説」を唱えた",
+          "ルネ・デカルト：心と身体の接点は大脳にあるとする「交互作用説」を唱えた",
+          "一次視覚野（Primary visual cortex）：視放線の先にあり大脳の後頭葉に位置する",
+          "外側膝状体（Lateral geniculate body）：視索と視放線の間にある中継部位である"
+        ],
+        answer: "ヨハネス・ケプラー：眼から何かが放射されて世界を照らす「放射説」を唱えた",
+        explanation: "放射説は「古代」の考え方！ケプラーはむしろ放射説を覆し、「眼はカメラ・オブスクラなり」と説明した人物です。"
+      },
+      {
+        id: "2026-5", year: "2026", category: "ch2", tag: "2026予想・明るさ計算",
+        question: "高さ視角 5度 × 幅 8度 のディスプレイ全体に、横方向へ明暗が正弦波状に変化する縞が 24周期 表示されている。この縞の空間周波数は何 cycle/deg か？",
+        options: ["3", "4.8", "0.33", "12"],
+        answer: "3",
+        explanation: "横方向の縞なので幅8度で割ります！24周期 ÷ 8度 ＝ 3 cycle/deg。"
+      },
+      {
+        id: "2026-6", year: "2026", category: "ch2", tag: "2026予想・明るさ計算",
+        question: "暗部の輝度が 20 cd/m²、明部の輝度が 180 cd/m² の正弦波縞がある。マイケルソン・コントラストはいくつか？",
+        options: ["0.8", "0.9", "0.6", "0.75"],
+        answer: "0.8",
+        explanation: "C = (180 - 20) ÷ (180 + 20) = 160 ÷ 200 = 0.8 です！"
+      },
+      {
+        id: "2026-7", year: "2026", category: "ch2", tag: "2026予想・明るさ計算",
+        question: "コントラストを下げたところ、明部 51 cd/m²、暗部 49 cd/m² でちょうど縞の弁別が不可能になった。コントラスト感度はいくつか？",
+        options: ["50", "25", "100", "0.02"],
+        answer: "50",
+        explanation: "C = (51 - 49) ÷ (51 + 49) = 2 ÷ 100 = 0.02。よってコントラスト感度 = 1 ÷ 0.02 = 50 です！"
+      },
+      {
+        id: "2026-8", year: "2026", category: "ch3", tag: "2026予想・奥行き計算",
+        question: "両眼間距離 6cm、ディスプレイ距離 30cm で、左眼用映像を x=+2cm、右眼用映像を x=-1cm に表示した。立体像の奥行き y は何cmか？",
+        options: ["20 cm", "24 cm", "15 cm", "45 cm"],
+        answer: "20 cm",
+        explanation: "s = 2 - (-1) = 3cm。y = 30 × 6 ÷ (6 + 3) = 180 ÷ 9 = 20 cm（画面より10cm手前に飛び出す）！"
+      },
+      {
+        id: "2026-9", year: "2026", category: "ch3", tag: "2026予想・奥行き計算",
+        question: "両眼間距離 6cm、ディスプレイ距離 30cm で、左眼用映像を x=-1cm、右眼用映像を x=+1cm に表示した。立体像の奥行き y は何cmか？",
+        options: ["45 cm", "22.5 cm", "60 cm", "15 cm"],
+        answer: "45 cm",
+        explanation: "s = -1 - 1 = -2cm（非交差視差で奥へ引っ込む！）。y = 30 × 6 ÷ (6 - 2) = 180 ÷ 4 = 45 cm です！"
+      },
+      {
+        id: "2026-10", year: "2026", category: "ch4", tag: "2026予想・形と物体応用",
+        question: "文化祭のステージで、前の人の体に隠れた後ろのギターの一部が見えなくても「1本のつながったギターだ」と認識する現象はどれか？",
+        options: ["アモーダル補間（非感性的補間）", "モーダル補間（感性的補間）", "主観的輪郭の知覚", "瞬間呈示法"],
+        answer: "アモーダル補間（非感性的補間）",
+        explanation: "隠れた部分の輪郭は実際には見えていない（輪郭の知覚をともなわない）ため【アモーダル補間】です。"
+      },
+      {
+        id: "2026-11", year: "2026", category: "ch5", tag: "2026予想・視覚的注意応用",
+        question: "講義10の冒頭動画（道案内中に看板が横切った隙に話し相手が別人に入れ替わっても気づかない現象）が示す視覚系の重要な性質はどれか？",
+        options: [
+          "視覚系は網膜に映る情報すべてを平等には処理せず、注意を向けた対象を選択的に処理する",
+          "網膜に映った情報はすべて自動的に大脳の一次視覚野で完全に記憶される",
+          "眼球運動を伴わない潜在的注意は人間には存在しない",
+          "前注意過程は刺激数が多いほど時間がかかる"
+        ],
+        answer: "視覚系は網膜に映る情報すべてを平等には処理せず、注意を向けた対象を選択的に処理する",
+        explanation: "講義10の導入メッセージそのもの！網膜に映っていても、注意を向けていなければ大きな変化（人の入れ替わり）にすら気づかないのです。"
+      },
+      {
+        id: "2026-12", year: "2026", category: "ch5", tag: "2026予想・視覚的注意応用",
+        question: "「青い丸」と「赤い四角」が大量に並ぶ中から1つだけある「赤い丸」を探すとき、刺激数が多いほど時間がかかる理由を特徴統合理論で正しく説明したものはどれか？",
+        options: [
+          "色と形の複数特徴を統合する「注意過程」が必要で、注意を向けた位置のみ統合可能なため",
+          "単一特徴を並列処理する「前注意過程」が働くため",
+          "強い光による「受動的注意」が働くため",
+          "「注意のまばたき」が常に起きているため"
+        ],
+        answer: "色と形の複数特徴を統合する「注意過程」が必要で、注意を向けた位置のみ統合可能なため",
+        explanation: "色×形の組み合わせ（結合探索）には【注意過程】が必要であり、刺激数が多いほど1つずつ確認するため時間がかかります。"
+      },
+      {
+        id: "2026-13", year: "2026", category: "ch6", tag: "2026予想・発達応用",
+        question: "強制選択選好注視法で、乳児が縞刺激とグレー刺激を区別できる十分な視力を持っている場合、どのような結果が得られるか？",
+        options: [
+          "縞刺激の方を有意に長く見るとは限らない",
+          "必ず縞刺激の方を有意に長く見る結果が得られる",
+          "縞刺激の方を有意に長く見ることは無い",
+          "必ずグレー刺激の方を有意に長く見る"
+        ],
+        answer: "縞刺激の方を有意に長く見るとは限らない",
+        explanation: "確認問題11問1の最大のひっかけポイント！選好注視法は十分条件なので、視力があっても必ず縞を長く見る【とは限らない】が正解です。"
+      },
+      {
+        id: "2026-14", year: "2026", category: "ch6", tag: "2026予想・発達応用",
+        question: "馴化法で刺激Aに馴化させた後、刺激Aとはいずれも異なる「刺激B」と「刺激C」を同時呈示したところ、刺激Bの注視時間が有意に短かった。この結果から何が言えるか？",
+        options: [
+          "刺激Bが、馴化させた刺激Aと「同一」であると解釈されている",
+          "刺激Cが、馴化させた刺激Aと「同一」であると解釈されている",
+          "乳児は刺激Bと刺激Cを区別できていない",
+          "乳児の選好が成長により強まっている"
+        ],
+        answer: "刺激Bが、馴化させた刺激Aと「同一」であると解釈されている",
+        explanation: "注視時間が短い＝「さっき飽きた刺激Aと同じ仲間だ」と【同一】に解釈されていることを示せます！"
+      },
+      {
+        id: "2026-15", year: "2026", category: "ch6", tag: "2026予想・発達応用",
+        question: "乳幼児期の視覚発達と医学的弱視に関する記述として、最も適切なものはどれか？",
+        options: [
+          "乳幼児期に外界からの適正かつ十分な刺激を受けることが必要であり、阻害要因の早期発見・早期治療が重要である",
+          "医学的弱視には、眼鏡をかけて矯正可能な一般的な近視も含まれる",
+          "成長するにつれて乳児の選好（好みの偏り）はより強くなる",
+          "暗順応の屈曲点は乳児には存在しない"
+        ],
+        answer: "乳幼児期に外界からの適正かつ十分な刺激を受けることが必要であり、阻害要因の早期発見・早期治療が重要である",
+        explanation: "乳幼児期の機能発達には外界からの適正かつ十分な【刺激】が不可欠であり、早期発見・早期治療が極めて重要です。"
+      },
+      // ==================== 追加分：色の知覚＆計算・用語の漏れ対策（各年度5問・計15問） ====================
+      {
+        id: "2024-16", year: "2024", category: "ch_color", tag: "2024予想・色の知覚",
+        question: "網膜の錐体1種類だけでは色を区別する情報が得られず、複数の錐体の応答比率にもとづいて色を区別するという原理を何というか？",
+        options: ["単一変数の原理", "反対色の原理", "色恒常性の原理", "条件等色の原理"],
+        answer: "単一変数の原理",
+        explanation: "錐体1種類だけでは光強度と波長の違いを区別できないことを【単一変数の原理】といいます。"
+      },
+      {
+        id: "2024-17", year: "2024", category: "ch_color", tag: "2024予想・色の知覚",
+        question: "反射率の異なる2つの物体が、ある照明光の下で同じ色に見える現象を何というか？",
+        options: ["条件等色", "色恒常性", "カテゴリカル色知覚", "混同色線"],
+        answer: "条件等色",
+        explanation: "異なる波長成分で色の見えを再現するのが【等色】、特定の照明光下で異なる反射率の2物体が同じ色に見えるのが【条件等色】です。"
+      },
+      {
+        id: "2024-18", year: "2024", category: "ch_color", tag: "2024予想・色の知覚",
+        question: "色の情報処理において、錐体による「三色説」と、それに続く神経節細胞などによる「反対色説」が順序立てて行われるとする現在一般的に支持されている説はどれか？",
+        options: ["段階説", "放射説", "交互作用説", "特徴統合理論"],
+        answer: "段階説",
+        explanation: "ヘルムホルツらの三色説とヘリングの反対色説を統合した【段階説】が現在一般的に支持されています。"
+      },
+      {
+        id: "2024-19", year: "2024", category: "ch_color", tag: "2024予想・色の知覚",
+        question: "円筒形を用いて色を「明度・彩度・色相」の3つの指標で表す表色系はどれか？",
+        options: ["マンセル表色系", "ヘリング表色系", "ヘルムホルツ表色系", "ポズナー表色系"],
+        answer: "マンセル表色系",
+        explanation: "垂直軸＝明度、垂直軸からの距離＝彩度、円周方向＝色相で表すのが【マンセル表色系】です。"
+      },
+      {
+        id: "2024-20", year: "2024", category: "ch2", tag: "2024予想・明るさ",
+        question: "暗順応曲線で開始7分程度のところに現れる、錐体から桿体への切り替わりの点を特に何というか？",
+        options: ["コールラウシュの屈曲点", "主観的等価点", "弁別閾点", "混同色点"],
+        answer: "コールラウシュの屈曲点",
+        explanation: "確認問題06問1の正式解答！暗順応曲線は【光覚閾】の時間変化を表し、7分付近の屈曲点を【コールラウシュの屈曲点】といいます。"
+      },
+      // ==================== 追加分：確認問題05（視力・調節・眼球）＆09（眼球運動）（計12問） ====================
+      {
+        id: "2024-21", year: "2024", category: "ch5_struct", tag: "2024予想・視覚系の構造",
+        question: "眼球の部位のうち、厚みを変化させることで焦点距離を変化させるのはどれか？",
+        options: ["水晶体", "角膜", "虹彩", "瞳孔"],
+        answer: "水晶体",
+        explanation: "焦点距離を調節するのは【水晶体】、その厚みをコントロールするのが【毛様体】です。"
+      },
+      {
+        id: "2024-22", year: "2024", category: "ch5_struct", tag: "2024予想・視覚系の構造",
+        question: "眼球前面中央の光を通す透明な膜であり、水晶体よりも大きな屈折力をもつ部位はどれか？",
+        options: ["角膜", "虹彩", "毛様体", "網膜"],
+        answer: "角膜",
+        explanation: "眼球の屈折力の大部分を担うのは、前面にある透明な膜【角膜】です。"
+      },
+      {
+        id: "2024-23", year: "2024", category: "ch_eye", tag: "2024予想・眼球運動",
+        question: "主に移動する対象に視線を合わせ続ける時に起こる眼球運動を何というか？",
+        options: ["滑動性追従眼球運動", "跳躍眼球運動", "微小眼球運動", "前庭動眼反射"],
+        answer: "滑動性追従眼球運動",
+        explanation: "動くものを滑らかに追うのが【滑動性追従眼球運動】、視線を素早く切り替えるのが【跳躍眼球運動（サッカード）】です。"
+      },
+      {
+        id: "2024-24", year: "2024", category: "ch_eye", tag: "2024予想・眼球運動",
+        question: "頭部の動きと反対方向に眼球が回転することで視線を安定させる眼球運動はどれか？",
+        options: ["前庭動眼反射", "微小眼球運動", "跳躍眼球運動", "滑動性追従眼球運動"],
+        answer: "前庭動眼反射",
+        explanation: "頭を振っても文字がブレずに読めるのは【前庭動眼反射】のおかげです。"
+      },
+      {
+        id: "2025-21", year: "2025", category: "ch5_struct", tag: "2025予想・視力計算",
+        question: "視力検査（5m）で視力 0.4 の人が認識できるランドルト環の切れ目の最小サイズは視角何分か？",
+        options: ["2.5 分", "0.4 分", "4.0 分", "2.0 分"],
+        answer: "2.5 分",
+        explanation: "視力 ＝ 1 ÷ 視角（分）なので、視角 ＝ 1 ÷ 0.4 ＝ 2.5 分になります。"
+      },
+      {
+        id: "2025-22", year: "2025", category: "ch5_struct", tag: "2025予想・視覚系の構造",
+        question: "遠くを見るときと近くを見るときの「毛様体」と「水晶体」の状態の正しい組み合わせはどれか？",
+        options: [
+          "遠く：毛様体が弛緩し水晶体が薄くなる ／ 近く：毛様体が収縮し水晶体が厚くなる",
+          "遠く：毛様体が収縮し水晶体が薄くなる ／ 近く：毛様体が弛緩し水晶体が厚くなる",
+          "遠く：毛様体が弛緩し水晶体が厚くなる ／ 近く：毛様体が収縮し水晶体が薄くなる",
+          "遠く：虹彩が弛緩し角膜が薄くなる ／ 近く：虹彩が収縮し角膜が厚くなる"
+        ],
+        answer: "遠く：毛様体が弛緩し水晶体が薄くなる ／ 近く：毛様体が収縮し水晶体が厚くなる",
+        explanation: "遠く＝毛様体が【弛緩】して水晶体が薄く、近く＝毛様体が【収縮】して水晶体が厚くなります。"
+      },
+      {
+        id: "2025-23", year: "2025", category: "ch_eye", tag: "2025予想・眼球運動",
+        question: "視線を移動しないときにも常に無意識に起こる眼球運動の総称と、その一種である運動の組み合わせはどれか？",
+        options: [
+          "微小眼球運動 ／ マイクロサッカード",
+          "跳躍眼球運動 ／ 前庭動眼反射",
+          "滑動性追従眼球運動 ／ クロノスタシス",
+          "反射性眼球運動 ／ サッカード抑制"
+        ],
+        answer: "微小眼球運動 ／ マイクロサッカード",
+        explanation: "一点をじっと見ていても【無意識】に【微小眼球運動】（マイクロサッカードなど）が起きています。"
+      },
+      {
+        id: "2025-24", year: "2025", category: "ch_eye", tag: "2025予想・眼球運動",
+        question: "跳躍眼球運動時に視野の安定を保つため、網膜像の移動量から視線の移動量を差し引く働きに利用されるものはどれか？",
+        options: ["遠心性コピー", "眼球からのフィードバック", "トロクスラー効果", "ドリフト"],
+        answer: "遠心性コピー",
+        explanation: "脳が眼球を動かす指令のコピー（【遠心性コピー】）を使って、網膜像のズレを打ち消しています。"
+      },
+      {
+        id: "2026-21", year: "2026", category: "ch5_struct", tag: "2026予想・調節力計算",
+        question: "水晶体の調節により 1m から 2m まで焦点を合わせられるAさんが、+1.5D の眼鏡をかけた。矯正後の近点距離・遠点距離・調節力の正しい組み合わせはどれか？",
+        options: [
+          "近点 0.4m ／ 遠点 0.5m ／ 調節力 0.5D",
+          "近点 0.4m ／ 遠点 0.5m ／ 調節力 2.0D",
+          "近点 0.5m ／ 遠点 0.4m ／ 調節力 0.5D",
+          "近点 0.25m ／ 遠点 0.5m ／ 調節力 1.5D"
+        ],
+        answer: "近点 0.4m ／ 遠点 0.5m ／ 調節力 0.5D",
+        explanation: "元の屈折力は1.0D〜0.5D（調節力0.5D）。+1.5Dを加えると2.5D（0.4m）〜2.0D（0.5m）になり、調節力自体は0.5Dのまま変わりません！"
+      },
+      {
+        id: "2026-22", year: "2026", category: "ch5_struct", tag: "2026予想・視覚系の構造",
+        question: "瞳孔径の変化に関する記述として正しいものはどれか？",
+        options: [
+          "周囲の明暗や心理状態により直径が変化し、周囲に輪状に位置する虹彩の収縮により調節される",
+          "周囲の明暗のみで変化し、毛様体の収縮により直径が調節される",
+          "角膜の厚みが変化することで瞳孔径が調節される",
+          "水晶体が収縮することで目に入る光量が調節される"
+        ],
+        answer: "周囲の明暗や心理状態により直径が変化し、周囲に輪状に位置する虹彩の収縮により調節される",
+        explanation: "瞳孔は周囲の明暗や【心理】状態でも変化し、周囲の【虹彩】の収縮によって直径が変わります。"
+      },
+      {
+        id: "2026-23", year: "2026", category: "ch_eye", tag: "2026予想・眼球運動応用",
+        question: "サッカード抑制によって生じる視覚情報の空白時間はいつ時点の視覚情報で補間され、その結果どのような現象が起きるか？",
+        options: [
+          "サッカード直後の視覚情報で補間され、直後に見た情報が長く持続して知覚される（クロノスタシス）",
+          "サッカード直前の視覚情報で補間され、直前に見た情報が長く持続して知覚される（クロノスタシス）",
+          "サッカード最中の視覚情報で補間され、背景が消えて見える（トロクスラー効果）",
+          "サッカード直後の視覚情報で補間され、色が反転して見える（残効）"
+        ],
+        answer: "サッカード直後の視覚情報で補間され、直後に見た情報が長く持続して知覚される（クロノスタシス）",
+        explanation: "空白時間はサッカード【直後】の視覚情報で遡って補間されるため、時計の秒針が一瞬長く止まって見える【クロノスタシス】が起きます。"
+      },
+      {
+        id: "2026-24", year: "2026", category: "ch_eye", tag: "2026予想・眼球運動応用",
+        question: "サッカード中およびその直前直後の視覚情報伝達が抑えられる働きを何というか？",
+        options: ["サッカード抑制", "クロノスタシス", "遠心性コピー", "注意のまばたき"],
+        answer: "サッカード抑制",
+        explanation: "素早い視線移動のブレを見せないようにする仕組みが【サッカード抑制】です。"
+      },
+      {
+        id: "2025-16", year: "2025", category: "ch_color", tag: "2025予想・色の知覚",
+        question: "網膜にある3種類の錐体を、長い波長の光に対して感度が高い順（長波長→短波長）に並べたものはどれか？",
+        options: ["L錐体 → M錐体 → S錐体", "S錐体 → M錐体 → L錐体", "M錐体 → L錐体 → S錐体", "L錐体 → S錐体 → M錐体"],
+        answer: "L錐体 → M錐体 → S錐体",
+        explanation: "長い波長から順に L（Long）→ M（Medium）→ S（Short）錐体です。"
+      },
+      {
+        id: "2025-17", year: "2025", category: "ch_color", tag: "2025予想・色の知覚",
+        question: "2色覚（少数派色覚）において、理論的に見分けることができない色を色度図上で結んだ直線を何というか？",
+        options: ["混同色線", "条件等色線", "分光反射線", "等価色線"],
+        answer: "混同色線",
+        explanation: "不足する1種類の錐体の応答のみ異なる色の組み合わせを色度図上で結んだ直線が【混同色線】です。"
+      },
+      {
+        id: "2025-18", year: "2025", category: "ch_color", tag: "2025予想・色の知覚",
+        question: "色恒常性に関する記述として、照明光により「変化するもの」と「変化しないもの」の正しい組み合わせはどれか？",
+        options: [
+          "変化する：反射光 ／ 変化しない：分光反射率",
+          "変化する：分光反射率 ／ 変化しない：反射光",
+          "変化する：物体の色 ／ 変化しない：照明光",
+          "変化する：分光感度 ／ 変化しない：反射光"
+        ],
+        answer: "変化する：反射光 ／ 変化しない：分光反射率",
+        explanation: "物体の【反射光】は照明光によって変化しますが、物体固有の【分光反射率】は照明光によって変化しません。"
+      },
+      {
+        id: "2025-19", year: "2025", category: "ch_color", tag: "2025予想・色の知覚",
+        question: "連続的に変化する色情報をある範囲毎に区切って知覚する現象を何といい、2色を見分ける際どちらがより難しいか？",
+        options: [
+          "カテゴリカル色知覚 ／ 同一カテゴリーの色を見分ける方が難しい",
+          "カテゴリカル色知覚 ／ 異なるカテゴリーの色を見分ける方が難しい",
+          "色恒常性 ／ 同一カテゴリーの色を見分ける方が難しい",
+          "条件等色 ／ 異なるカテゴリーの色を見分ける方が難しい"
+        ],
+        answer: "カテゴリカル色知覚 ／ 同一カテゴリーの色を見分ける方が難しい",
+        explanation: "同じカテゴリー（例：どちらも「青」）に属する2色は、異なるカテゴリー（例：「青」と「緑」）の2色より見分けにくくなります。"
+      },
+      {
+        id: "2025-20", year: "2025", category: "ch3", tag: "2025予想・奥行き計算",
+        question: "両眼間距離6cm（左眼x=-3, 右眼x=+3）、画面距離y=30cmの環境で、(x,y)=(3,36)に立体像の点を見せたい。左眼用映像と右眼用映像の画面上のx座標はそれぞれいくつか？",
+        options: ["左眼用 x = 2cm ／ 右眼用 x = 3cm", "左眼用 x = 3cm ／ 右眼用 x = 2cm", "左眼用 x = 2.5cm ／ 右眼用 x = 3cm", "左眼用 x = 0cm ／ 右眼用 x = 3cm"],
+        answer: "左眼用 x = 2cm ／ 右眼用 x = 3cm",
+        explanation: "右眼(3,0)の正面なので右眼用はx=3cm。左眼(-3,0)と(3,36)を結ぶ直線は、y=30のとき x = -3 + 6×(30/36) = 2cm です。"
+      },
+      {
+        id: "2026-16", year: "2026", category: "ch_color", tag: "2026予想・色の知覚応用",
+        question: "段階説を構成する研究者・学説・対応部位の組み合わせとして正しいものはどれか？",
+        options: [
+          "ヘルムホルツ（三色説・錐体）→ ヘリング（反対色説・神経節細胞など）",
+          "ヘリング（三色説・錐体）→ ヘルムホルツ（反対色説・神経節細胞など）",
+          "ヘルムホルツ（反対色説・神経節細胞）→ ヘリング（三色説・錐体）",
+          "マンセル（三色説・錐体）→ ヘルムホルツ（反対色説・大脳）"
+        ],
+        answer: "ヘルムホルツ（三色説・錐体）→ ヘリング（反対色説・神経節細胞など）",
+        explanation: "第1段階がヘルムホルツらの三色説（錐体）、第2段階がヘリングの反対色説（神経節細胞など）です。"
+      },
+      {
+        id: "2026-17", year: "2026", category: "ch_color", tag: "2026予想・色の知覚応用",
+        question: "マンセル表色系の円筒形モデルにおいて、「垂直軸方向」「垂直軸からの距離」「円周方向」が表す指標の正しい組み合わせはどれか？",
+        options: ["明度 ／ 彩度 ／ 色相", "彩度 ／ 明度 ／ 色相", "明度 ／ 色相 ／ 彩度", "色相 ／ 彩度 ／ 明度"],
+        answer: "明度 ／ 彩度 ／ 色相",
+        explanation: "上下（垂直軸）が明度、中心からの距離（半径）が彩度、ぐるっと回る円周方向が色相です。"
+      },
+      {
+        id: "2026-18", year: "2026", category: "ch_color", tag: "2026予想・色の知覚応用",
+        question: "2色覚（少数派色覚）の特徴とデザインに関する記述として、最も適切なものはどれか？",
+        options: [
+          "主に遺伝的な要因にもとづき、色の違いが判別しやすい配慮をカラーユニバーサルデザインという",
+          "主に幼少時の生活習慣にもとづき、色の違いが判別しやすい配慮をカラーバリアフリーデザインという",
+          "桿体のいずれか1種類が無い場合の色の見えであり、3色すべてを区別できない",
+          "色度図上で見分けやすい色を結んだ直線を混同色線という"
+        ],
+        answer: "主に遺伝的な要因にもとづき、色の違いが判別しやすい配慮をカラーユニバーサルデザインという",
+        explanation: "2色覚は錐体1種類が無い状態で主に【遺伝的な】要因にもとづき、配慮されたデザインは【カラーユニバーサルデザイン】と呼ばれます。"
+      },
+      {
+        id: "2026-19", year: "2026", category: "ch_color", tag: "2026予想・色の知覚応用",
+        question: "色恒常性が実現されるメカニズムとして最も適切な説明はどれか？",
+        options: [
+          "周辺の色や明るさの情報にもとづき、照明光の変化の影響を差し引くことで物体の色を一定に知覚する",
+          "物体の反射光が照明光によらず常に一定であるため、そのままの色を知覚する",
+          "1種類の錐体の応答のみを用いて、環境の変化を無視する",
+          "照明光の色をそのまま物体の色として記憶する"
+        ],
+        answer: "周辺の色や明るさの情報にもとづき、照明光の変化の影響を差し引くことで物体の色を一定に知覚する",
+        explanation: "反射光は照明光で変化してしまうため、周辺情報から【照明光の変化の影響を差し引く】ことで物体の色を一定に知覚します。"
+      },
+      {
+        id: "2026-20", year: "2026", category: "ch3", tag: "2026予想・奥行き計算",
+        question: "両眼間距離6cm（左眼x=-3, 右眼x=+3）、画面距離y=30cmの環境で、左眼用映像をx=-0.5cm、右眼用映像をx=-2cmに表示した。観察者に見える点の位置 (x, y) はどこか？",
+        options: ["x = -1 cm, y = 24 cm", "x = -1.25 cm, y = 24 cm", "x = -1 cm, y = 20 cm", "x = +1 cm, y = 24 cm"],
+        answer: "x = -1 cm, y = 24 cm",
+        explanation: "確認問題07問2そのまま！s = -0.5 - (-2) = 1.5cm → y = 30×6÷7.5 = 24cm、x = -3 + 2.5×(24/30) = -1cm です。"
+      }
+    ];
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       7. 確認問題PDFそのまま演習コンポーネント
+       ========================================================================= */
+    const WorksheetRunner = ({ worksheet, onBack }) => {
+      const [answers, setAnswers] = useState({});
+      const [checked, setChecked] = useState(false);
+
+      // 各空欄の選択肢を初回マウント時にランダムシャッフル
+      const randomizedOptions = useMemo(() => {
+        const map = {};
+        worksheet.sections.forEach((sec, sIdx) => {
+          sec.paragraphs.forEach((para) => {
+            para.forEach((part) => {
+              if (typeof part === "object") {
+                const key = `${sIdx}-${part.id}`;
+                map[key] = shuffleArray(part.options);
+              }
+            });
+          });
+        });
+        return map;
+      }, [worksheet]);
+
+      const totalBlanks = useMemo(() => {
+        let count = 0;
+        worksheet.sections.forEach((sec) => {
+          sec.paragraphs.forEach((para) => {
+            para.forEach((part) => {
+              if (typeof part === "object") count++;
+            });
+          });
+        });
+        return count;
+      }, [worksheet]);
+
+      const correctCount = useMemo(() => {
+        if (!checked) return 0;
+        let c = 0;
+        worksheet.sections.forEach((sec, sIdx) => {
+          sec.paragraphs.forEach((para) => {
+            para.forEach((part) => {
+              if (typeof part === "object") {
+                const key = `${sIdx}-${part.id}`;
+                if (answers[key] === part.answer) c++;
+              }
+            });
+          });
+        });
+        return c;
+      }, [checked, answers, worksheet]);
+
+      const handleSelect = (key, val) => {
+        if (checked) return;
+        setAnswers((prev) => ({ ...prev, [key]: val }));
+      };
+
+      const handleReset = () => {
+        setAnswers({});
+        setChecked(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      return (
+        <div className="space-y-5 animate-expand">
+          {/* ヘッダーカード */}
+          <div className="glass-strong rounded-3xl p-5 flex items-center justify-between gap-3">
+            <div>
+              <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">
+                PDFそのまま穴埋め＆計算演習
+              </span>
+              <h2 className="text-xl font-black text-slate-800 tracking-tight">
+                {worksheet.code} 〜{worksheet.title}〜
+              </h2>
+            </div>
+            {checked && (
+              <div className="text-right shrink-0 bg-white/80 px-3.5 py-2 rounded-2xl border border-indigo-100">
+                <div className="text-[10px] font-bold text-slate-500">正答数</div>
+                <div className="text-lg font-black text-indigo-700">
+                  {correctCount} / {totalBlanks}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 各大問 */}
+          {worksheet.sections.map((sec, sIdx) => (
+            <div key={sIdx} className="glass rounded-3xl p-5 sm:p-6 space-y-4">
+              <div>
+                <span className="inline-block text-xs font-black px-2.5 py-1 rounded-xl bg-slate-800 text-white mr-2">
+                  {sec.qNum}
+                </span>
+                <span className="text-sm font-bold text-slate-700">{sec.prompt}</span>
+              </div>
+
+              <div className="bg-white/75 rounded-2xl p-4 sm:p-5 border border-slate-100 space-y-3 text-sm sm:text-base leading-[2.3] text-slate-800">
+                {sec.paragraphs.map((para, pIdx) => (
+                  <p key={pIdx}>
+                    {para.map((part, idx) => {
+                      if (typeof part === "string") return <span key={idx}>{part}</span>;
+                      const key = `${sIdx}-${part.id}`;
+                      const userVal = answers[key] || "";
+                      const isCorrect = userVal === part.answer;
+
+                      let selectStyle =
+                        "bg-indigo-50/90 border-indigo-300 text-indigo-900 focus:ring-2 focus:ring-indigo-400";
+                      if (checked) {
+                        selectStyle = isCorrect
+                          ? "bg-emerald-500 border-emerald-500 text-white font-black"
+                          : "bg-rose-500 border-rose-500 text-white font-black";
+                      }
+
+                      return (
+                        <span key={idx} className="inline-flex items-center gap-1 mx-1 align-middle">
+                          <span className="text-xs font-black text-slate-500">[{part.id}]</span>
+                          <select
+                            disabled={checked}
+                            value={userVal}
+                            onChange={(e) => handleSelect(key, e.target.value)}
+                            className={`px-2.5 py-1 rounded-xl border text-xs sm:text-sm font-bold outline-none transition-all cursor-pointer ${selectStyle}`}
+                          >
+                            <option value="">選択...</option>
+                            {(randomizedOptions[key] || part.options).map((opt, oIdx) => (
+                              <option key={oIdx} value={opt} className="text-slate-800 bg-white">
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                          {checked && !isCorrect && (
+                            <span className="text-xs font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-lg">
+                              正: {part.answer}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </p>
+                ))}
+              </div>
+
+              {/* 採点後に解説をアニメーション展開 */}
+              {checked && (
+                <div className="bg-indigo-50/85 rounded-2xl p-4 border border-indigo-200 text-xs sm:text-sm text-slate-700 leading-relaxed animate-expand">
+                  <span className="font-black text-indigo-700 mr-1.5">💡 解説：</span>
+                  {sec.explanation}
+                </div>
+              )}
+            </div>
+          ))}
+
+          {/* 採点／リセットアクション */}
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            {!checked ? (
+              <button
+                type="button"
+                onClick={() => setChecked(true)}
+                className="flex-1 py-4 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white font-black text-sm sm:text-base shadow-lg hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              >
+                <Icon name="checkCircle" className="w-5 h-5" /> 答え合わせ＆解説を見る
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="flex-1 py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm sm:text-base shadow-lg hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              >
+                <Icon name="refresh" className="w-5 h-5" /> もう一度最初から解く
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onBack}
+              className="py-4 px-5 rounded-2xl glass font-bold text-sm text-slate-700 hover:bg-white/85"
+            >
+              確認問題一覧へ戻る
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================================
+       8. メインアプリケーションコンポーネント
+       ========================================================================= */
+    function App() {
+      // タブ状態："review" | "worksheet" | "quiz"
+      const [activeTab, setActiveTab] = useState("review");
+
+      // 復習モード状態
+      const [selectedChapterId, setSelectedChapterId] = useState(null);
+      const [readChapters, setReadChapters] = useState([]);
+
+      // 確認問題そのままモード状態
+      const [selectedWorksheetId, setSelectedWorksheetId] = useState(null);
+
+      // 予想クイズモード状態
+      const [quizStage, setQuizStage] = useState("menu"); // "menu" | "playing" | "result"
+      const [quizTitle, setQuizTitle] = useState("");
+      const [quizQuestions, setQuizQuestions] = useState([]);
+      const [currentQIdx, setCurrentQIdx] = useState(0);
+      const [shuffledOptions, setShuffledOptions] = useState([]);
+      const [selectedOption, setSelectedOption] = useState(null);
+      const [score, setScore] = useState(0);
+      const [wrongList, setWrongList] = useState([]);
+
+      const selectedChapter = useMemo(
+        () => REVIEW_CHAPTERS.find((c) => c.id === selectedChapterId) || null,
+        [selectedChapterId]
+      );
+
+      const selectedWorksheet = useMemo(
+        () => WORKSHEET_SETS.find((w) => w.id === selectedWorksheetId) || null,
+        [selectedWorksheetId]
+      );
+
+      useEffect(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, [activeTab, selectedChapterId, selectedWorksheetId, quizStage, currentQIdx]);
+
+      const openChapter = (id) => {
+        setSelectedChapterId(id);
+        if (!readChapters.includes(id)) {
+          setReadChapters((prev) => [...prev, id]);
+        }
+      };
+
+      const startQuiz = (title, questionsList) => {
+        if (!questionsList || questionsList.length === 0) return;
+        const prepared = shuffleArray(questionsList);
+        setQuizTitle(title);
+        setQuizQuestions(prepared);
+        setCurrentQIdx(0);
+        setShuffledOptions(shuffleArray(prepared[0].options));
+        setSelectedOption(null);
+        setScore(0);
+        setWrongList([]);
+        setQuizStage("playing");
+      };
+
+      const handleSelectOption = (opt) => {
+        if (selectedOption !== null) return;
+        const currentQ = quizQuestions[currentQIdx];
+        setSelectedOption(opt);
+        if (opt === currentQ.answer) {
+          setScore((s) => s + 1);
+        } else {
+          setWrongList((prev) => [...prev, currentQ]);
+        }
+      };
+
+      const handleNextQuestion = () => {
+        const nextIdx = currentQIdx + 1;
+        if (nextIdx < quizQuestions.length) {
+          setCurrentQIdx(nextIdx);
+          setShuffledOptions(shuffleArray(quizQuestions[nextIdx].options));
+          setSelectedOption(null);
+        } else {
+          setQuizStage("result");
+        }
+      };
+
+      const canGoBack =
+        (activeTab === "review" && selectedChapterId !== null) ||
+        (activeTab === "worksheet" && selectedWorksheetId !== null) ||
+        (activeTab === "quiz" && quizStage !== "menu");
+
+      const handleBack = () => {
+        if (activeTab === "review" && selectedChapterId !== null) {
+          setSelectedChapterId(null);
+        } else if (activeTab === "worksheet" && selectedWorksheetId !== null) {
+          setSelectedWorksheetId(null);
+        } else if (activeTab === "quiz" && quizStage !== "menu") {
+          setQuizStage("menu");
+        }
+      };
+
+      const headerTitle = useMemo(() => {
+        if (activeTab === "review") {
+          return selectedChapter ? `${selectedChapter.num}：${selectedChapter.title}` : "感覚・知覚心理学 ラボ";
+        }
+        if (activeTab === "worksheet") {
+          return selectedWorksheet ? `${selectedWorksheet.code}：${selectedWorksheet.title}` : "確認問題そのまま演習";
+        }
+        if (quizStage === "playing") return quizTitle;
+        if (quizStage === "result") return "クイズ結果レポート";
+        return "予想問題クイズ（3年分）";
+      }, [activeTab, selectedChapter, selectedWorksheet, quizStage, quizTitle]);
+
+      return (
+        <div className="min-h-screen flex flex-col pb-24">
+          {/* ==================== アプリ風固定ヘッダー ==================== */}
+          <header className="sticky top-0 z-30 glass-strong border-b border-white/70">
+            <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {canGoBack ? (
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="p-2 -ml-2 rounded-2xl hover:bg-white/70 active:scale-95 transition-all text-slate-700 flex items-center gap-1"
+                    aria-label="戻る"
+                  >
+                    <Icon name="chevronLeft" className="w-6 h-6" />
+                    <span className="text-xs font-bold hidden sm:inline">戻る</span>
+                  </button>
+                ) : (
+                  <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-md shrink-0">
+                    <Icon name="eye" className="w-5 h-5" />
+                  </div>
+                )}
+                <h1 className="font-black text-base sm:text-lg text-slate-800 tracking-tight truncate">
+                  {headerTitle}
+                </h1>
+              </div>
+
+              <div className="shrink-0">
+                {activeTab === "review" && !selectedChapter && (
+                  <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-100/80 text-indigo-700">
+                    復習 {readChapters.length}/{REVIEW_CHAPTERS.length}章
+                  </span>
+                )}
+                {activeTab === "quiz" && quizStage === "playing" && (
+                  <span className="text-xs font-black px-3 py-1.5 rounded-full bg-pink-100/90 text-pink-700">
+                    Q.{currentQIdx + 1} / {quizQuestions.length}
+                  </span>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {/* ==================== メインコンテンツエリア ==================== */}
+          <main className="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-8">
+            {/* ---------- タブ1：復習モード ---------- */}
+            {activeTab === "review" && !selectedChapter && (
+              <div className="space-y-5 animate-expand">
+                <div className="glass-strong rounded-3xl p-6">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-indigo-500/15 to-pink-500/15 text-indigo-700 text-xs font-bold mb-2">
+                    <Icon name="sparkles" className="w-3.5 h-3.5" /> 試験範囲を完全最適化（講義5・10対応）
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight leading-snug mb-2">
+                    丸暗記ゼロで高得点！<br />
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-pink-600">
+                      体験しながら理解する
+                    </span>
+                    復習ラボ
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    試験範囲外の講義1を除き、第5回「視覚系の構造」・第10回「視覚的注意」を含む全7章をシミュレーター付きで解説！
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {REVIEW_CHAPTERS.map((ch) => {
+                    const isRead = readChapters.includes(ch.id);
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => openChapter(ch.id)}
+                        className="glass rounded-3xl p-5 text-left hover:bg-white/80 active:scale-[0.98] transition-all flex flex-col justify-between group"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${ch.accent} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}>
+                              <Icon name={ch.icon} className="w-6 h-6" />
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${ch.badgeBg}`}>
+                                {ch.examTag}
+                              </span>
+                              {isRead && (
+                                <span className="text-emerald-600" title="学習済み">
+                                  <Icon name="checkCircle" className="w-5 h-5" />
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-xs font-bold text-slate-500 mb-0.5">{ch.num}</div>
+                          <h3 className="text-base sm:text-lg font-black text-slate-800 tracking-tight leading-snug mb-1.5">
+                            {ch.title}
+                          </h3>
+                          <p className="text-xs text-slate-600 leading-relaxed">{ch.subtitle}</p>
+                        </div>
+                        <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs font-bold text-indigo-600">
+                          <span>シミュレーター＆解説を開く</span>
+                          <Icon name="chevronRight" className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "review" && selectedChapter && (
+              <div className="animate-expand">
+                <div className="glass-strong rounded-3xl p-5 mb-5 flex items-center gap-4">
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${selectedChapter.accent} text-white flex items-center justify-center shadow-md shrink-0`}>
+                    <Icon name={selectedChapter.icon} className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <span className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1 ${selectedChapter.badgeBg}`}>
+                      {selectedChapter.num} ・ {selectedChapter.examTag}
+                    </span>
+                    <h2 className="text-xl font-black text-slate-800 tracking-tight leading-tight">
+                      {selectedChapter.title}
+                    </h2>
+                  </div>
+                </div>
+
+                {selectedChapter.renderContent()}
+
+                <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const chQuestions = QUIZ_BANK.filter((q) => q.category === selectedChapter.id);
+                      setActiveTab("quiz");
+                      startQuiz(`${selectedChapter.num} 予想問題演習`, chQuestions);
+                    }}
+                    className="flex-1 py-4 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white font-black text-sm shadow-lg hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  >
+                    <Icon name="quiz" className="w-5 h-5" /> この章の予想クイズに挑戦！
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedChapterId(null)}
+                    className="py-4 px-5 rounded-2xl glass font-bold text-sm text-slate-700 hover:bg-white/80"
+                  >
+                    章一覧へ戻る
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- タブ2：確認問題PDFそのまま演習モード ---------- */}
+            {activeTab === "worksheet" && !selectedWorksheet && (
+              <div className="space-y-5 animate-expand">
+                <div className="glass-strong rounded-3xl p-6">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+                    <Icon name="fileText" className="w-3.5 h-3.5" /> PDF確認問題をそのまま収録
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight mb-1.5">
+                    確認問題 そのまま穴埋め＆計算モード
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    予想問題とは別に、配布された確認問題PDFの文章・空欄形式をそのまま再現！本番と同じ穴埋め感覚で全6回分をスピード攻略しよう。
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {WORKSHEET_SETS.map((ws) => (
+                    <button
+                      key={ws.id}
+                      type="button"
+                      onClick={() => setSelectedWorksheetId(ws.id)}
+                      className="glass rounded-3xl p-5 text-left hover:bg-white/85 active:scale-[0.98] transition-all flex items-center justify-between gap-3 group"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${ws.accent} text-white flex items-center justify-center shadow-md shrink-0`}>
+                          <Icon name="fileText" className="w-6 h-6" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-black text-indigo-600">{ws.code}</div>
+                          <div className="text-base font-black text-slate-800 truncate">{ws.title}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">大問 {ws.sections.length}問 収録</div>
+                        </div>
+                      </div>
+                      <Icon name="chevronRight" className="w-5 h-5 text-slate-400 group-hover:translate-x-1 transition-transform shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "worksheet" && selectedWorksheet && (
+              <WorksheetRunner
+                worksheet={selectedWorksheet}
+                onBack={() => setSelectedWorksheetId(null)}
+              />
+            )}
+
+            {/* ---------- タブ3：予想クイズモード（3年分・カテゴリー別） ---------- */}
+            {activeTab === "quiz" && quizStage === "menu" && (
+              <div className="space-y-6 animate-expand">
+                <section>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Icon name="calendar" className="w-5 h-5 text-indigo-600" />
+                    <h2 className="text-lg font-black text-slate-800 tracking-tight">
+                      年代別 予想問題（3年分・全{QUIZ_BANK.length}問）
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => startQuiz("2024年度 予想問題（基礎固め）", QUIZ_BANK.filter((q) => q.year === "2024"))}
+                      className="glass-strong rounded-3xl p-5 text-left hover:bg-white/90 active:scale-[0.98] transition-all border-l-4 border-l-sky-500 flex items-center justify-between gap-3"
+                    >
+                      <div>
+                        <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 mb-1.5">
+                          2024年度 予想問題（{QUIZ_BANK.filter((q) => q.year === "2024").length}問）
+                        </span>
+                        <h3 className="text-base font-black text-slate-800 tracking-tight">
+                          基礎固め・頻出キーワード完全定着セット
+                        </h3>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          講義5「視覚系の構造」を含む全範囲の必須用語を確実に押さえる！
+                        </p>
+                      </div>
+                      <Icon name="chevronRight" className="w-5 h-5 text-sky-500 shrink-0" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => startQuiz("2025年度 予想問題（本番標準）", QUIZ_BANK.filter((q) => q.year === "2025"))}
+                      className="glass-strong rounded-3xl p-5 text-left hover:bg-white/90 active:scale-[0.98] transition-all border-l-4 border-l-indigo-500 flex items-center justify-between gap-3"
+                    >
+                      <div>
+                        <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1.5">
+                          2025年度 予想問題（{QUIZ_BANK.filter((q) => q.year === "2025").length}問）
+                        </span>
+                        <h3 className="text-base font-black text-slate-800 tracking-tight">
+                          本番レベル標準演習＆定番計算セット
+                        </h3>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          デカルト・外側膝状体・Posner実験・コントラスト＆両眼視差計算を網羅！
+                        </p>
+                      </div>
+                      <Icon name="chevronRight" className="w-5 h-5 text-indigo-500 shrink-0" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => startQuiz("2026年度 予想問題（応用・ひっかけ対策）", QUIZ_BANK.filter((q) => q.year === "2026"))}
+                      className="glass-strong rounded-3xl p-5 text-left hover:bg-white/90 active:scale-[0.98] transition-all border-l-4 border-l-pink-500 flex items-center justify-between gap-3"
+                    >
+                      <div>
+                        <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 mb-1.5">
+                          2026年度 予想問題（{QUIZ_BANK.filter((q) => q.year === "2026").length}問）
+                        </span>
+                        <h3 className="text-base font-black text-slate-800 tracking-tight">
+                          応用・数値変え計算＆ひっかけ完全対策セット
+                        </h3>
+                        <p className="text-xs text-slate-600 mt-0.5">
+                          数値違いの計算問題や「とは限らない」「含まない」などの罠を突破！
+                        </p>
+                      </div>
+                      <Icon name="chevronRight" className="w-5 h-5 text-pink-500 shrink-0" />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => startQuiz(`3年分ミックス！全${QUIZ_BANK.length}問 総合模試`, QUIZ_BANK)}
+                    className="w-full mt-3.5 py-4 px-5 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-black text-sm sm:text-base shadow-lg hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  >
+                    <Icon name="trophy" className="w-5 h-5" />
+                    3年分ミックス！全{QUIZ_BANK.length}問 パーフェクト模試に挑戦
+                  </button>
+                </section>
+
+                <section>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Icon name="layers" className="w-5 h-5 text-teal-600" />
+                    <h2 className="text-lg font-black text-slate-800 tracking-tight">
+                      カテゴリー別（全7章ピンポイント対策）
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {REVIEW_CHAPTERS.map((ch) => {
+                      const count = QUIZ_BANK.filter((q) => q.category === ch.id).length;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => startQuiz(`${ch.num}：${ch.title}`, QUIZ_BANK.filter((q) => q.category === ch.id))}
+                          className="glass rounded-2xl p-4 text-left hover:bg-white/85 active:scale-[0.98] transition-all flex items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${ch.accent} text-white flex items-center justify-center shrink-0 shadow-sm`}>
+                              <Icon name={ch.icon} className="w-5 h-5" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-[11px] font-bold text-slate-500">{ch.num}</div>
+                              <div className="text-sm font-black text-slate-800 truncate">{ch.title}</div>
+                            </div>
+                          </div>
+                          <span className="text-xs font-black px-2.5 py-1 rounded-full bg-white/80 text-indigo-700 shrink-0 border border-indigo-100">
+                            {count}問
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* クイズプレイ画面 */}
+            {activeTab === "quiz" && quizStage === "playing" && quizQuestions[currentQIdx] && (
+              <div className="space-y-4 animate-expand">
+                <div className="glass rounded-2xl p-3">
+                  <div className="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+                    <span>{quizQuestions[currentQIdx].tag}</span>
+                    <span>正答数：{score} / {currentQIdx + (selectedOption !== null ? 1 : 0)}</span>
+                  </div>
+                  <div className="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300 rounded-full"
+                      style={{ width: `${((currentQIdx + 1) / quizQuestions.length) * 100}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="glass-strong rounded-3xl p-5 sm:p-6">
+                  <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-3">
+                    {quizQuestions[currentQIdx].year}年度 ・ 問題 {currentQIdx + 1}
+                  </span>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-800 leading-relaxed tracking-tight">
+                    {quizQuestions[currentQIdx].question}
+                  </h2>
+                </div>
+
+                <div className="space-y-3">
+                  {shuffledOptions.map((opt, idx) => {
+                    const currentQ = quizQuestions[currentQIdx];
+                    const isAnswered = selectedOption !== null;
+                    const isCorrect = opt === currentQ.answer;
+                    const isSelected = opt === selectedOption;
+
+                    let cardStyle = "glass hover:bg-white/90 border-white/80 text-slate-800";
+                    if (isAnswered) {
+                      if (isCorrect) {
+                        cardStyle = "bg-emerald-500 text-white border-emerald-400 shadow-lg shadow-emerald-200/70";
+                      } else if (isSelected && !isCorrect) {
+                        cardStyle = "bg-rose-500 text-white border-rose-400 shadow-lg shadow-rose-200/70";
+                      } else {
+                        cardStyle = "glass opacity-55 text-slate-500";
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={isAnswered}
+                        onClick={() => handleSelectOption(opt)}
+                        className={`w-full p-4 rounded-2xl border text-left font-bold text-sm sm:text-base transition-all duration-200 flex items-center justify-between gap-3 active:scale-[0.99] ${cardStyle}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${isAnswered && (isCorrect || isSelected) ? "bg-white/25 text-white" : "bg-indigo-100/80 text-indigo-700"}`}>
+                            {String.fromCharCode(65 + idx)}
+                          </span>
+                          <span className="leading-snug">{opt}</span>
+                        </div>
+                        {isAnswered && isCorrect && <Icon name="checkCircle" className="w-6 h-6 shrink-0 text-white" />}
+                        {isAnswered && isSelected && !isCorrect && <Icon name="xCircle" className="w-6 h-6 shrink-0 text-white" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedOption !== null && (
+                  <div className="glass-strong rounded-3xl p-5 border-2 border-indigo-200 animate-expand">
+                    <div className="flex items-center gap-2 mb-2">
+                      {selectedOption === quizQuestions[currentQIdx].answer ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                          <Icon name="checkCircle" className="w-4 h-4" /> 正解！ナイス！
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-black">
+                          <Icon name="xCircle" className="w-4 h-4" /> 惜しい！ここで覚えよう！
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed mb-4">
+                      {quizQuestions[currentQIdx].explanation}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleNextQuestion}
+                      className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-sm shadow-md hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                    >
+                      {currentQIdx + 1 < quizQuestions.length ? (
+                        <>次の問題へ進む <Icon name="chevronRight" className="w-4 h-4" /></>
+                      ) : (
+                        <>結果を見る <Icon name="trophy" className="w-4 h-4" /></>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* クイズ結果画面 */}
+            {activeTab === "quiz" && quizStage === "result" && (
+              <div className="space-y-5 animate-expand">
+                <div className="glass-strong rounded-3xl p-6 text-center">
+                  <div className="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-lg mb-3">
+                    <Icon name="trophy" className="w-9 h-9" />
+                  </div>
+                  <div className="text-xs font-bold text-slate-500 mb-1">{quizTitle}</div>
+                  <div className="text-4xl font-black text-slate-800 tracking-tight mb-1">
+                    {score} <span className="text-lg text-slate-500">/ {quizQuestions.length} 問正解</span>
+                  </div>
+                  <div className="text-sm font-black text-indigo-600 mb-3">
+                    正答率：{Math.round((score / quizQuestions.length) * 100)}%
+                  </div>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {score === quizQuestions.length
+                      ? "パーフェクト！！試験本番でも高得点間違いなしだよ！"
+                      : score / quizQuestions.length >= 0.8
+                      ? "素晴らしい仕上がり！間違えた問題だけ復習すれば満点圏内！"
+                      : "いい調子！間違えた問題を下のボタンからリベンジして記憶を定着させよう！"}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  {wrongList.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => startQuiz("間違えた問題リベンジ", wrongList)}
+                      className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-black text-sm shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                    >
+                      <Icon name="refresh" className="w-5 h-5" />
+                      間違えた {wrongList.length}問 だけをリベンジ！
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => startQuiz(quizTitle, quizQuestions)}
+                    className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-black text-sm shadow-md active:scale-[0.98] transition-all"
+                  >
+                    同じセットにもう一度挑戦
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuizStage("menu")}
+                    className="w-full py-3.5 px-5 rounded-2xl glass font-bold text-sm text-slate-700 hover:bg-white/85"
+                  >
+                    クイズメニューへ戻る
+                  </button>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* ==================== スマホアプリ風 下部3タブバー ==================== */}
+          <nav className="fixed bottom-0 inset-x-0 z-30 glass-strong border-t border-white/80 px-2 py-2">
+            <div className="max-w-lg mx-auto grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab("review")}
+                className={`py-2 px-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${
+                  activeTab === "review"
+                    ? "bg-gradient-to-r from-indigo-500/15 to-purple-500/15 text-indigo-700 font-black shadow-inner"
+                    : "text-slate-500 font-bold hover:text-slate-700"
+                }`}
+              >
+                <Icon name="book" className="w-5 h-5" />
+                <span className="text-[11px] tracking-tight">復習モード</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("worksheet")}
+                className={`py-2 px-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${
+                  activeTab === "worksheet"
+                    ? "bg-gradient-to-r from-emerald-500/15 to-teal-500/15 text-emerald-700 font-black shadow-inner"
+                    : "text-slate-500 font-bold hover:text-slate-700"
+                }`}
+              >
+                <Icon name="fileText" className="w-5 h-5" />
+                <span className="text-[11px] tracking-tight">確認問題そのまま</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("quiz")}
+                className={`py-2 px-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${
+                  activeTab === "quiz"
+                    ? "bg-gradient-to-r from-pink-500/15 to-rose-500/15 text-pink-700 font-black shadow-inner"
+                    : "text-slate-500 font-bold hover:text-slate-700"
+                }`}
+              >
+                <Icon name="quiz" className="w-5 h-5" />
+                <span className="text-[11px] tracking-tight">予想クイズ(3年分)</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
