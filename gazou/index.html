@@ -2294,7 +2294,6 @@
     ========================================================================= */
     const PastQuestionCard = ({ qNum, examState, setExamState, isGraded, evalResult }) => {
       const [q1Assist, setQ1Assist] = useState(false);
-      const [q1ActiveBlank, setQ1ActiveBlank] = useState('A');
       const [q8FocusIdx, setQ8FocusIdx] = useState(null);
 
       const updateQ = (qKey, updater) => {
@@ -2310,35 +2309,46 @@
         const wordsText = ['連続', '離散', '標本', '量子', '画素', '解像', '階調', '圧縮'];
         const wordsNum = ['8', '16', '64', '128', '256', '384', '480', '512'];
         const renderBlank = (k) => {
-          const val = examState.q1[k];
-          const ok = evalResult?.details?.[k];
-          let cls = '';
-          if (isGraded) {
-            cls = ok ? '!border-emerald-500 !bg-emerald-50 !text-emerald-800' : '!border-rose-500 !bg-rose-50 !text-rose-700';
-          } else if (q1Assist && q1ActiveBlank === k) {
-            cls = '!border-indigo-600 ring-4 ring-indigo-200 !bg-indigo-50';
-          }
-          if (q1Assist) {
-            return (
-              <button type="button" onClick={() => setQ1ActiveBlank(k)} className={`exam-blank-input text-sm ${cls}`}>
-                <span className="text-[11px] font-bold text-indigo-500 mr-1">({k})</span>
-                {val || <span className="text-slate-300">＿＿</span>}
-              </button>
-            );
-          }
-          return (
-            <span className="inline-flex items-center mx-0.5">
-              <span className="text-xs font-bold text-indigo-600 mr-0.5">({k})</span>
-              <input
-                type="text"
-                value={val}
-                onChange={(e) => updateQ('q1', { [k]: e.target.value })}
-                placeholder={k === 'G' || k === 'H' ? '整数' : '漢字2字'}
-                className={`exam-blank-input text-sm ${cls}`}
-              />
-            </span>
-          );
-        };
+  const val = examState.q1[k];
+  const ok = evalResult?.details?.[k];
+  let cls = '';
+  if (isGraded) {
+    cls = ok ? '!border-emerald-500 !bg-emerald-50 !text-emerald-800' : '!border-rose-500 !bg-rose-50 !text-rose-700';
+  }
+
+  // ★ここを <button> から <select> に変更
+  if (q1Assist) {
+    const options = (k === 'G' || k === 'H') ? wordsNum : wordsText;
+    return (
+      <span className="inline-flex items-center mx-0.5">
+        <span className="text-xs font-bold text-indigo-600 mr-0.5">({k})</span>
+        <select
+          value={val}
+          onChange={(e) => updateQ('q1', { [k]: e.target.value })}
+          className={`exam-blank-input text-sm cursor-pointer ${cls}`}
+        >
+          <option value="">選択</option>
+          {options.map((w) => (
+            <option key={w} value={w}>{w}</option>
+          ))}
+        </select>
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center mx-0.5">
+      <span className="text-xs font-bold text-indigo-600 mr-0.5">({k})</span>
+      <input
+        type="text"
+        value={val}
+        onChange={(e) => updateQ('q1', { [k]: e.target.value })}
+        placeholder={k === 'G' || k === 'H' ? '整数' : '漢字2字'}
+        className={`exam-blank-input text-sm ${cls}`}
+      />
+    </span>
+  );
+};
 
         return (
           <div className="space-y-4">
@@ -2353,7 +2363,7 @@
                   q1Assist ? 'bg-indigo-600 text-white' : 'bg-white text-indigo-700 border border-indigo-200'
                 }`}
               >
-                {q1Assist ? '語群タップON' : '語群アシストを使う'}
+                {q1Assist ? '語群ON' : '語群ON'}
               </button>
             </div>
 
@@ -2374,27 +2384,7 @@
               </p>
             </div>
 
-            {q1Assist && (
-              <div className="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200 animate-reveal">
-                <div className="text-xs font-bold text-indigo-800 mb-2">空欄 ({q1ActiveBlank}) をタップで入力：</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(q1ActiveBlank === 'G' || q1ActiveBlank === 'H' ? wordsNum : wordsText).map((w) => (
-                    <button
-                      key={w}
-                      type="button"
-                      onClick={() => {
-                        updateQ('q1', { [q1ActiveBlank]: w });
-                        const idx = keys.indexOf(q1ActiveBlank);
-                        if (idx < keys.length - 1) setQ1ActiveBlank(keys[idx + 1]);
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-white text-slate-800 font-bold text-sm border border-indigo-100 hover:bg-indigo-600 hover:text-white transition"
-                    >
-                      {w}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            
 
             {isGraded && (
               <div className="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4 text-sm space-y-1.5 animate-reveal">
