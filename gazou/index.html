@@ -2431,7 +2431,7 @@
                   type="text"
                   value={examState.q2.aVal}
                   onChange={(e) => updateQ('q2', { aVal: e.target.value })}
-                  placeholder="例：0.8"
+                  placeholder="少数 or 分数"
                   className={`w-full px-3 py-2 rounded-xl border-2 font-bold text-center ${
                     isGraded
                       ? evalResult.details.okA ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-rose-500 bg-rose-50 text-rose-700'
@@ -2734,7 +2734,7 @@
                   type="text"
                   value={examState.q5.area}
                   onChange={(e) => updateQ('q5', { area: e.target.value })}
-                  placeholder="例：10"
+                  placeholder="A"
                   className={`w-full px-3 py-2 rounded-xl border-2 font-bold ${
                     isGraded ? (evalResult.details.okArea ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-indigo-200'
                   }`}
@@ -2772,7 +2772,7 @@
                   type="text"
                   value={examState.q5.perim}
                   onChange={(e) => updateQ('q5', { perim: e.target.value })}
-                  placeholder="例：10.2"
+                  placeholder="L"
                   className={`w-full px-3 py-2 rounded-xl border-2 font-bold ${
                     isGraded ? (evalResult.details.okPerim ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-indigo-200'
                   }`}
@@ -2793,7 +2793,7 @@
                   type="text"
                   value={examState.q5.circ}
                   onChange={(e) => updateQ('q5', { circ: e.target.value })}
-                  placeholder="例：4πA/L^2"
+                  placeholder="R"
                   className={`w-full px-3 py-2 rounded-xl border-2 font-bold ${
                     isGraded ? (evalResult.details.okCirc ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-indigo-200'
                   }`}
@@ -3259,7 +3259,7 @@
                   inputMode="numeric"
                   value={examState.q10.rate}
                   onChange={(e) => updateQ('q10', { rate: e.target.value })}
-                  placeholder="例：79"
+                  placeholder="整数"
                   className={`w-24 px-3 py-2 rounded-xl border-2 text-center font-bold text-base ${
                     isGraded ? (evalResult.details.okRate ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-indigo-200'
                   }`}
