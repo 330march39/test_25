@@ -1169,15 +1169,15 @@
               </div>
               <div className="glass rounded-2xl p-4">
                 <div className="font-bold text-pink-700 mb-1">3. <R rt="しゅういちょう">周囲長</R> L</div>
-                境界画素をぐるっと1周たどり、<Hi color="pink">縦横の移動は「1」、斜め移動は「√2 (≒1.4)」</Hi>として合計！
+                領域の外側にある<Hi color="pink">背景（0）の境界点</Hi>を左回りに1周たどり、縦横移動は「1」、斜め移動は「√2 (≒1.4)」として合計！
               </div>
               <div className="glass rounded-2xl p-4">
                 <div className="font-bold text-emerald-700 mb-1">4. <R rt="えんけいど">円形度</R> R</div>
                 <Hi color="mint">R ＝ 4πA / L²</Hi>（まん丸な真円ならちょうど 1.0 になる！）
               </div>
             </div>
-            <TipBox title="周囲長 L の「内点」に要注意！" badge="過去問の最重要ポイント">
-              上下左右すべてが「1」に囲まれている画素は「内点（中身の画素）」なので、境界をたどるときは通りません！過去問 問5では (3,4) が内点なので、残りの9画素を時計回りに1周すると「縦横6回＋斜め3回 ＝ 6 + 3×1.4 ＝ <Hi>10.2</Hi>」になります。
+            <TipBox title="周囲長 L は「外側の背景（0）」をたどる！" badge="過去問の最重要ポイント">
+              授業の定義では、ラベル1の画素自身ではなく、そのすぐ外側で上下左右に接する<strong>背景（0）の境界点</strong>を左回りに1周たどります。過去問 問5では背景の境界点（13画素）を (2,2) から左回りに1周すると「縦横6回＋斜め7回 ＝ 6 + 7×1.4 ＝ <Hi>15.8</Hi>」になります。
             </TipBox>
           </div>
         ),
@@ -1465,10 +1465,10 @@
       if (qNum === 5) {
         const okArea = matchAny(st.q5.area, ['10']);
         const okG = matchAny(st.q5.gx, ['3.3', '33/10']) && matchAny(st.q5.gy, ['3.4', '34/10', '17/5']);
-        const okPerim = matchAny(st.q5.perim, ['10.2']);
+        const okPerim = matchAny(st.q5.perim, ['15.8']);
         const okCirc = matchAny(st.q5.circ, [
           '4πA/L^2', '4πA/L²', 'R=4πA/L^2', 'R=4πA/L²', '(4πA)/L^2', '(4πA)/L²',
-          '4*π*A/L^2', '40π/10.2^2', '40π/10.2²', 'R=40π/10.2^2', 'R=40π/10.2²', '4π*10/10.2^2'
+          '4*π*A/L^2', '40π/15.8^2', '40π/15.8²', 'R=40π/15.8^2', 'R=40π/15.8²', '4π*10/15.8^2'
         ]);
         return {
           pts: (okArea ? 1 : 0) + (okG ? 1 : 0) + (okPerim ? 1 : 0) + (okCirc ? 1 : 0),
@@ -2696,7 +2696,7 @@
 
             {/* 図5-1 座標付き6×6グリッド */}
             <div className="bg-white/85 rounded-2xl p-3.5 border border-slate-200 overflow-x-auto">
-              <div className="text-xs font-bold text-slate-500 mb-2 text-center">図5-1：連結領域ラベル（黄色がラベル1・中央(3,4)が内点）</div>
+              <div className="text-xs font-bold text-slate-500 mb-2 text-center">図5-1：連結領域ラベル</div>
               <table className="mx-auto text-center font-mono text-xs sm:text-sm border-collapse">
                 <thead>
                   <tr>
@@ -2804,11 +2804,11 @@
             {isGraded && (
               <div className="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4 text-xs sm:text-sm space-y-1.5 animate-reveal">
                 <div className="font-bold text-indigo-900">【模範解答・途中計算】</div>
-                <div className="font-bold text-emerald-700">(1) A = 10　(2) G = (3.3, 3.4)　(3) L = 10.2　(4) R = 4πA / L²</div>
+                <div className="font-bold text-emerald-700">(1) A = 10 (2) G = (3.3, 3.4) (3) L = 15.8 (4) R = 4πA / L²</div>
                 <div className="font-mono text-slate-700 space-y-0.5">
                   <div>x_g = (2×2 + 3×4 + 4×3 + 5×1) / 10 = 33 / 10 = 3.3</div>
                   <div>y_g = (2×3 + 3×2 + 4×3 + 5×2) / 10 = 34 / 10 = 3.4</div>
-                  <div>周囲長：内点(3,4)を除く9画素を時計回りに1周 → 縦横6回＋斜め3回 = 6 + 3×1.4 = 10.2</div>
+                  <div>周囲長：外側の背景(0)の境界点13画素を(2,2)から左回りに1周 → 縦横6回＋斜め7回 = 6 + 7×1.4 = 15.8</div>
                 </div>
               </div>
             )}
