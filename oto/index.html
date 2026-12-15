@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>音情報処理 テスト対策マスター</title>
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 & ReactDOM 18 CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ベースフォント・行間設定 */
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      color: #2d3748;
+      line-height: 1.85;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 45%, #ecfdf5 100%);
+      min-height: 100vh;
+    }
+
+    /* 固定パステルグラデーション背景 */
+    .bg-pastel-fixed {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 48%, #d1fae5 100%);
+    }
+
+    /* 浮遊する大きな円（blur-3xl） */
+    @keyframes floatSlow1 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(35px, -45px) scale(1.08); }
+      66% { transform: translate(-25px, 30px) scale(0.95); }
+    }
+    @keyframes floatSlow2 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(-40px, 35px) scale(1.05); }
+      66% { transform: translate(30px, -25px) scale(0.92); }
+    }
+    @keyframes floatSlow3 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(25px, 40px) scale(1.1); }
+    }
+    .blob-1 { animation: floatSlow1 18s ease-in-out infinite; }
+    .blob-2 { animation: floatSlow2 22s ease-in-out infinite; }
+    .blob-3 { animation: floatSlow3 25s ease-in-out infinite; }
+
+    /* グラスモーフィズム */
+    .glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.08);
+    }
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.1);
+    }
+
+    /* 蛍光ペン風ハイライト */
+    .highlight {
+      background: linear-gradient(transparent 58%, #fef08a 58%, #fef08a 92%, transparent 92%);
+      padding: 0 3px;
+      font-weight: 700;
+      border-radius: 2px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .highlight-pink {
+      background: linear-gradient(transparent 58%, #fbcfe8 58%, #fbcfe8 92%, transparent 92%);
+      padding: 0 3px;
+      font-weight: 700;
+      border-radius: 2px;
+    }
+    .highlight-blue {
+      background: linear-gradient(transparent 58%, #bae6fd 58%, #bae6fd 92%, transparent 92%);
+      padding: 0 3px;
+      font-weight: 700;
+      border-radius: 2px;
+    }
+
+    /* ルビ（フリガナ）の調整 */
+    ruby {
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.62em;
+      color: #6366f1;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    /* アニメーション */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* カスタムレンジスライダー */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #c7d2fe, #fbcfe8);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #6366f1;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.18);
+    }
+
+    /* スクロールバー非表示（横スクロール領域用） */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <!-- 固定パステル背景＆浮遊する大きな円 -->
+  <div class="bg-pastel-fixed"></div>
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="blob-1 absolute -top-20 -left-20 w-80 h-80 md:w-96 md:h-96 rounded-full bg-pink-300/40 blur-3xl"></div>
+    <div class="blob-2 absolute top-1/3 -right-24 w-96 h-96 md:w-[28rem] md:h-[28rem] rounded-full bg-indigo-300/35 blur-3xl"></div>
+    <div class="blob-3 absolute -bottom-24 left-1/4 w-80 h-80 md:w-96 md:h-96 rounded-full bg-emerald-200/45 blur-3xl"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    /* =========================================================
+       Lucide-react風 自作インラインSVGアイコン群
+       ========================================================= */
+    const Icon = ({ name, className = "w-5 h-5", strokeWidth = 2 }) => {
+      const props = {
+        className,
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+      };
+      switch (name) {
+        case "book":
+          return (
+            <svg {...props}>
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+          );
+        case "clipboard":
+          return (
+            <svg {...props}>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <path d="m9 14 2 2 4-4" />
+            </svg>
+          );
+        case "trophy":
+          return (
+            <svg {...props}>
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          );
+        case "chevronLeft":
+          return (
+            <svg {...props}>
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          );
+        case "chevronRight":
+          return (
+            <svg {...props}>
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          );
+        case "chevronDown":
+          return (
+            <svg {...props}>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          );
+        case "lightbulb":
+          return (
+            <svg {...props}>
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+            </svg>
+          );
+        case "sliders":
+          return (
+            <svg {...props}>
+              <line x1="4" x2="4" y1="21" y2="14" />
+              <line x1="4" x2="4" y1="10" y2="3" />
+              <line x1="12" x2="12" y1="21" y2="12" />
+              <line x1="12" x2="12" y1="8" y2="3" />
+              <line x1="20" x2="20" y1="21" y2="16" />
+              <line x1="20" x2="20" y1="12" y2="3" />
+              <line x1="2" x2="6" y1="14" y2="14" />
+              <line x1="10" x2="14" y1="8" y2="8" />
+              <line x1="18" x2="22" y1="16" y2="16" />
+            </svg>
+          );
+        case "wave":
+          return (
+            <svg {...props}>
+              <path d="M2 12h2l3-7 4 14 4-10 3 3h4" />
+            </svg>
+          );
+        case "ear":
+          return (
+            <svg {...props}>
+              <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" />
+              <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4" />
+            </svg>
+          );
+        case "mic":
+          return (
+            <svg {...props}>
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          );
+        case "cpu":
+          return (
+            <svg {...props}>
+              <rect x="4" y="4" width="16" height="16" rx="2" />
+              <rect x="9" y="9" width="6" height="6" />
+              <path d="M15 2v2" /><path d="M15 20v2" /><path d="M2 15h2" /><path d="M2 9h2" />
+              <path d="M20 15h2" /><path d="M20 9h2" /><path d="M9 2v2" /><path d="M9 20v2" />
+            </svg>
+          );
+        case "check":
+          return (
+            <svg {...props}>
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          );
+        case "x":
+          return (
+            <svg {...props}>
+              <circle cx="12" cy="12" r="10" />
+              <path d="m15 9-6 6" />
+              <path d="m9 9 6 6" />
+            </svg>
+          );
+        case "refresh":
+          return (
+            <svg {...props}>
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          );
+        case "sparkles":
+          return (
+            <svg {...props}>
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+            </svg>
+          );
+        case "star":
+          return (
+            <svg {...props} fill="currentColor">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          );
+        case "alert":
+          return (
+            <svg {...props}>
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" x2="12" y1="8" y2="12" />
+              <line x1="12" x2="12.01" y1="16" y2="16" />
+            </svg>
+          );
+        default:
+          return null;
+      }
+    };
+
+    /* =========================================================
+       専門用語フリガナ付きコンポーネント & 重要度バッジ
+       ========================================================= */
+    const Ruby = ({ children, rt }) => (
+      <ruby>
+        {children}
+        <rt>{rt}</rt>
+      </ruby>
+    );
+
+    const ImportanceBadge = ({ level }) => {
+      if (level === 3) {
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200">
+            <Icon name="star" className="w-3 h-3 text-rose-500" />
+            ★★★ 超重要（必出）
+          </span>
+        );
+      }
+      if (level === 2) {
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 border border-indigo-200">
+            <Icon name="star" className="w-3 h-3 text-indigo-500" />
+            ★★☆ 重要（頻出）
+          </span>
+        );
+      }
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+          <Icon name="star" className="w-3 h-3 text-emerald-500" />
+          ★☆☆ 基礎・差がつく
+        </span>
+      );
+    };
+
+    /* =========================================================
+       アコーディオン形式のTipBox（先生の授業メモ＆豆知識）
+       ========================================================= */
+    const TipBox = ({ title, children, badge = "先生の授業メモ＆豆知識" }) => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div className="my-4 rounded-2xl border border-amber-200/80 bg-amber-50/75 overflow-hidden transition-all">
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="w-full px-4 py-3.5 flex items-center justify-between text-left gap-3 hover:bg-amber-100/50 transition-colors"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="p-1.5 rounded-xl bg-amber-200/80 text-amber-800 shrink-0">
+                <Icon name="lightbulb" className="w-4 h-4" />
+              </span>
+              <div>
+                <span className="block text-[11px] font-bold text-amber-700 uppercase tracking-wider">{badge}</span>
+                <span className="font-bold text-sm text-slate-800">{title}</span>
+              </div>
+            </div>
+            <span className={`text-amber-700 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+              <Icon name="chevronDown" className="w-5 h-5" />
+            </span>
+          </button>
+          {open && (
+            <div className="px-4 pb-4 pt-1 text-sm text-slate-700 border-t border-amber-200/60 animate-fade-slide leading-relaxed">
+              {children}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* =========================================================
+       ミニ・シミュレーター①：オクターブ(2^n倍) ＆ dB(10log/20log)
+       ========================================================= */
+    const SimOctaveAndDb = () => {
+      const [octave, setOctave] = useState(1);
+      const [ratio, setRatio] = useState(10); // 倍率 (1〜100)
+      const baseFreq = 440; // ラの音 (A4)
+      const correctFreq = Math.round(baseFreq * Math.pow(2, octave));
+      const wrongFreq = octave === 0 ? baseFreq : baseFreq * Math.max(1, octave);
+
+      const dbPressure = (20 * Math.log10(ratio)).toFixed(1);
+      const dbIntensity = (10 * Math.log10(ratio)).toFixed(1);
+
+      // SVG波形パス生成
+      const wavePath = useMemo(() => {
+        const pts = [];
+        const cycles = Math.pow(2, octave); // 1, 2, 4, 8周期
+        for (let x = 0; x <= 260; x += 2) {
+          const rad = (x / 260) * Math.PI * 2 * cycles;
+          const y = 32 - Math.sin(rad) * 22;
+          pts.push(`${x === 0 ? "M" : "L"}${x},${y.toFixed(1)}`);
+        }
+        return pts.join(" ");
+      }, [octave]);
+
+      return (
+        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-white/80 border border-indigo-100 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="p-2 rounded-xl bg-indigo-100 text-indigo-600">
+              <Icon name="sliders" className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="font-bold text-sm text-indigo-900 tracking-tight">ミニ・シミュレーター①：オクターブ & デシベル実験室</h4>
+              <p className="text-xs text-slate-500">スライダーを動かして「2のn乗」と「20log vs 10log」を体感！</p>
+            </div>
+          </div>
+
+          {/* オクターブ実験 */}
+          <div className="p-3.5 rounded-2xl bg-indigo-50/70 mb-4">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-xs font-bold text-indigo-900">基準音 440Hz（ラ）から何オクターブ上？</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">+{octave} オクターブ</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="3"
+              step="1"
+              value={octave}
+              onChange={(e) => setOctave(Number(e.target.value))}
+              className="w-full mb-3"
+            />
+            <div className="bg-white rounded-xl p-2 border border-indigo-100 mb-2">
+              <svg viewBox="0 0 260 64" className="w-full h-14">
+                <line x1="0" y1="32" x2="260" y2="32" stroke="#e2e8f0" strokeDasharray="4 4" />
+                <path d={wavePath} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-center">
+              <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div className="text-[11px] font-bold text-emerald-700">正解：2^{octave} 倍</div>
+                <div className="text-base font-black text-emerald-800">{correctFreq} Hz</div>
+              </div>
+              <div className="p-2 rounded-xl bg-rose-50 border border-rose-200">
+                <div className="text-[11px] font-bold text-rose-700">よくある誤答（n倍）</div>
+                <div className="text-base font-bold text-rose-400 line-through">{octave >= 2 ? `${wrongFreq} Hz` : "まだ同じ"}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* dB実験 */}
+          <div className="p-3.5 rounded-2xl bg-pink-50/70">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-xs font-bold text-pink-900">基準値の何倍になった？（倍率）</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-xs font-bold">{ratio} 倍</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="100"
+              step="1"
+              value={ratio}
+              onChange={(e) => setRatio(Number(e.target.value))}
+              className="w-full mb-3"
+            />
+            <div className="grid grid-cols-2 gap-2 text-center">
+              <div className="p-2.5 rounded-xl bg-white border border-pink-200">
+                <div className="text-[11px] font-bold text-pink-700">音圧レベル (SPL)</div>
+                <div className="text-[10px] text-slate-500">20 × log₁₀({ratio})</div>
+                <div className="text-lg font-black text-pink-600">+{dbPressure} dB</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-white border border-sky-200">
+                <div className="text-[11px] font-bold text-sky-700">音の強さレベル (IL)</div>
+                <div className="text-[10px] text-slate-500">10 × log₁₀({ratio})</div>
+                <div className="text-lg font-black text-sky-600">+{dbIntensity} dB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================
+       ミニ・シミュレーター②：デジタル化・サンプリング定理＆容量計算
+       ========================================================= */
+    const SimDigitalAudio = () => {
+      const [fs, setFs] = useState(44100); // Hz
+      const [bits, setBits] = useState(16); // bit
+      const [channels, setChannels] = useState(2); // 1 or 2
+      const [sec, setSec] = useState(10); // 秒
+
+      const nyquist = (fs / 2 / 1000).toFixed(2);
+      const totalBits = fs * bits * channels * sec;
+      const totalBytes = totalBits / 8;
+      const totalKB = (totalBytes / 1000).toFixed(1);
+      const totalMB = (totalBytes / 1000000).toFixed(2);
+
+      // サンプリング点の視覚化数
+      const sampleDots = fs === 8000 ? 8 : fs === 16000 ? 14 : fs === 44100 ? 24 : 36;
+      const dots = useMemo(() => {
+        const arr = [];
+        for (let i = 0; i <= sampleDots; i++) {
+          const x = (i / sampleDots) * 260;
+          const y = 32 - Math.sin((i / sampleDots) * Math.PI * 2) * 22;
+          arr.push({ x, y });
+        }
+        return arr;
+      }, [sampleDots]);
+
+      return (
+        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-white/80 border border-sky-100 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="p-2 rounded-xl bg-sky-100 text-sky-600">
+              <Icon name="cpu" className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="font-bold text-sm text-sky-900 tracking-tight">ミニ・シミュレーター②：デジタル録音＆データ容量計算機</h4>
+              <p className="text-xs text-slate-500">CD音質(44.1kHz/16bit/ステレオ)と電話音質を比べてみよう</p>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 rounded-xl p-2 border border-slate-200 mb-3">
+            <svg viewBox="0 0 260 64" className="w-full h-14">
+              <path d="M0,32 Q65,-12 130,32 T260,32" fill="none" stroke="#cbd5e1" strokeWidth="2" />
+              {dots.map((d, idx) => (
+                <g key={idx}>
+                  <line x1={d.x} y1="32" x2={d.x} y2={d.y} stroke="#38bdf8" strokeWidth="1.5" />
+                  <circle cx={d.x} cy={d.y} r="2.8" fill="#0284c7" />
+                </g>
+              ))}
+            </svg>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 mb-3">
+            <div>
+              <label className="text-[11px] font-bold text-slate-600 block mb-1">サンプリング周波数</label>
+              <select
+                value={fs}
+                onChange={(e) => setFs(Number(e.target.value))}
+                className="w-full text-xs font-bold p-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900"
+              >
+                <option value={8000}>8 kHz（電話）</option>
+                <option value={16000}>16 kHz（音声認識）</option>
+                <option value={44100}>44.1 kHz（音楽CD）</option>
+                <option value={96000}>96 kHz（ハイレゾ）</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-slate-600 block mb-1">量子化ビット数</label>
+              <select
+                value={bits}
+                onChange={(e) => setBits(Number(e.target.value))}
+                className="w-full text-xs font-bold p-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900"
+              >
+                <option value={8}>8 bit（256段階）</option>
+                <option value={16}>16 bit（65536段階・CD）</option>
+                <option value={24}>24 bit（ハイレゾ）</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setChannels(1)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${channels === 1 ? "bg-sky-600 text-white shadow" : "bg-slate-100 text-slate-600"}`}
+              >
+                モノラル (1ch)
+              </button>
+              <button
+                type="button"
+                onClick={() => setChannels(2)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${channels === 2 ? "bg-sky-600 text-white shadow" : "bg-slate-100 text-slate-600"}`}
+              >
+                ステレオ (2ch)
+              </button>
+            </div>
+            <div className="flex items-center gap-2 flex-1">
+              <span className="text-xs font-bold text-slate-600 whitespace-nowrap">{sec}秒</span>
+              <input type="range" min="1" max="60" value={sec} onChange={(e) => setSec(Number(e.target.value))} className="w-full" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-center">
+            <div className="p-2.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+              <div className="text-[11px] font-bold text-indigo-700">表現できる最大周波数</div>
+              <div className="text-base font-black text-indigo-900">{nyquist} kHz</div>
+              <div className="text-[10px] text-indigo-600">（サンプリング定理：fs ÷ 2）</div>
+            </div>
+            <div className="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div className="text-[11px] font-bold text-emerald-700">データ容量（÷8でByte）</div>
+              <div className="text-base font-black text-emerald-900">{Number(totalMB) >= 1 ? `${totalMB} MB` : `${totalKB} KB`}</div>
+              <div className="text-[10px] text-emerald-600">{totalBytes.toLocaleString()} Byte</div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================
+       ミニ・シミュレーター③：ITD（両耳間時間差）＆円周率シミュレーター
+       ========================================================= */
+    const SimITD = () => {
+      const [angleDeg, setAngleDeg] = useState(90); // -90〜90度
+      const [piVal, setPiVal] = useState(3.14);
+      const radiusCm = 8.5; // 頭の半径 約8.5cm
+      const soundSpeed = 340; // m/s
+
+      // Woodworthの式: 経路差 d = r * (theta + sin(theta))
+      const absDeg = Math.abs(angleDeg);
+      const rad = (absDeg * piVal) / 180;
+      const pathDiffCm = radiusCm * (rad + Math.sin((absDeg * Math.PI) / 180));
+      const itdMs = ((pathDiffCm / 100) / soundSpeed) * 1000;
+
+      // 音源のSVG座標
+      const srcRad = ((angleDeg - 90) * Math.PI) / 180;
+      const srcX = 110 + Math.cos(srcRad) * 72;
+      const srcY = 95 + Math.sin(srcRad) * 72;
+
+      return (
+        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-white/80 border border-purple-100 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="p-2 rounded-xl bg-purple-100 text-purple-600">
+              <Icon name="ear" className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="font-bold text-sm text-purple-900 tracking-tight">ミニ・シミュレーター③：ITD（両耳間時間差）実験</h4>
+              <p className="text-xs text-slate-500">授業メモで「円周率の指定がある」と出た計算を視覚化！</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <div className="w-44 h-40 shrink-0 bg-purple-50/60 rounded-2xl border border-purple-100 flex items-center justify-center">
+              <svg viewBox="0 0 220 170" className="w-full h-full">
+                {/* ガイド円 */}
+                <circle cx="110" cy="95" r="72" fill="none" stroke="#e9d5ff" strokeDasharray="4 4" />
+                {/* 鼻（正面方向） */}
+                <polygon points="104,63 116,63 110,51" fill="#c084fc" />
+                {/* 頭 */}
+                <circle cx="110" cy="95" r="32" fill="#f3e8ff" stroke="#a855f7" strokeWidth="2.5" />
+                {/* 左耳・右耳 */}
+                <ellipse cx="76" cy="95" rx="5" ry="10" fill={angleDeg < 0 ? "#10b981" : "#c084fc"} />
+                <ellipse cx="144" cy="95" rx="5" ry="10" fill={angleDeg > 0 ? "#10b981" : "#c084fc"} />
+                <text x="64" y="100" fontSize="11" fill="#6b21a8" fontWeight="bold">L</text>
+                <text x="151" y="100" fontSize="11" fill="#6b21a8" fontWeight="bold">R</text>
+                {/* 音源からの線 */}
+                <line x1={srcX} y1={srcY} x2="76" y2="95" stroke="#a855f7" strokeWidth="1.5" strokeDasharray="3 3" />
+                <line x1={srcX} y1={srcY} x2="144" y2="95" stroke="#a855f7" strokeWidth="1.5" strokeDasharray="3 3" />
+                {/* 音源 */}
+                <circle cx={srcX} cy={srcY} r="10" fill="#ec4899" />
+                <text x={srcX} y={srcY + 4} textAnchor="middle" fontSize="10" fill="#fff" fontWeight="bold">音</text>
+              </svg>
+            </div>
+
+            <div className="flex-1 w-full space-y-3">
+              <div>
+                <div className="flex justify-between text-xs font-bold text-purple-900 mb-1">
+                  <span>音源の方向（正面が0°）</span>
+                  <span className="text-pink-600">{angleDeg === 0 ? "真正面 0°" : angleDeg > 0 ? `右 ${angleDeg}°` : `左 ${Math.abs(angleDeg)}°`}</span>
+                </div>
+                <input
+                  type="range"
+                  min="-90"
+                  max="90"
+                  step="15"
+                  value={angleDeg}
+                  onChange={(e) => setAngleDeg(Number(e.target.value))}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-600">円周率 π の指定：</span>
+                {[3, 3.14].map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setPiVal(v)}
+                    className={`px-3 py-1 rounded-xl text-xs font-bold ${piVal === v ? "bg-purple-600 text-white" : "bg-purple-100 text-purple-700"}`}
+                  >
+                    π = {v}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-center">
+                <div className="p-2 rounded-xl bg-purple-50 border border-purple-200">
+                  <div className="text-[10px] font-bold text-purple-700">左右の経路差</div>
+                  <div className="text-sm font-black text-purple-900">{pathDiffCm.toFixed(1)} cm</div>
+                </div>
+                <div className="p-2 rounded-xl bg-pink-50 border border-pink-200">
+                  <div className="text-[10px] font-bold text-pink-700">到着時間差 (ITD)</div>
+                  <div className="text-sm font-black text-pink-900">{itdMs.toFixed(2)} ms</div>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-500 leading-snug">
+                ※頭の半径 r=8.5cm、音速 340m/s のモデル。真横(90°)のとき最大約 0.64ms の時間差が生じます！
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================
+       ミニ・シミュレーター④：母音挿入(Epenthesis) ＆ F1-F2母音マップ
+       ========================================================= */
+    const SimSpeechLab = () => {
+      const [delMs, setDelMs] = useState(55); // /u/の削除長 (0〜100ms)
+      const [vowel, setVowel] = useState("a");
+
+      // シグモイド関数で曲線A(英語など)と曲線B(日本語)の /u/有率(%)を再現
+      const rateA = Math.round(100 / (1 + Math.exp((delMs - 32) / 7)));
+      const rateB = Math.round(100 / (1 + Math.exp((delMs - 70) / 7)));
+
+      const vowelData = {
+        a: { label: "/a/ (あ)", f1: 750, f2: 1200, desc: "口を大きく開ける → F1がとても高い！" },
+        i: { label: "/i/ (い)", f1: 280, f2: 2300, desc: "舌が高く前寄り → F1が低く、F2が最高！" },
+        u: { label: "/u/ (う)", f1: 320, f2: 1350, desc: "舌が高くやや後ろ → F1が低い" },
+        e: { label: "/e/ (え)", f1: 480, f2: 1950, desc: "/i/と/a/の中間・前寄り → F2が高め" },
+        o: { label: "/o/ (お)", f1: 500, f2: 950, desc: "舌が後ろ寄り・唇を丸める → F2が最低！" },
+      };
+
+      const vInfo = vowelData[vowel];
+
+      return (
+        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-white/80 border border-emerald-100 shadow-sm space-y-4">
+          <div className="flex items-center gap-2">
+            <span className="p-2 rounded-xl bg-emerald-100 text-emerald-600">
+              <Icon name="mic" className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="font-bold text-sm text-emerald-900 tracking-tight">ミニ・シミュレーター④：母音挿入 ＆ F1-F2体験</h4>
+              <p className="text-xs text-slate-500">演習課題12のグラフと、5母音のフォルマント位置を確認！</p>
+            </div>
+          </div>
+
+          {/* 母音挿入(Epenthesis) */}
+          <div className="p-3.5 rounded-2xl bg-emerald-50/70">
+            <div className="flex justify-between items-center mb-1.5">
+              <span className="text-xs font-bold text-emerald-900">"sebushi" から /u/ を削る長さ (x)</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">{delMs} ms 削除</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={delMs}
+              onChange={(e) => setDelMs(Number(e.target.value))}
+              className="w-full mb-3"
+            />
+            <div className="bg-white rounded-xl p-2 border border-emerald-200 mb-2">
+              <svg viewBox="0 0 240 100" className="w-full h-24">
+                <line x1="25" y1="85" x2="230" y2="85" stroke="#94a3b8" strokeWidth="1.5" />
+                <line x1="25" y1="10" x2="25" y2="85" stroke="#94a3b8" strokeWidth="1.5" />
+                {/* 曲線A（他言語） */}
+                <path d="M25,15 C55,15 70,15 90,50 C110,85 130,85 225,85" fill="none" stroke="#3b82f6" strokeWidth="3" />
+                <text x="68" y="62" fontSize="11" fill="#2563eb" fontWeight="bold">A</text>
+                {/* 曲線B（日本語） */}
+                <path d="M25,15 C115,15 140,15 165,50 C190,85 205,85 225,85" fill="none" stroke="#ef4444" strokeWidth="3" />
+                <text x="178" y="45" fontSize="11" fill="#dc2626" fontWeight="bold">B (日本語)</text>
+                {/* 現在位置の縦線 */}
+                <line x1={25 + delMs * 2} y1="10" x2={25 + delMs * 2} y2="85" stroke="#10b981" strokeWidth="2" strokeDasharray="3 3" />
+                <text x="5" y="18" fontSize="9" fill="#64748b">100%</text>
+                <text x="13" y="88" fontSize="9" fill="#64748b">0</text>
+              </svg>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-center text-xs">
+              <div className="p-2 rounded-xl bg-blue-50 border border-blue-200">
+                <div className="font-bold text-blue-800">曲線A（英語話者など）</div>
+                <div className="text-base font-black text-blue-600">/u/ あり：{rateA}%</div>
+              </div>
+              <div className="p-2 rounded-xl bg-rose-50 border border-rose-200">
+                <div className="font-bold text-rose-800">曲線B（日本語話者）</div>
+                <div className="text-base font-black text-rose-600">/u/ あり：{rateB}%</div>
+              </div>
+            </div>
+          </div>
+
+          {/* F1-F2母音マップ */}
+          <div className="p-3.5 rounded-2xl bg-teal-50/70">
+            <div className="text-xs font-bold text-teal-900 mb-2">母音をタップして F1・F2 の特徴をチェック！</div>
+            <div className="flex gap-1.5 mb-3">
+              {Object.keys(vowelData).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setVowel(k)}
+                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${vowel === k ? "bg-teal-600 text-white shadow" : "bg-white text-teal-800 border border-teal-200"}`}
+                >
+                  /{k}/
+                </button>
+              ))}
+            </div>
+            <div className="p-3 rounded-xl bg-white border border-teal-200 flex items-center justify-between gap-3">
+              <div>
+                <div className="font-black text-teal-800 text-sm">{vInfo.label}</div>
+                <div className="text-xs text-slate-600 mt-0.5">{vInfo.desc}</div>
+              </div>
+              <div className="text-right shrink-0 text-xs font-bold">
+                <div className="text-indigo-600">F1: 約 {vInfo.f1} Hz</div>
+                <div className="text-pink-600">F2: 約 {vInfo.f2} Hz</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================
+       復習モード用データ（重要度3段階・全範囲網羅）
+       ========================================================= */
+    const REVIEW_UNITS = [
+      {
+        id: "sound-basics",
+        importance: 3,
+        category: "音の物理",
+        icon: "wave",
+        title: "音とは何か・三角関数・オクターブ",
+        subtitle: "疎密波、2のn乗倍、10logと20logの使い分け",
+        summary: "試験で最も点差がつく超頻出エリア！特に『疎密波』『2^n倍』『10log/20log』は先生の授業メモで何度も強調されています。",
+        simulator: "octaveDb",
+        sections: [
+          {
+            heading: "1. 音とは「空気の満員電車」＝疎密波（縦波）",
+            content: (
+              <>
+                音とは、空気の中を伝わる<span className="highlight"><Ruby rt="そみつは">疎密波</Ruby></span>（<Ruby rt="たてなみ">縦波</Ruby>）であり、気圧の連続的な微小変化（<Ruby rt="しんどう">振動</Ruby>）のことです。
+                文化祭のライブでスピーカーが震えると、すぐ前の空気がギュッと押されて「密（濃い）」になり、隣へドミノ倒しのようにエネルギーが伝わっていきます。
+                <br /><br />
+                波を作るエネルギー源を<span className="highlight"><Ruby rt="おんげん">音源</Ruby></span>、エネルギーを伝える物質（気体・液体・固体）を<span className="highlight"><Ruby rt="ばいしつ">媒質</Ruby></span>と呼びます。空気がない宇宙空間では媒質がないので音は伝わりません。
+              </>
+            ),
+          },
+          {
+            heading: "2. 音は三角関数で表せる＆オクターブは「2のn乗倍」",
+            content: (
+              <>
+                最も単純な音（<Ruby rt="じゅんおん">純音</Ruby>）は、<span className="highlight"><Ruby rt="さんかくかんすう">三角関数</Ruby></span>（サイン波：y = A sin(2πft + φ)）で表せます。1秒間に波が何回揺れるかが<span className="highlight"><Ruby rt="しゅうはすう">周波数</Ruby>（Hz）</span>で、音の高さを決めます。
+                <br /><br />
+                吹奏楽部や軽音部でおなじみの「1オクターブ上」は、周波数が<span className="highlight">2倍</span>になります。では「3オクターブ上」は何倍でしょう？
+                答えは 2×2×2 = <span className="highlight-pink">8倍（2の3乗倍）</span>です！つまり、n オクターブ上がると周波数は必ず<span className="highlight"> 2<sup>n</sup> 倍</span>（2, 4, 8, 16倍…）になります。
+              </>
+            ),
+          },
+          {
+            heading: "3. デシベル(dB)の罠：20log と 10log の使い分け",
+            content: (
+              <>
+                人間の耳はささやき声からジェット機までとてつもなく広い範囲を聞けるため、<Ruby rt="たいすう">対数</Ruby>（log）を使った<span className="highlight">デシベル（dB）</span>で表します。
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><span className="highlight"><Ruby rt="おんあつ">音圧</Ruby>レベル（SPL）</span>：L<sub>p</sub> = 20 log<sub>10</sub>(p / p<sub>0</sub>)　※基準 p<sub>0</sub> = 20 μPa</li>
+                  <li><span className="highlight">音の強さレベル（IL）</span>：L<sub>I</sub> = 10 log<sub>10</sub>(I / I<sub>0</sub>)　※基準 I<sub>0</sub> = 10<sup>-12</sup> W/m<sup>2</sup></li>
+                </ul>
+                部活の応援で声の「圧力（p）」が10倍になると、エネルギー（強さ I）は p<sup>2</sup> に比例するので100倍になります。だから圧力には「2乗」が前に出た<span className="highlight-blue">20log</span>、強さには<span className="highlight-blue">10log</span>を使うのです！
+              </>
+            ),
+          },
+        ],
+        tipTitle: "授業メモ直伝！毎年みんなが引っかかる3大ポイント",
+        tipContent: (
+          <ul className="list-disc pl-4 space-y-1.5">
+            <li><strong>空欄問題：</strong>「縦波」の文脈がある空欄には、必ず「<strong>疎密波</strong>」と書くこと！（過去に出題あり）</li>
+            <li><strong>オクターブ：</strong>毎年「n倍」と答える人が続出します！必ず「<strong>2^n倍（2, 4, 8倍…）</strong>」と覚えてください。</li>
+            <li><strong>対数の使い分け：</strong>練習問題p8の「<strong>10log（音の強さ・パワー）</strong>」と「<strong>20log（音圧・振幅）</strong>」を絶対に混同しないこと！</li>
+          </ul>
+        ),
+      },
+      {
+        id: "digital-audio",
+        importance: 3,
+        category: "音のデジタル化",
+        icon: "cpu",
+        title: "音のデジタル化・サンプリング定理・容量計算",
+        subtitle: "標本化・量子化・符号化とビット/バイトの変換",
+        summary: "小テストでも出題された定番問題！サンプリング定理の記述と、ビット/バイトを間違えない容量計算をマスターしましょう。",
+        simulator: "digital",
+        sections: [
+          {
+            heading: "1. アナログからデジタルへの3ステップ",
+            content: (
+              <>
+                連続的な音の波をスマホやPCに保存するには、パラパラ漫画を作るように3つの手順を踏みます。
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><span className="highlight"><Ruby rt="ひょうほんか">標本化</Ruby>（サンプリング）</span>：時間軸を一定間隔で区切って値を測る（1秒間の回数がサンプリング周波数）。</li>
+                  <li><span className="highlight"><Ruby rt="りょうしか">量子化</Ruby></span>：測った高さを一番近い目盛りの数字に丸める（目盛りの細かさが量子化ビット数）。</li>
+                  <li><span className="highlight"><Ruby rt="ふごうか">符号化</Ruby></span>：丸めた数字を0と1の2進数データに変換する。</li>
+                </ul>
+              </>
+            ),
+          },
+          {
+            heading: "2. サンプリング定理（ナイキスト定理）",
+            content: (
+              <>
+                「デジタル化では、<span className="highlight">サンプリング周波数の最大半分（1/2）の周波数までしか表現できない</span>」という鉄則を<span className="highlight"><Ruby rt="さんぷりんぐていり">サンプリング定理</Ruby></span>といいます。
+                <br /><br />
+                人間の耳は最大約20kHzまで聞こえるため、音楽CDでは余裕を持って<span className="highlight-blue">44.1kHz</span>でサンプリングし、その半分の<span className="highlight">22.05kHz</span>までを正確に記録できるように設計されています。
+              </>
+            ),
+          },
+          {
+            heading: "3. データ容量計算の公式と「÷8」の罠",
+            content: (
+              <>
+                非圧縮（WAV形式など）のデータ容量は次の式で求めます。
+                <div className="my-2 p-3 rounded-xl bg-sky-50 border border-sky-200 font-bold text-center text-sky-900 text-xs sm:text-sm">
+                  データ量(bit) ＝ サンプリング周波数(Hz) × 量子化ビット数(bit) × チャンネル数 × 時間(秒)
+                </div>
+                ここで超重要なのが単位！<span className="highlight-pink">1 Byte ＝ 8 bit</span> なので、答えを「バイト(Byte)」で求めるときは、最後に必ず<span className="highlight">8で割る</span>のを忘れないでください。ステレオ録音は左右2chなので「×2」します。
+              </>
+            ),
+          },
+        ],
+        tipTitle: "授業メモ＆範囲外のお知らせ",
+        tipContent: (
+          <ul className="list-disc pl-4 space-y-1.5">
+            <li><strong>単位に注意！：</strong>先生から「<strong>ビット(b)とバイト(B)の単位どりは注意して</strong>」と念押しがありました。問題文が求めている単位を必ず丸で囲んで確認しましょう。</li>
+            <li><strong>試験範囲外：</strong>授業メモより「<strong>インパルス応答以降は試験範囲外</strong>」です。範囲外の難しい畳み込み計算などはスキップしてOK！</li>
+          </ul>
+        ),
+      },
+      {
+        id: "hearing-curve",
+        importance: 3,
+        category: "聴覚のしくみ・心理",
+        icon: "ear",
+        title: "等ラウドネス曲線・ITD（両耳間時間差）・聴覚レベル",
+        subtitle: "耳の感度特性、円周率を使うITD計算、SPL/IL/HL/SL",
+        summary: "先生が「等ラウドネス曲線はよく試験に出す」「p17用語とp19円周率が出るかも」と言及した超重要ブロックです！",
+        simulator: "itd",
+        sections: [
+          {
+            heading: "1. 等ラウドネス曲線（p44・超頻出！）",
+            content: (
+              <>
+                同じ音圧レベル（例：60 dB SPL）の音でも、高さ（周波数）が違うと人間の耳には同じ大きさに聞こえません。
+                同じ大きさに聞こえる音圧レベルを結んだグラフが<span className="highlight"><Ruby rt="とうらうどねすきょくせん">等ラウドネス曲線</Ruby></span>です。
+                <br /><br />
+                グラフが大きく下に凹んでいる<span className="highlight-pink">3〜4 kHz付近</span>が人間の耳が最も敏感なエリア（赤ちゃんの泣き声や警報音、外耳道の共鳴周波数と一致！）。逆に、超低音や超高音は音圧を大きくしないと聞こえません。
+              </>
+            ),
+          },
+          {
+            heading: "2. 音の方向を知る仕組み：ITDとILD",
+            content: (
+              <>
+                目をつぶっていても、友達が右から呼んだか左から呼んだか一瞬でわかりますよね？これは左右の耳に届く音のわずかなズレを脳が計算しているからです。
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><span className="highlight">ITD（<Ruby rt="りょうじかんじかんさ">両耳間時間差</Ruby>）</span>：近い耳と遠い耳に届く時間の差。主に<span className="highlight-blue">低い音（約1.5kHz以下）</span>の方向特定に活躍。</li>
+                  <li><span className="highlight">ILD（<Ruby rt="りょうじかんれべるさ">両耳間レベル差</Ruby>）</span>：頭が壁（音響陰影）になって遠い耳の音量が下がる差。主に<span className="highlight-blue">高い音</span>で活躍。</li>
+                </ul>
+                頭を半径 r の球とみなすと、斜めや真横からの音は頭を回り込む距離（円弧 rx や πr/2 など）のぶん遅れます。だから計算に<span className="highlight">円周率 π</span> が出てくるのです！
+              </>
+            ),
+          },
+          {
+            heading: "3. 4つのレベル表記（p17 用語説明対策）",
+            content: (
+              <>
+                聴覚の世界では「何を 0 dB の基準にするか」で4つの呼び方を使い分けます。
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><span className="highlight">SPL（音圧レベル）</span>：物理的な基準音圧 20 μPa を 0 dB とする。</li>
+                  <li><span className="highlight">IL（音の強さレベル）</span>：物理的な基準強さ 10<sup>-12</sup> W/m<sup>2</sup> を 0 dB とする。</li>
+                  <li><span className="highlight">HL（<Ruby rt="ちょうりょくれべる">聴力レベル</Ruby>）</span>：健康な若者の最小可聴値（聞こえるギリギリ）を全周波数で 0 dB HL としたもの（学校の聴力検査・オージオグラムで使用）。</li>
+                  <li><span className="highlight">SL（<Ruby rt="かんかくれべる">感覚レベル</Ruby>）</span>：<strong>その人個人</strong>の聞こえるギリギリ（閾値）を 0 dB SL とした相対レベル。</li>
+                </ul>
+              </>
+            ),
+          },
+        ],
+        tipTitle: "先生の授業メモ：円周率の指定＆p17用語",
+        tipContent: (
+          <p>
+            先生は「<strong>試験の時には円周率をどうするかの指定はする</strong>」と発言しています。これは演習問題p19のITD計算（頭の円周に沿って回り込む経路差の計算）が出る可能性大！また、p17の用語説明（SPL/IL/HL/SLの違いなど）も必ず見直しておきましょう。
+          </p>
+        ),
+      },
+      {
+        id: "ear-anatomy",
+        importance: 2,
+        category: "聴覚のしくみ",
+        icon: "ear",
+        title: "耳の構造（外耳・中耳・内耳）と気導・骨導",
+        subtitle: "耳小骨の増幅、蝸牛の周波数分析、自分の声が変な理由",
+        summary: "第8回小テストの範囲。音が空気の振動から電気信号に変わるリレーの順番と、気導・骨導の違いを押さえましょう。",
+        sections: [
+          {
+            heading: "1. 外耳 → 中耳 → 内耳 → 聴神経のリレー",
+            content: (
+              <>
+                音が脳に届くまでは、まるで体育祭のリレーのように形を変えながらバトンが渡されます。
+                <ol className="list-decimal pl-5 mt-2 space-y-1.5">
+                  <li><span className="highlight"><Ruby rt="がいじ">外耳</Ruby></span>（<Ruby rt="じかい">耳介</Ruby>・<Ruby rt="がいじどう">外耳道</Ruby>）：パラボラアンテナのように音を集め、約3〜4kHzを共鳴させる。</li>
+                  <li><span className="highlight"><Ruby rt="ちゅうじ">中耳</Ruby></span>（<Ruby rt="こまく">鼓膜</Ruby>・<Ruby rt="じしょうこつ">耳小骨</Ruby>）：ツチ・キヌタ・アブミの3つの骨がテコの原理で振動を増幅し、液体で満たされた内耳へ効率よく伝える（<Ruby rt="いんぴーだんすせいごう">インピーダンス整合</Ruby>）。</li>
+                  <li><span className="highlight"><Ruby rt="ないじ">内耳</Ruby></span>（<Ruby rt="かぎゅう">蝸牛</Ruby>）：カタツムリ型の器官。内部の<span className="highlight-blue"><Ruby rt="きていまく">基底膜</Ruby></span>が場所ごとに違う周波数に揺れ（入口側が高音、奥が低音）、<Ruby rt="ゆうもうさいぼう">有毛細胞</Ruby>が電気信号に変換！</li>
+                  <li><span className="highlight"><Ruby rt="ちょうしんけい">聴神経</Ruby></span>：電気信号を脳の聴覚野へ届ける。</li>
+                </ol>
+              </>
+            ),
+          },
+          {
+            heading: "2. 気導と骨導（録音した自分の声が違って聞こえる理由）",
+            content: (
+              <>
+                スマホで録音した自分の声を聞いて「えっ、誰これ！？」と驚いた経験はありませんか？
+                普段しゃべるときは、空気を通って鼓膜を震わせる<span className="highlight"><Ruby rt="きどう">気導</Ruby></span>だけでなく、声帯の振動が<Ruby rt="ずがいこつ">頭蓋骨</Ruby>を直接伝わって内耳（蝸牛）を揺らす<span className="highlight"><Ruby rt="こつどう">骨導</Ruby></span>が混ざって聞こえています。
+                録音音声には「気導」しか入っていないため、低音が少なく違って聞こえるのです。
+              </>
+            ),
+          },
+          {
+            heading: "3. 聴覚の4つの役割（ヘレン・ケラーの言葉）",
+            content: (
+              <>
+                目は閉じれば見えなくなりますが、耳は寝ていても24時間ふさげません。
+                ①<span className="highlight">耳はふさげない</span>（常に受信）、②<span className="highlight">危険信号の察知</span>、③<span className="highlight">コミュニケーションの中心</span>、④<span className="highlight">豊かな情動</span>の4つが聴覚の大きな役割です。ヘレン・ケラーも「言語と知的交際をもたらす声を失う聾は、盲目より痛切」と語っています。
+              </>
+            ),
+          },
+        ],
+        tipTitle: "伝音難聴と感音難聴（模擬難聴音声）",
+        tipContent: (
+          <p>
+            外耳〜中耳のトラブル（鼓膜が破れた等）は「<strong>伝音難聴</strong>」と呼ばれ、音を大きくすれば聞こえやすくなります。一方、内耳（蝸牛の有毛細胞）や聴神経のトラブルは「<strong>感音難聴</strong>」と呼ばれ、音量を上げても言葉が歪んで聞き取りにくくなります（模擬難聴音声で体験した現象です）。
+          </p>
+        ),
+      },
+      {
+        id: "speech-organs",
+        importance: 2,
+        category: "音声・言語認知",
+        icon: "mic",
+        title: "発声器官の名称・モーラとシラブル・母音挿入",
+        subtitle: "p50の器官名、演習課題10（しりとり）、演習課題12（Epenthesis）",
+        summary: "音声の後半戦！授業メモで「p50の名称は覚えておいて」と指定された発声器官と、演習課題10・12の鉄板問題を完全攻略。",
+        simulator: "speech",
+        sections: [
+          {
+            heading: "1. 発声器官の名称（p50 暗記必須ポイント！）",
+            content: (
+              <>
+                人間の声は、肺からの空気で<span className="highlight"><Ruby rt="せいたい">声帯</Ruby></span>を震わせ（音源）、のどや口の形（<Ruby rt="せいどう">声道</Ruby>フィルター）を変えることで作られます。
+                特に「舌でのどがふさがる付近」などの名称をしっかり覚えましょう！
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><span className="highlight"><Ruby rt="こうこうがい">硬口蓋</Ruby></span>：上あごの前側の硬い骨の部分。</li>
+                  <li><span className="highlight"><Ruby rt="なんこうがい">軟口蓋</Ruby></span>：上あごの奥の柔らかい部分（奥の端が<Ruby rt="こうがいすい">口蓋垂</Ruby>＝のどちんこ）。ここが上がると鼻腔が閉じ、下がると鼻音（/m/, /n/）になる。</li>
+                  <li><span className="highlight"><Ruby rt="いんとう">咽頭</Ruby></span>：舌の根元（<Ruby rt="ぜっこん">舌根</Ruby>）の奥にある、のどの通り道。</li>
+                  <li><span className="highlight"><Ruby rt="こうとうがい">喉頭蓋</Ruby></span>：食べ物を飲み込むときに気管にフタをする弁。</li>
+                  <li><span className="highlight"><Ruby rt="せいたい">声帯</Ruby>（<Ruby rt="こうとう">喉頭</Ruby>）</span>：のどぼとけの中にあり、有声音のときに振動する。</li>
+                </ul>
+              </>
+            ),
+          },
+          {
+            heading: "2. モーラ（拍）とシラブル（音節）［演習課題10］",
+            content: (
+              <>
+                「コンピューター」はリズムを叩くと「コ・ン・ピュ・ー・タ・ー」の6拍。この日本語の等間隔リズムの単位を<span className="highlight">モーラ（<Ruby rt="はく">拍</Ruby>）</span>といいます。
+                一方、英語などの言語では母音を中心としたまとまりを<span className="highlight">シラブル（<Ruby rt="おんせつ">音節</Ruby>）</span>と呼びます（「コン・ピュー・ター」の3音節）。
+                <br /><br />
+                日本語の<Ruby rt="とくしゅはく">特殊拍</Ruby>（<Ruby rt="はつおん">撥音</Ruby>「ん」、<Ruby rt="そくおん">促音</Ruby>「っ」、<Ruby rt="ちょうおん">長音</Ruby>「ー」）は、<strong>独立した1モーラ</strong>になりますが、<strong>単独ではシラブルになれません</strong>！
+                演習課題10のしりとり（音情報処理→林間→貫通…）は、モーラではなくシラブル単位で繋いでしまったルール違反を見抜く問題です。
+              </>
+            ),
+          },
+          {
+            heading: "3. 音韻挿入（Epenthesis / 母音挿入）［演習課題12］",
+            content: (
+              <>
+                英語の "strike" や "ebzo" のように子音が連続する言葉を聞くと、日本人は「ス<strong>ト</strong>ライ<strong>ク</strong>」「エ<strong>ブ</strong>ゾ」のように、実際には発音されていない母音（主に /u/ や /o/）を頭の中で勝手に補って聞いてしまいます。これを<span className="highlight"><Ruby rt="おんいんそうにゅう">音韻挿入</Ruby>（Epenthesis）</span>と呼びます。
+                <br /><br />
+                演習課題12のグラフでは、音声 "sebushi" から /u/ をどんどん削っても、<span className="highlight-pink">/u/有率が高いまま維持される右側の曲線 B が日本語母語話者</span>です（日本語には子音で終わる音節がないため！）。
+              </>
+            ),
+          },
+        ],
+        tipTitle: "授業メモ：p56の子音表は覚えなくてOK！",
+        tipContent: (
+          <p>
+            先生のメモに「<strong>p56の日本語の子音の表は覚えなくてよい</strong>」と明記されています！そのぶん、p50の「発声器官の名称」と、演習課題10・12の「モーラ/シラブル」「母音挿入」に集中しましょう。
+          </p>
+        ),
+      },
+      {
+        id: "illusions-formants",
+        importance: 1,
+        category: "錯聴・フォルマント",
+        icon: "sparkles",
+        title: "音と聴覚の不思議（錯聴6種）＆ F1-F2平面",
+        subtitle: "マガーク効果、音韻修復、VOT、フォルマントの特徴",
+        summary: "高得点を盤石にするための重要キーワード集。F1-F2平面（授業メモ：重要度少し低め）と第1回の錯聴現象をサクッと整理！",
+        sections: [
+          {
+            heading: "1. 試験に出やすい「聴覚の不思議（錯聴）」6選",
+            content: (
+              <>
+                <ul className="list-disc pl-5 space-y-2">
+                  <li><span className="highlight"><Ruby rt="れんぞくちょうこうか">連続聴効果</Ruby></span>（聴覚情景分析）：途切れた音の間に大きな雑音（ノイズ）を挟むと、音が途切れずずっと続いているように聞こえる現象。</li>
+                  <li><span className="highlight"><Ruby rt="おんいんしゅうふくげんしょう">音韻修復現象</Ruby></span>（言語音知覚の頑健性）：会話中の一部を咳払いやノイズで消しても、文脈から元の言葉がハッキリ聞こえてしまう現象。</li>
+                  <li><span className="highlight">VOT（Voice Onset Time）</span>：破裂音（/p/と/b/、/t/と/d/など）で、口が開いて破裂してから声帯が震え始めるまでの時間。これで清音と濁音を聞き分けます。</li>
+                  <li><span className="highlight">マガーク効果</span>（視聴覚統合）：耳には「バ」と流しながら、口の動きが「ガ」の映像を見ると、脳が合成して「ダ」と聞こえてしまう錯覚！</li>
+                  <li><span className="highlight">サインウェーブスピーチ</span>：音声のフォルマントの動きだけを3〜4本の純音（サイン波）に置き換えた音。最初は電子音に聞こえるが、一度言葉だと分かると声に聞こえる！</li>
+                  <li><span className="highlight">モスキート音</span>：17kHz付近の高周波音。加齢により内耳の入口付近の有毛細胞から衰えるため、若い人ほど聞こえやすい。</li>
+                </ul>
+              </>
+            ),
+          },
+          {
+            heading: "2. フォルマント（F1-F2平面）の読み方",
+            content: (
+              <>
+                声道の共鳴によって強められる周波数のピークを、低い方から<span className="highlight">第1フォルマント（F1）、第2フォルマント（F2）</span>と呼びます。日本語の5母音はほぼF1とF2の組み合わせで区別できます。
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><strong>F1（横軸）</strong>：口を大きく開ける（舌が低い）ほど高くなる → <span className="highlight-blue">/a/ が最大</span>、/i/・/u/ が最小。</li>
+                  <li><strong>F2（縦軸）</strong>：舌が前に出るほど高くなる → <span className="highlight-blue">/i/ が最大</span>、/o/ が最小。</li>
+                  <li><strong>男声 vs 女声</strong>：女性は男性より声道が短いため、リコーダーが短いと高い音が出るのと同じで、<span className="highlight">女声の方がF1・F2ともに高周波側（右上）</span>にシフトします。</li>
+                </ul>
+              </>
+            ),
+          },
+        ],
+        tipTitle: "F1-F2平面は「重要度少し低め」だけど覚えやすい！",
+        tipContent: (
+          <p>
+            授業メモでは「p54のF1-F2平面もチェック（重要度少し低め）」とされています。細かい数値は暗記不要！「<strong>F1は口の開き（/a/が高い）、F2は舌の前後（/i/が高く/o/が低い）、女声は全体的に高め</strong>」の3点だけ押さえれば完璧です。
+          </p>
+        ),
+      },
+    ];
+
+    /* =========================================================
+       授業内問題データ（演習問題集・小テスト全16問）
+       ========================================================= */
+    const CLASSWORK_QUESTIONS = [
+      {
+        id: "cw-1",
+        tag: "第1回 授業内",
+        category: "音の物理",
+        importance: 3,
+        question: "音は空気の気圧が連続的に微小変化しながら伝わる縦波である。この波の名称として、試験の空欄補充で最も適切な言葉はどれか？",
+        options: ["疎密波", "電磁波", "横波", "定常波"],
+        correct: "疎密波",
+        explanation: "授業メモでも「縦波の文脈があるときの空欄は『疎密波』でないといけない」と強調されています！空気が濃い（密）部分と薄い（疎）部分が交互に伝わる波のことです。",
+      },
+      {
+        id: "cw-2",
+        tag: "第1回 授業内",
+        category: "音の物理",
+        importance: 2,
+        question: "音の伝わり方における「音源」と「媒質」の説明として正しい組み合わせはどれか？",
+        options: [
+          "音源は波（エネルギー）を作り、媒質（気体・液体・固体）が波を伝える",
+          "音源は空気を吸い込み、媒質が新しいエネルギーを生み出す",
+          "媒質は気体のみであり、固体や液体の中では音は伝わらない",
+          "波が伝わるとは、空気の分子そのものが音源から耳まで移動することである",
+        ],
+        correct: "音源は波（エネルギー）を作り、媒質（気体・液体・固体）が波を伝える",
+        explanation: "波が伝わるとは「エネルギーが伝わる」こと。空気分子はその場で往復振動するだけで移動しません。また媒質は気体・液体・固体のすべてがなり得ます（糸電話や水中でも聞こえますよね）。",
+      },
+      {
+        id: "cw-3",
+        tag: "第6回 授業内",
+        category: "音の物理",
+        importance: 3,
+        question: "純音を表す式 y = A sin(2πft + φ) において、周期 T が 0.002 秒（2 ms）のとき、この音の周波数 f は何 Hz か？",
+        options: ["500 Hz", "200 Hz", "2000 Hz", "0.002 Hz"],
+        correct: "500 Hz",
+        explanation: "周波数 f と周期 T は逆数の関係（f = 1 / T）です。f = 1 ÷ 0.002 = 500 Hz となります。三角関数で音を表せることは授業メモでも重要ポイントです！",
+      },
+      {
+        id: "cw-4",
+        tag: "第7回 小テスト",
+        category: "音のデジタル化",
+        importance: 3,
+        question: "【演習課題12 小テスト2】音のデジタル化における「サンプリング定理」の説明として正しいものはどれか？",
+        options: [
+          "サンプリング周波数の最大半分の周波数までしか表現できない（例：CDの44.1kHzなら22.05kHzまで）",
+          "サンプリング周波数の2倍の周波数まで表現できる（例：CDの44.1kHzなら88.2kHzまで）",
+          "量子化ビット数の半分の音量までしか表現できない",
+          "サンプリング周波数が高いほど、データ容量は半分に圧縮される",
+        ],
+        correct: "サンプリング周波数の最大半分の周波数までしか表現できない（例：CDの44.1kHzなら22.05kHzまで）",
+        explanation: "演習課題12の小テスト2の解答そのものです！サンプリング周波数の半分（fs/2）をナイキスト周波数と呼び、それより高い音は正しく記録できません。",
+      },
+      {
+        id: "cw-5",
+        tag: "第7回 小テスト",
+        category: "音のデジタル化",
+        importance: 3,
+        question: "サンプリング周波数 16 kHz、量子化ビット数 16 bit、モノラル（1ch）で 10 秒間録音したときの非圧縮データ容量は何 Byte（バイト）か？",
+        options: ["320,000 Byte", "2,560,000 Byte", "160,000 Byte", "640,000 Byte"],
+        correct: "320,000 Byte",
+        explanation: "まずビット数を計算：16,000 Hz × 16 bit × 1 ch × 10秒 = 2,560,000 bit。これをByteに直すため「÷8」すると 320,000 Byte（320 KB）！ビットとバイトの単位変換に要注意です。",
+      },
+      {
+        id: "cw-6",
+        tag: "第7回 小テスト",
+        category: "音の物理",
+        importance: 3,
+        question: "ある音の「音圧」が基準音圧の 100 倍になったとき、音圧レベル（dB SPL）は基準（0 dB）から何 dB 増加するか？",
+        options: ["40 dB", "20 dB", "100 dB", "10 dB"],
+        correct: "40 dB",
+        explanation: "音圧レベルは「20 log₁₀(p / p₀)」を使います！p / p₀ = 100 なので、20 × log₁₀(100) = 20 × 2 = 40 dB となります。10logと間違えて20dBと答えないよう注意！",
+      },
+      {
+        id: "cw-7",
+        tag: "第7回 小テスト",
+        category: "音の物理",
+        importance: 3,
+        question: "ある音の「音の強さ（インテンシティ）」が基準値の 1,000 倍になったとき、音の強さのレベル（dB IL）は何 dB か？",
+        options: ["30 dB", "60 dB", "300 dB", "100 dB"],
+        correct: "30 dB",
+        explanation: "音の強さのレベル（IL）は「10 log₁₀(I / I₀)」を使います！10 × log₁₀(1000) = 10 × 3 = 30 dB。練習問題p8の10logと20logの使い分けは必出です。",
+      },
+      {
+        id: "cw-8",
+        tag: "第7回 小テスト",
+        category: "音の物理",
+        importance: 3,
+        question: "基準音 220 Hz から「3オクターブ高い音」の周波数は何 Hz か？",
+        options: ["1,760 Hz", "660 Hz", "880 Hz", "1,320 Hz"],
+        correct: "1,760 Hz",
+        explanation: "nオクターブ上は「2^n倍」！3オクターブ上なので 2³ = 8倍。220 × 8 = 1,760 Hz です。授業メモ通り「3倍して660Hz」と答える罠に絶対に引っかからないで！",
+      },
+      {
+        id: "cw-9",
+        tag: "第8回 小テスト",
+        category: "聴覚",
+        importance: 2,
+        question: "音が耳に入ってから聴神経に届くまでの正しい経路はどれか？",
+        options: [
+          "耳介 → 外耳道 → 鼓膜 → 耳小骨 → 蝸牛 → 聴神経",
+          "耳介 → 鼓膜 → 外耳道 → 蝸牛 → 耳小骨 → 聴神経",
+          "外耳道 → 耳小骨 → 鼓膜 → 蝸牛 → 聴神経",
+          "耳介 → 外耳道 → 蝸牛 → 鼓膜 → 耳小骨 → 聴神経",
+        ],
+        correct: "耳介 → 外耳道 → 鼓膜 → 耳小骨 → 蝸牛 → 聴神経",
+        explanation: "外耳（耳介・外耳道）→ 中耳（鼓膜・耳小骨）→ 内耳（蝸牛）→ 聴神経の順番です。中耳の耳小骨は振動を増幅する役割を持ちます。",
+      },
+      {
+        id: "cw-10",
+        tag: "第8回 小テスト",
+        category: "聴覚",
+        importance: 2,
+        question: "録音した自分の声を聞くと、普段自分で聞いている声と違って聞こえる最大の理由はどれか？",
+        options: [
+          "普段は気導音と骨導音の両方を聞いているが、録音された声は気導音のみだから",
+          "マイクは高周波しか録音できず、骨導音ばかりを拾ってしまうから",
+          "スピーカーから出る音は疎密波ではなく横波に変わるから",
+          "自分の声は外耳道を通らずに聴神経へ直接届くから",
+        ],
+        correct: "普段は気導音と骨導音の両方を聞いているが、録音された声は気導音のみだから",
+        explanation: "自分が話すときは、空気を伝わる「気導」に加えて、頭蓋骨を直接震わせる「骨導」が混ざっています。他人やマイクに届くのは「気導」だけです。",
+      },
+      {
+        id: "cw-11",
+        tag: "第8回＋（p17用語）",
+        category: "聴覚",
+        importance: 3,
+        question: "【p17用語説明】「その人個人の最小可聴値（聞こえるギリギリの音）」を 0 dB の基準とするレベルの名称はどれか？",
+        options: ["SL（感覚レベル）", "HL（聴力レベル）", "SPL（音圧レベル）", "IL（音の強さレベル）"],
+        correct: "SL（感覚レベル）",
+        explanation: "SPL/ILは物理的な基準、HL（聴力レベル）は「健聴者の平均的な最小可聴値」が0dB、そしてSL（感覚レベル：Sensation Level）は「個人の閾値」が0dBです！",
+      },
+      {
+        id: "cw-12",
+        tag: "聴覚心理（p44）",
+        category: "聴覚",
+        importance: 3,
+        question: "人間の聴覚の感度を示す「等ラウドネス曲線」において、人間の耳が最も感度が高く、小さな音圧でも聞こえやすい周波数帯はどこか？",
+        options: ["3〜4 kHz 付近", "100〜200 Hz 付近", "10〜15 kHz 付近", "20〜50 Hz 付近"],
+        correct: "3〜4 kHz 付近",
+        explanation: "授業メモで「p44の等ラウドネス曲線はよく試験に出している」と明言されています！3〜4kHz付近は外耳道の共鳴周波数とも一致し、グラフが一番下に凹んでいます。",
+      },
+      {
+        id: "cw-13",
+        tag: "第9回 小テスト（p19）",
+        category: "聴覚",
+        importance: 3,
+        question: "【ITD計算】頭を半径 r = 8.5 cm の球、音速 340 m/s、円周率 π = 3 とする。真横（90°）からの音が頭を回り込む経路差 d = r(π/2 + 1) で表されるとき、両耳間時間差（ITD）は約何 ms か？",
+        options: ["約 0.63 ms", "約 6.3 ms", "約 0.063 ms", "約 2.5 ms"],
+        correct: "約 0.63 ms",
+        explanation: "π=3 より、d = 8.5 × (3/2 + 1) = 8.5 × 2.5 = 21.25 cm = 0.2125 m。時間差 ITD = 距離 ÷ 音速 = 0.2125 ÷ 340 = 0.000625 秒 ≒ 0.63 ms！桁数（秒→msは1000倍）に注意！",
+      },
+      {
+        id: "cw-14",
+        tag: "第10回（p50）",
+        category: "音声",
+        importance: 2,
+        question: "【p50 発声器官】上あごの奥にある柔らかい部分で、鼻腔への通路を開閉し、奥の端に口蓋垂（のどちんこ）がある器官の名称はどれか？",
+        options: ["軟口蓋", "硬口蓋", "喉頭蓋", "歯茎"],
+        correct: "軟口蓋",
+        explanation: "授業メモで「p50の図にある名称は覚えておいて（舌でのどがふさがる付近など）」と指定されています。前側の硬い骨が「硬口蓋」、奥の柔らかい部分が「軟口蓋」です。",
+      },
+      {
+        id: "cw-15",
+        tag: "第10回 演習課題10",
+        category: "音声",
+        importance: 3,
+        question: "【演習課題10 しりとり】「音情報処理(リ) ー 林間(リン・カン) ー 貫通(カン・ツウ) ー ウコン(ウ・コン) ー コンピューター(コン・ピュー・ター)」の並びで、通常の日本語しりとり（モーラ単位）ではなくシラブル（音節）単位で繋いだルール違反が含まれるのはどれか？",
+        options: [
+          "林間・貫通・コンピューター など（2モーラ以上の1シラブルで繋いでいる）",
+          "すべて正しい日本語しりとりである",
+          "「ウコン」だけが「ん」で終わっているため唯一の違反である",
+          "「音情報処理」が漢字なのでルール違反である",
+        ],
+        correct: "林間・貫通・コンピューター など（2モーラ以上の1シラブルで繋いでいる）",
+        explanation: "演習課題10の狙いは「モーラ（拍）」と「シラブル（音節）」の違いの理解！日本語のしりとりは通常1モーラで繋ぎますが、この問題では「リン」「カン」「コン」「トウ」「キン」など1シラブル（撥音や長音を含むまとまり）で繋いだ箇所に丸をつける問題でした。",
+      },
+      {
+        id: "cw-16",
+        tag: "第12回 演習課題12",
+        category: "音声",
+        importance: 3,
+        question: "【演習課題12 母音挿入】音声 'sebushi' の /u/ 部分を削除した長さ x (ms) と '/u/有率(%)' のグラフにおいて、削除長 x が長くなっても /u/有率が高いまま維持される右側の曲線 B はどの言語の話者と考えられるか？",
+        options: [
+          "日本語母語話者（音韻挿入 epenthesis が起きるため）",
+          "英語母語話者（子音連続に慣れているため）",
+          "フランス語母語話者（母音が存在しないため）",
+          "どちらの曲線も日本語母語話者ではない",
+        ],
+        correct: "日本語母語話者（音韻挿入 epenthesis が起きるため）",
+        explanation: "日本語には子音で終わる音節がないため、実際には /u/ がほぼ削除されていても、日本語母語話者は epenthesis（音韻挿入）によって /u/ があると知覚してしまいます。よって曲線 B が日本語母語話者です！",
+      },
+    ];
+
+    /* =========================================================
+       予想問題データ（2年分・計30問：2025年度傾向15問 + 2026年度本番予想15問）
+       ========================================================= */
+    const EXAM_QUESTIONS = [
+      // --- 2026年度 本番予想セット (15問) ---
+      {
+        id: "ex26-1",
+        year: "2026",
+        category: "音の物理・デジタル化",
+        question: "音の物理的な性質に関する記述として、誤っているものはどれか？",
+        options: [
+          "音は真空中でも空気中と同じ速さで伝わる",
+          "音は空気の中を伝わる疎密波（縦波）である",
+          "音は気圧の連続的な微小変化である",
+          "純音は三角関数（サイン波やコサイン波）で表すことができる",
+        ],
+        correct: "音は真空中でも空気中と同じ速さで伝わる",
+        explanation: "音が伝わるためには気体・液体・固体といった「媒質」が必要です。真空には媒質が存在しないため、音は伝わりません。",
+      },
+      {
+        id: "ex26-2",
+        year: "2026",
+        category: "音の物理・デジタル化",
+        question: "基準となる音（100 Hz）から「4オクターブ上」の音の周波数は何 Hz か？",
+        options: ["1,600 Hz", "400 Hz", "800 Hz", "1,200 Hz"],
+        correct: "1,600 Hz",
+        explanation: "オクターブは「2^n倍」！4オクターブ上なので 2⁴ = 16倍。100 × 16 = 1,600 Hz です。4倍（400Hz）にしないよう徹底しましょう！",
+      },
+      {
+        id: "ex26-3",
+        year: "2026",
+        category: "音の物理・デジタル化",
+        question: "ある騒音の音圧が基準音圧（20 μPa）の 1,000 倍であるとき、この騒音の音圧レベル（dB SPL）はいくつか？",
+        options: ["60 dB SPL", "30 dB SPL", "100 dB SPL", "90 dB SPL"],
+        correct: "60 dB SPL",
+        explanation: "音圧レベル（SPL）は 20 log₁₀(p / p₀) を用います。20 × log₁₀(1000) = 20 × 3 = 60 dB SPL です。",
+      },
+      {
+        id: "ex26-4",
+        year: "2026",
+        category: "音の物理・デジタル化",
+        question: "サンプリング周波数 48 kHz で音をデジタル化するとき、サンプリング定理によって正確に表現できる最大の周波数は何 kHz か？",
+        options: ["24 kHz", "96 kHz", "48 kHz", "12 kHz"],
+        correct: "24 kHz",
+        explanation: "サンプリング定理より、表現できる最大周波数（ナイキスト周波数）はサンプリング周波数の半分です。48 kHz ÷ 2 = 24 kHz。",
+      },
+      {
+        id: "ex26-5",
+        year: "2026",
+        category: "音の物理・デジタル化",
+        question: "サンプリング周波数 44.1 kHz、量子化ビット数 16 bit、ステレオ（2ch）で 1 秒間録音したときのデータ容量は何 Byte か？",
+        options: ["176,400 Byte", "88,200 Byte", "1,411,200 Byte", "352,800 Byte"],
+        correct: "176,400 Byte",
+        explanation: "44,100 Hz × 16 bit × 2 ch × 1秒 = 1,411,200 bit。これを Byte に換算するため 8 で割ると、176,400 Byte（約 176.4 KB/秒）になります！",
+      },
+      {
+        id: "ex26-6",
+        year: "2026",
+        category: "聴覚・心理・ITD",
+        question: "等ラウドネス曲線に関する説明として、最も適切なものはどれか？",
+        options: [
+          "同じ音圧レベルでも周波数によって感じる大きさは異なり、3〜4kHz付近が最も感度が高い",
+          "すべての周波数において、音圧レベルが同じであれば人間には全く同じ大きさに聞こえる",
+          "100Hz以下の低音ほど人間の耳の感度は高くなり、わずかな音圧でも聞こえる",
+          "等ラウドネス曲線は、音の方向を特定する能力を表したグラフである",
+        ],
+        correct: "同じ音圧レベルでも周波数によって感じる大きさは異なり、3〜4kHz付近が最も感度が高い",
+        explanation: "超頻出の等ラウドネス曲線！人間の耳は3〜4kHz付近が最も感度が高く、低音域や高音域では感度が下がります。",
+      },
+      {
+        id: "ex26-7",
+        year: "2026",
+        category: "聴覚・心理・ITD",
+        question: "聴覚の4つのレベル表記のうち、「健康な若者の平均的な最小可聴値」を各周波数で 0 dB の基準に定めたものはどれか？",
+        options: ["HL（聴力レベル）", "SL（感覚レベル）", "SPL（音圧レベル）", "IL（音の強さレベル）"],
+        correct: "HL（聴力レベル）",
+        explanation: "HL（Hearing Level：聴力レベル）は健聴者の平均閾値を0dBとしたもので、オージオグラム（聴力検査）で使われます。",
+      },
+      {
+        id: "ex26-8",
+        year: "2026",
+        category: "聴覚・心理・ITD",
+        question: "音源の方向を知覚する手がかりである ITD（両耳間時間差）と ILD（両耳間レベル差）の説明として正しいものはどれか？",
+        options: [
+          "ITDは主に低い音（約1.5kHz以下）で有効であり、ILDは主に高い音で有効である",
+          "ITDは主に高い音で有効であり、ILDは主に低い音で有効である",
+          "ITDもILDも、真正面（0°）から音が来たときに最大になる",
+          "ILDは耳小骨の振動時間差によって生じる",
+        ],
+        correct: "ITDは主に低い音（約1.5kHz以下）で有効であり、ILDは主に高い音で有効である",
+        explanation: "低い音は波長が長く頭を回り込みやすいためレベル差がつきにくく、時間差（ITD）が活躍します。高い音は頭が影になって減衰するためレベル差（ILD）が活躍します。",
+      },
+      {
+        id: "ex26-9",
+        year: "2026",
+        category: "聴覚・心理・ITD",
+        question: "耳の構造において、鼓膜の振動をテコの原理で増幅し、液体で満たされた内耳（蝸牛）へ効率よく伝える役割を持つのはどれか？",
+        options: ["耳小骨（中耳）", "耳介（外耳）", "有毛細胞（内耳）", "聴神経"],
+        correct: "耳小骨（中耳）",
+        explanation: "中耳にある3つの小さな骨（ツチ骨・キヌタ骨・アブミ骨）が、空気から液体への振動伝達ロスを防ぐ（インピーダンス整合）働きをします。",
+      },
+      {
+        id: "ex26-10",
+        year: "2026",
+        category: "聴覚・心理・ITD",
+        question: "「耳には『バ』という音声を流しながら、口の動きが『ガ』と言っている映像を見せると、『ダ』と聞こえてしまう」視聴覚統合の錯聴現象を何と呼ぶか？",
+        options: ["マガーク効果", "連続聴効果", "音韻修復現象", "モスキート効果"],
+        correct: "マガーク効果",
+        explanation: "視覚情報と聴覚情報が脳内で統合されて別の音に聞こえる現象を「マガーク効果（McGurk effect）」といいます。",
+      },
+      {
+        id: "ex26-11",
+        year: "2026",
+        category: "音声・言語認知",
+        question: "発声器官のうち、舌の根元（舌根）の奥にあり、口腔と喉頭をつなぐ「のどの通り道」の名称はどれか？",
+        options: ["咽頭", "硬口蓋", "歯茎", "鼻腔"],
+        correct: "咽頭",
+        explanation: "p50の発声器官の重要ポイントです！舌の後ろ側ののどの空間を「咽頭（いんとう）」、声帯があるのどぼとけ付近を「喉頭（こうとう）」と呼びます。",
+      },
+      {
+        id: "ex26-12",
+        year: "2026",
+        category: "音声・言語認知",
+        question: "日本語の5母音における F1-F2 平面の特徴として、正しいものはどれか？",
+        options: [
+          "女性は男性より声道が短いため、全体的に F1・F2 ともに高周波側に位置する",
+          "口を大きく開ける /a/ は、5母音の中で F1 が最も低い",
+          "舌を前に出す /i/ は、5母音の中で F2 が最も低い",
+          "母音の区別は F1 のみで決まり、F2 は関係しない",
+        ],
+        correct: "女性は男性より声道が短いため、全体的に F1・F2 ともに高周波側に位置する",
+        explanation: "声道（共鳴管）が短いほど共鳴周波数は高くなります。よって女声は男声よりF1・F2ともに高めです。また、/a/はF1が最大、/i/はF2が最大です。",
+      },
+      {
+        id: "ex26-13",
+        year: "2026",
+        category: "音声・言語認知",
+        question: "日本語の単語「コンピューター」に含まれる「モーラ数」と「シラブル（音節）数」の正しい組み合わせはどれか？",
+        options: ["6モーラ・3シラブル", "3モーラ・6シラブル", "6モーラ・6シラブル", "4モーラ・3シラブル"],
+        correct: "6モーラ・3シラブル",
+        explanation: "モーラ（拍）は「コ・ン・ピュ・ー・タ・ー」の6つ。シラブル（音節）は「コン・ピュー・ター」の3つです（撥音「ン」と長音「ー」は単独でシラブルになれません）。",
+      },
+      {
+        id: "ex26-14",
+        year: "2026",
+        category: "音声・言語認知",
+        question: "日本語母語話者が、英語などの子音連続（例：ebzo）を聞いたときに実際には存在しない母音 /u/ などを補って聞いてしまう現象を何と呼ぶか？",
+        options: ["音韻挿入（Epenthesis）", "音韻修復現象", "連続聴効果", "カクテルパーティー効果"],
+        correct: "音韻挿入（Epenthesis）",
+        explanation: "演習課題12のテーマである「音韻挿入（母音挿入 / Epenthesis）」です。日本語の音節構造（子音で終わらない）が影響しています。",
+      },
+      {
+        id: "ex26-15",
+        year: "2026",
+        category: "音声・言語認知",
+        question: "破裂子音（/p/ と /b/ など）の知覚において、破裂が起きてから声帯が振動し始めるまでの時間差を何と呼ぶか？",
+        options: ["VOT（Voice Onset Time）", "ITD（両耳間時間差）", "SPL（音圧レベル）", "F0（基本周波数）"],
+        correct: "VOT（Voice Onset Time）",
+        explanation: "第1回の「子音知覚と時間特性」で扱われた VOT（声立て時間）です。VOTが短いと有声音（/b/）、長いと無声音（/p/）に聞こえます。",
+      },
+
+      // --- 2025年度 過去問傾向セット (15問) ---
+      {
+        id: "ex25-1",
+        year: "2025",
+        category: "音の物理・デジタル化",
+        question: "ある音の「音の強さ（I）」が元の 100 倍になったとき、音の強さのレベル（dB IL）は何 dB 変化するか？",
+        options: ["+20 dB", "+40 dB", "+10 dB", "+100 dB"],
+        correct: "+20 dB",
+        explanation: "「音の強さ」なので 10 log₁₀(100) = 10 × 2 = +20 dB です。もし「音圧」が100倍なら +40 dB になります。",
+      },
+      {
+        id: "ex25-2",
+        year: "2025",
+        category: "音の物理・デジタル化",
+        question: "信号（S）のパワーが雑音（N）のパワーの 10,000 倍であるとき、S/N比は何 dB か？",
+        options: ["40 dB", "80 dB", "20 dB", "100 dB"],
+        correct: "40 dB",
+        explanation: "パワー（強さ）の比なので 10 log₁₀(S / N) を使用します。10 × log₁₀(10000) = 10 × 4 = 40 dB です。",
+      },
+      {
+        id: "ex25-3",
+        year: "2025",
+        category: "音の物理・デジタル化",
+        question: "基準音 440 Hz の「2オクターブ上」と「1オクターブ下」の周波数の正しい組み合わせはどれか？",
+        options: ["1,760 Hz と 220 Hz", "880 Hz と 220 Hz", "1,760 Hz と 110 Hz", "1,320 Hz と 220 Hz"],
+        correct: "1,760 Hz と 220 Hz",
+        explanation: "2オクターブ上は 2² = 4倍なので 440 × 4 = 1,760 Hz。1オクターブ下は 1/2倍なので 440 ÷ 2 = 220 Hz です。",
+      },
+      {
+        id: "ex25-4",
+        year: "2025",
+        category: "音の物理・デジタル化",
+        question: "音のデジタル化における「量子化ビット数」を 8 bit から 16 bit に増やすと、どのような変化が起きるか？",
+        options: [
+          "振幅（音の大きさ）の表現段階が細かくなり、ノイズが減るがデータ容量は2倍になる",
+          "表現できる最大周波数が2倍になる",
+          "データ容量が半分に減る",
+          "モノラルからステレオに自動的に変換される",
+        ],
+        correct: "振幅（音の大きさ）の表現段階が細かくなり、ノイズが減るがデータ容量は2倍になる",
+        explanation: "8bitは2⁸=256段階、16bitは2¹⁶=65,536段階で音の大きさを記録します。ビット数が2倍になるとデータ容量も2倍になります（周波数上限を決めるのはサンプリング周波数です）。",
+      },
+      {
+        id: "ex25-5",
+        year: "2025",
+        category: "音の物理・デジタル化",
+        question: "サンプリング周波数 8 kHz、量子化ビット数 8 bit、モノラル（1ch）の電話音声を 1 分間（60秒）記録したときのデータ容量は何 KB（キロバイト、1KB=1000Byte）か？",
+        options: ["480 KB", "3,840 KB", "240 KB", "960 KB"],
+        correct: "480 KB",
+        explanation: "8,000 Hz × 8 bit × 1 ch × 60秒 = 3,840,000 bit。Byteに直すため ÷8 すると 480,000 Byte ＝ 480 KB です！（8bit = 1Byte なので 8000 × 1 × 60 と暗算してもOK！）",
+      },
+      {
+        id: "ex25-6",
+        year: "2025",
+        category: "聴覚・心理・ITD",
+        question: "頭を半径 r = 9 cm の球、音速 340 m/s、円周率 π = 3.14 としたとき、正面（0°）から音が到来した場合の両耳間時間差（ITD）はいくらか？",
+        options: ["0 ms", "0.65 ms", "0.32 ms", "1.0 ms"],
+        correct: "0 ms",
+        explanation: "真正面（0°）または真後ろ（180°）からの音は、左右の耳までの距離が全く同じになるため、経路差も時間差（ITD）も 0 ms になります！ひっかけ問題に注意。",
+      },
+      {
+        id: "ex25-7",
+        year: "2025",
+        category: "聴覚・心理・ITD",
+        question: "内耳の「蝸牛（かぎゅう）」の内部にある基底膜の働きとして正しいものはどれか？",
+        options: [
+          "入口（基部）付近が高い音に、奥（頂部）付近が低い音に共振して周波数分析を行う",
+          "入口付近が低い音に、奥付近が高い音に共振する",
+          "音の大きさだけを分析し、高さは鼓膜が分析する",
+          "空気を送り出して声を発生させる",
+        ],
+        correct: "入口（基部）付近が高い音に、奥（頂部）付近が低い音に共振して周波数分析を行う",
+        explanation: "蝸牛の基底膜は入口側が細くて硬く（高音に共振）、奥に行くほど幅広くて柔らかい（低音に共振）ため、ピアノの鍵盤のように周波数を分解します。",
+      },
+      {
+        id: "ex25-8",
+        year: "2025",
+        category: "聴覚・心理・ITD",
+        question: "人間の聴覚の役割に関する記述として、授業資料の内容と一致しないものはどれか？",
+        options: [
+          "睡眠中は視覚と同様に聴覚の機能も完全に停止する",
+          "耳はふさぐことができず、24時間周囲の情報を探っている",
+          "背後から近づく車など、命にかかわる危険信号を察知できる",
+          "声を通じたコミュニケーションやコミュニティ形成の中心となる",
+        ],
+        correct: "睡眠中は視覚と同様に聴覚の機能も完全に停止する",
+        explanation: "目覚まし時計で起きられるように、聴覚は睡眠中も完全には停止せず24時間不眠不休で働いています！",
+      },
+      {
+        id: "ex25-9",
+        year: "2025",
+        category: "聴覚・心理・ITD",
+        question: "途切れた純音や旋律の隙間に大きな雑音（ノイズ）を挿入すると、元の音が途切れずに連続して鳴っているように聞こえる錯聴現象はどれか？",
+        options: ["連続聴効果", "マガーク効果", "音韻挿入", "ドップラー効果"],
+        correct: "連続聴効果",
+        explanation: "雑音によって元の音がマスク（遮蔽）されただけだと脳が補完する現象を「連続聴効果（聴覚情景分析）」といいます。",
+      },
+      {
+        id: "ex25-10",
+        year: "2025",
+        category: "聴覚・心理・ITD",
+        question: "高周波音（約17kHz付近のモスキート音）が年齢とともに聞こえにくくなる主な原因はどれか？",
+        options: [
+          "蝸牛の入口付近にある高音担当の有毛細胞から加齢により衰えるため",
+          "鼓膜の面積が年齢とともに小さくなるため",
+          "耳介の形が変化して低音しか集められなくなるため",
+          "空気中の音速が年々遅くなっているため",
+        ],
+        correct: "蝸牛の入口付近にある高音担当の有毛細胞から加齢により衰えるため",
+        explanation: "蝸牛の入口（高周波を担当）はすべての音が通過するため負担が大きく、加齢とともにダメージを受けやすいのです。",
+      },
+      {
+        id: "ex25-11",
+        year: "2025",
+        category: "音声・言語認知",
+        question: "発声器官のうち、食べ物を飲み込むときに気管にフタをして誤嚥を防ぐ弁の名称はどれか？",
+        options: ["喉頭蓋", "軟口蓋", "硬口蓋", "口蓋垂"],
+        correct: "喉頭蓋",
+        explanation: "p50の発声器官の図に出てくる「喉頭蓋（こうとうがい）」です。舌根の下、声帯のすぐ上に位置します。",
+      },
+      {
+        id: "ex25-12",
+        year: "2025",
+        category: "音声・言語認知",
+        question: "通常の音声のフォルマント周波数（F1〜F3など）の変化だけを3〜4本の純音（サイン波）で再現した合成音声を何と呼ぶか？",
+        options: ["サインウェーブスピーチ", "模擬難聴音声", "ホワイトノイズ", "ボコーダー音"],
+        correct: "サインウェーブスピーチ",
+        explanation: "第1回の「フォルマント合成音声」で紹介された「サインウェーブスピーチ（sine wave speech）」です。人間の脳がフォルマントの動きから言葉を抽出している証拠になります。",
+      },
+      {
+        id: "ex25-13",
+        year: "2025",
+        category: "音声・言語認知",
+        question: "会話の単語の一部を咳払いや雑音で完全に置き換えても、文脈によって元の音素がハッキリ聞こえてしまう現象はどれか？",
+        options: ["音韻修復現象", "音韻挿入（Epenthesis）", "マガーク効果", "両耳マスキング解除"],
+        correct: "音韻修復現象",
+        explanation: "「言語音知覚の頑健性」を示す「音韻修復現象（Phonemic Restoration）」です。雑音が多いカフェでも会話が成り立つ理由の一つです。",
+      },
+      {
+        id: "ex25-14",
+        year: "2025",
+        category: "音声・言語認知",
+        question: "日本語の「特殊拍」に含まれ、1モーラを構成するが単独では1シラブル（音節）になれないものの組み合わせはどれか？",
+        options: [
+          "撥音「ん」・促音「っ」・長音「ー」",
+          "母音「あ・い・う・え・お」",
+          "濁音「が・ざ・だ・ば」",
+          "半濁音「ぱ・ぴ・ぷ・ぺ・ぽ」",
+        ],
+        correct: "撥音「ん」・促音「っ」・長音「ー」",
+        explanation: "日本語の特殊拍（ん・っ・ー）は、リズム上は1モーラとして数えられますが、シラブルとしては直前の音節にくっつきます。",
+      },
+      {
+        id: "ex25-15",
+        year: "2025",
+        category: "音声・言語認知",
+        question: "日本語の5母音のうち、舌の位置が最も高く前寄りにあるため「F1が低く、F2が最も高い」母音はどれか？",
+        options: ["/i/（い）", "/a/（あ）", "/o/（お）", "/u/（う）"],
+        correct: "/i/（い）",
+        explanation: "F1-F2平面の鉄板知識！/i/ は口が狭く（F1が低い）舌が最も前寄り（F2が最高）に位置します。逆に /a/ は F1 が最高、/o/ は F2 が最低です。",
+      },
+    ];
+
+    /* =========================================================
+       Fisher-Yates シャッフル関数
+       ========================================================= */
+    const shuffleArray = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    /* =========================================================
+       汎用クイズ実行コンポーネント（授業内問題 & 予想問題 共通）
+       ========================================================= */
+    const QuizRunner = ({ title, subtitle, questions, onBack, accentColor = "indigo" }) => {
+      // 各問題の選択肢を初回マウント時にランダム配置
+      const preparedQuestions = useMemo(() => {
+        return questions.map((q) => ({
+          ...q,
+          shuffledOptions: shuffleArray(q.options),
+        }));
+      }, [questions]);
+
+      const [currentIdx, setCurrentIdx] = useState(0);
+      const [selectedOpt, setSelectedOpt] = useState(null);
+      const [score, setScore] = useState(0);
+      const [wrongList, setWrongList] = useState([]);
+      const [isFinished, setIsFinished] = useState(false);
+
+      const currentQ = preparedQuestions[currentIdx];
+      const isAnswered = selectedOpt !== null;
+      const isCorrect = selectedOpt === currentQ?.correct;
+
+      const handleSelect = (opt) => {
+        if (isAnswered) return;
+        setSelectedOpt(opt);
+        if (opt === currentQ.correct) {
+          setScore((prev) => prev + 1);
+        } else {
+          setWrongList((prev) => [...prev, currentQ]);
+        }
+      };
+
+      const handleNext = () => {
+        if (currentIdx + 1 < preparedQuestions.length) {
+          setCurrentIdx((prev) => prev + 1);
+          setSelectedOpt(null);
+        } else {
+          setIsFinished(true);
+        }
+      };
+
+      const handleRetry = () => {
+        setCurrentIdx(0);
+        setSelectedOpt(null);
+        setScore(0);
+        setWrongList([]);
+        setIsFinished(false);
+      };
+
+      if (isFinished) {
+        const rate = Math.round((score / preparedQuestions.length) * 100);
+        return (
+          <div className="animate-fade-slide space-y-5 pb-8">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full glass text-xs font-bold text-slate-700 hover:bg-white transition-all"
+            >
+              <Icon name="chevronLeft" className="w-4 h-4" />
+              メニューに戻る
+            </button>
+
+            <div className="glass-strong rounded-3xl p-6 text-center space-y-4">
+              <div className="inline-flex p-4 rounded-3xl bg-gradient-to-br from-amber-100 to-pink-100 text-amber-600 shadow-inner">
+                <Icon name="trophy" className="w-10 h-10" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-indigo-600">{title}</p>
+                <h2 className="text-2xl font-black text-slate-800 tracking-tight mt-1">お疲れさまでした！</h2>
+              </div>
+
+              <div className="py-4 px-6 rounded-2xl bg-white/80 border border-indigo-100 inline-block">
+                <div className="text-xs font-bold text-slate-500">正答率</div>
+                <div className="text-4xl font-black text-indigo-600 tracking-tight">
+                  {rate}%
+                </div>
+                <div className="text-sm font-bold text-slate-700 mt-1">
+                  {preparedQuestions.length}問中 <span className="text-emerald-600">{score}問</span> 正解！
+                </div>
+              </div>
+
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {rate === 100
+                  ? "完璧です！この範囲は試験本番でも満点間違いなし！"
+                  : rate >= 80
+                  ? "素晴らしい仕上がり！間違えた問題だけ復習すれば盤石です。"
+                  : "ナイスチャレンジ！解説を読んで、もう1周解くと一気に定着します！"}
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-200 hover:bg-indigo-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                >
+                  <Icon name="refresh" className="w-4 h-4" />
+                  もう一度挑戦する
+                </button>
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="flex-1 py-3.5 px-5 rounded-2xl bg-white text-slate-700 border border-slate-200 font-bold text-sm hover:bg-slate-50 active:scale-[0.98] transition-all"
+                >
+                  一覧へ戻る
+                </button>
+              </div>
+            </div>
+
+            {wrongList.length > 0 && (
+              <div className="glass rounded-3xl p-5 space-y-3">
+                <h3 className="font-bold text-sm text-rose-700 flex items-center gap-2">
+                  <Icon name="alert" className="w-4 h-4" />
+                  間違えた問題の見直し（{wrongList.length}問）
+                </h3>
+                <div className="space-y-3">
+                  {wrongList.map((wq, i) => (
+                    <div key={wq.id} className="p-3.5 rounded-2xl bg-white/85 border border-rose-100 text-xs space-y-1.5">
+                      <div className="font-bold text-slate-800 leading-relaxed">Q. {wq.question}</div>
+                      <div className="text-emerald-700 font-bold">正解：{wq.correct}</div>
+                      <div className="text-slate-600 leading-relaxed">{wq.explanation}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      const progressPct = ((currentIdx + 1) / preparedQuestions.length) * 100;
+
+      return (
+        <div className="animate-fade-slide space-y-4 pb-8">
+          {/* ヘッダー＆戻るボタン */}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-full glass text-xs font-bold text-slate-700 hover:bg-white transition-all"
+            >
+              <Icon name="chevronLeft" className="w-4 h-4" />
+              戻る
+            </button>
+            <div className="text-right">
+              <div className="text-xs font-bold text-indigo-700">{title}</div>
+              <div className="text-[11px] font-bold text-slate-500">
+                第 {currentIdx + 1} 問 / 全 {preparedQuestions.length} 問
+              </div>
+            </div>
+          </div>
+
+          {/* 進捗バー */}
+          <div className="w-full h-2.5 rounded-full bg-white/70 overflow-hidden border border-white">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300 rounded-full"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+
+          {/* 問題カード */}
+          <div className="glass-strong rounded-3xl p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {currentQ.tag && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
+                  {currentQ.tag}
+                </span>
+              )}
+              {currentQ.year && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-700">
+                  {currentQ.year}年度傾向
+                </span>
+              )}
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                {currentQ.category}
+              </span>
+              {currentQ.importance && <ImportanceBadge level={currentQ.importance} />}
+            </div>
+
+            <h3 className="text-base sm:text-lg font-bold text-slate-800 leading-relaxed tracking-tight">
+              {currentQ.question}
+            </h3>
+
+            {/* ランダム配置された選択肢 */}
+            <div className="space-y-2.5 pt-1">
+              {currentQ.shuffledOptions.map((opt, idx) => {
+                const isThisCorrect = opt === currentQ.correct;
+                const isThisSelected = opt === selectedOpt;
+
+                let btnClass =
+                  "bg-white/85 border-slate-200/80 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50";
+                let iconNode = (
+                  <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">
+                    {["A", "B", "C", "D"][idx]}
+                  </span>
+                );
+
+                if (isAnswered) {
+                  if (isThisCorrect) {
+                    // 正解は緑色
+                    btnClass = "bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm ring-2 ring-emerald-200";
+                    iconNode = <Icon name="check" className="w-6 h-6 text-emerald-600 shrink-0" />;
+                  } else if (isThisSelected) {
+                    // 選んだ不正解は赤色
+                    btnClass = "bg-rose-50 border-rose-500 text-rose-900 shadow-sm ring-2 ring-rose-200";
+                    iconNode = <Icon name="x" className="w-6 h-6 text-rose-600 shrink-0" />;
+                  } else {
+                    btnClass = "bg-white/40 border-slate-100 text-slate-400 opacity-70";
+                  }
+                }
+
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={isAnswered}
+                    onClick={() => handleSelect(opt)}
+                    className={`w-full p-3.5 sm:p-4 rounded-2xl border-2 text-left text-sm font-bold transition-all flex items-center gap-3 active:scale-[0.99] ${btnClass}`}
+                  >
+                    {iconNode}
+                    <span className="leading-snug">{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 解答後にアニメーションで展開される解説ボックス */}
+            {isAnswered && (
+              <div
+                className={`mt-4 p-4 rounded-2xl border-2 animate-fade-slide space-y-2.5 ${
+                  isCorrect
+                    ? "bg-emerald-50/90 border-emerald-300"
+                    : "bg-rose-50/90 border-rose-300"
+                }`}
+              >
+                <div className="flex items-center gap-2 font-black text-base">
+                  {isCorrect ? (
+                    <>
+                      <Icon name="check" className="w-5 h-5 text-emerald-600" />
+                      <span className="text-emerald-700">大正解！お見事！</span>
+                    </>
+                  ) : (
+                    <>
+                      <Icon name="x" className="w-5 h-5 text-rose-600" />
+                      <span className="text-rose-700">惜しい！ここはしっかり押さえよう</span>
+                    </>
+                  )}
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  {currentQ.explanation}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="w-full mt-2 py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-md shadow-indigo-200 hover:bg-indigo-700 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5"
+                >
+                  {currentIdx + 1 < preparedQuestions.length ? "次の問題へ進む" : "結果を見る"}
+                  <Icon name="chevronRight" className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================
+       メインアプリコンポーネント
+       ========================================================= */
+    const App = () => {
+      // タブ状態：'review'（復習） / 'classwork'（授業内問題） / 'exam'（予想問題）
+      const [activeTab, setActiveTab] = useState("review");
+
+      // 復習モードの状態
+      const [importanceFilter, setImportanceFilter] = useState("all");
+      const [selectedUnitId, setSelectedUnitId] = useState(null);
+
+      // 授業内問題モードの状態
+      const [classworkSession, setClassworkSession] = useState(null);
+
+      // 予想問題モードの状態
+      const [examSession, setExamSession] = useState(null);
+
+      // タブ切り替え時にページ上部へスクロール
+      const switchTab = (tab) => {
+        setActiveTab(tab);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const filteredUnits = useMemo(() => {
+        if (importanceFilter === "all") return REVIEW_UNITS;
+        return REVIEW_UNITS.filter((u) => u.importance === importanceFilter);
+      }, [importanceFilter]);
+
+      const selectedUnit = REVIEW_UNITS.find((u) => u.id === selectedUnitId);
+
+      // 授業内問題のカテゴリ別セット生成
+      const startClasswork = (filterType) => {
+        if (filterType === "all") {
+          setClassworkSession({
+            title: "授業内問題・演習問題集 全16問",
+            questions: CLASSWORK_QUESTIONS,
+          });
+        } else if (filterType === "top") {
+          setClassworkSession({
+            title: "★★★ 超重要・必出の授業内問題",
+            questions: CLASSWORK_QUESTIONS.filter((q) => q.importance === 3),
+          });
+        } else {
+          setClassworkSession({
+            title: `授業内問題：${filterType}`,
+            questions: CLASSWORK_QUESTIONS.filter((q) => q.category === filterType),
+          });
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      // 予想問題のセット生成（年代別・カテゴリー別）
+      const startExam = (type, value, label) => {
+        let qs = [];
+        if (type === "all") {
+          qs = shuffleArray(EXAM_QUESTIONS);
+        } else if (type === "year") {
+          qs = EXAM_QUESTIONS.filter((q) => q.year === value);
+        } else if (type === "category") {
+          qs = EXAM_QUESTIONS.filter((q) => q.category === value);
+        }
+        setExamSession({ title: label, questions: qs });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      return (
+        <div className="min-h-screen pb-28">
+          {/* トップアプリバー */}
+          <header className="sticky top-0 z-30 glass border-b border-white/80">
+            <div className="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                  <Icon name="wave" className="w-5 h-5" />
+                </div>
+                <div>
+                  <h1 className="font-black text-base sm:text-lg text-slate-800 tracking-tight leading-none">
+                    音情報処理 マスター
+                  </h1>
+                  <p className="text-[11px] font-bold text-indigo-600 mt-0.5">
+                    2026 試験範囲・演習・授業メモ完全対応
+                  </p>
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-white/80 border border-indigo-100 text-[11px] font-bold text-slate-600">
+                全46問収録
+              </span>
+            </div>
+          </header>
+
+          {/* メインコンテンツ領域 */}
+          <main className="max-w-2xl mx-auto px-4 pt-5">
+            {/* =====================================================
+                TAB 1: 復習モード
+               ===================================================== */}
+            {activeTab === "review" && (
+              <>
+                {!selectedUnit ? (
+                  <div className="space-y-5 animate-fade-slide">
+                    {/* ウェルカムバナー */}
+                    <div className="glass-strong rounded-3xl p-5 relative overflow-hidden">
+                      <div className="relative z-10">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold mb-2">
+                          まずは全体像を3段階の重要度で攻略！
+                        </span>
+                        <h2 className="text-xl font-black text-slate-800 tracking-tight">
+                          丸暗記ゼロでわかる復習ノート
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                          先生の「授業メモ」と「ポイント集」をもとに、試験に出る順に整理しました。体験型シミュレーターを触りながら理解しよう！
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 重要度3段階フィルター */}
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                      {[
+                        { val: "all", label: "すべて表示" },
+                        { val: 3, label: "★★★ 超重要" },
+                        { val: 2, label: "★★☆ 重要" },
+                        { val: 1, label: "★☆☆ 基礎・発展" },
+                      ].map((f) => (
+                        <button
+                          key={f.val}
+                          type="button"
+                          onClick={() => setImportanceFilter(f.val)}
+                          className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${
+                            importanceFilter === f.val
+                              ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                              : "glass text-slate-600 hover:bg-white/90"
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* 単元カード一覧 */}
+                    <div className="space-y-3.5">
+                      {filteredUnits.map((unit) => (
+                        <button
+                          key={unit.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedUnitId(unit.id);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="w-full text-left glass-strong rounded-3xl p-4 sm:p-5 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-start gap-3.5 group"
+                        >
+                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-100 to-pink-100 text-indigo-600 flex items-center justify-center shrink-0 group-hover:from-indigo-500 group-hover:to-pink-500 group-hover:text-white transition-all">
+                            <Icon name={unit.icon} className="w-6 h-6" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                              <ImportanceBadge level={unit.importance} />
+                              <span className="text-[11px] font-bold text-slate-500 bg-slate-100/80 px-2 py-0.5 rounded-full">
+                                {unit.category}
+                              </span>
+                            </div>
+                            <h3 className="font-bold text-base text-slate-800 tracking-tight leading-snug">
+                              {unit.title}
+                            </h3>
+                            <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                              {unit.subtitle}
+                            </p>
+                            {unit.simulator && (
+                              <span className="inline-flex items-center gap-1 mt-2 text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                                <Icon name="sliders" className="w-3 h-3" />
+                                体験シミュレーター付き
+                              </span>
+                            )}
+                          </div>
+                          <Icon name="chevronRight" className="w-5 h-5 text-slate-400 self-center shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  /* 復習モード：単元詳細画面 */
+                  <div className="space-y-4 animate-fade-slide pb-6">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedUnitId(null)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full glass text-xs font-bold text-slate-700 hover:bg-white transition-all"
+                    >
+                      <Icon name="chevronLeft" className="w-4 h-4" />
+                      単元一覧に戻る
+                    </button>
+
+                    <div className="glass-strong rounded-3xl p-5 sm:p-6">
+                      <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <ImportanceBadge level={selectedUnit.importance} />
+                        <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                          {selectedUnit.category}
+                        </span>
+                      </div>
+                      <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-snug">
+                        {selectedUnit.title}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        {selectedUnit.summary}
+                      </p>
+
+                      {/* ミニ・シミュレーター挿入 */}
+                      {selectedUnit.simulator === "octaveDb" && <SimOctaveAndDb />}
+                      {selectedUnit.simulator === "digital" && <SimDigitalAudio />}
+                      {selectedUnit.simulator === "itd" && <SimITD />}
+                      {selectedUnit.simulator === "speech" && <SimSpeechLab />}
+
+                      {/* 本文セクション */}
+                      <div className="space-y-6 mt-5">
+                        {selectedUnit.sections.map((sec, i) => (
+                          <section key={i} className="space-y-2">
+                            <h3 className="font-black text-base text-indigo-900 tracking-tight border-l-4 border-indigo-500 pl-3">
+                              {sec.heading}
+                            </h3>
+                            <div className="text-sm text-slate-700 leading-loose">
+                              {sec.content}
+                            </div>
+                          </section>
+                        ))}
+                      </div>
+
+                      {/* アコーディオン形式のTipBox */}
+                      <TipBox title={selectedUnit.tipTitle}>
+                        {selectedUnit.tipContent}
+                      </TipBox>
+
+                      {/* 下部アクション：そのまま授業内問題へ */}
+                      <div className="pt-3 flex gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedUnitId(null)}
+                          className="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-200 transition-all"
+                        >
+                          一覧へ戻る
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedUnitId(null);
+                            switchTab("classwork");
+                          }}
+                          className="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-200 hover:bg-indigo-700 transition-all"
+                        >
+                          授業内問題で試す →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* =====================================================
+                TAB 2: 授業内問題モード（復習と予想問題の間！）
+               ===================================================== */}
+            {activeTab === "classwork" && (
+              <>
+                {!classworkSession ? (
+                  <div className="space-y-5 animate-fade-slide">
+                    <div className="glass-strong rounded-3xl p-5">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold mb-2">
+                        2026演習問題集・小テスト完全準拠
+                      </span>
+                      <h2 className="text-xl font-black text-slate-800 tracking-tight">
+                        授業内問題・演習パーフェクト道場
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        まずはここを完璧に！第1回〜第12回の演習問題集・小テスト（疎密波・オクターブ・10log/20log・ITD円周率・しりとり・母音挿入）を全16問収録しました。
+                      </p>
+                    </div>
+
+                    {/* 全問挑戦＆超重要ピックアップ */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => startClasswork("all")}
+                        className="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-left shadow-lg shadow-indigo-200 hover:opacity-95 active:scale-[0.98] transition-all"
+                      >
+                        <div className="flex justify-between items-start">
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">
+                            おすすめ
+                          </span>
+                          <Icon name="clipboard" className="w-6 h-6 text-white/90" />
+                        </div>
+                        <div className="font-black text-lg mt-3 tracking-tight">演習問題 全16問に挑む</div>
+                        <div className="text-xs text-indigo-100 mt-1">第1回〜第12回を一気に完全制覇</div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => startClasswork("top")}
+                        className="p-5 rounded-3xl bg-gradient-to-br from-rose-500 to-pink-500 text-white text-left shadow-lg shadow-pink-200 hover:opacity-95 active:scale-[0.98] transition-all"
+                      >
+                        <div className="flex justify-between items-start">
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">
+                            ★★★ 超重要のみ
+                          </span>
+                          <Icon name="sparkles" className="w-6 h-6 text-white/90" />
+                        </div>
+                        <div className="font-black text-lg mt-3 tracking-tight">必出ポイント集中特訓</div>
+                        <div className="text-xs text-pink-100 mt-1">授業メモで強調された12問を厳選</div>
+                      </button>
+                    </div>
+
+                    {/* 分野別の授業内問題 */}
+                    <div className="glass rounded-3xl p-4 sm:p-5 space-y-3">
+                      <h3 className="font-bold text-sm text-slate-700">分野別に演習問題を解く</h3>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {[
+                          { cat: "音の物理", desc: "疎密波・式・dB・オクターブ", count: 6 },
+                          { cat: "音のデジタル化", desc: "サンプリング定理・容量計算", count: 2 },
+                          { cat: "聴覚", desc: "耳の経路・HL/SL・等ラウドネス・ITD", count: 5 },
+                          { cat: "音声", desc: "発声器官・しりとり・母音挿入", count: 3 },
+                        ].map((item) => (
+                          <button
+                            key={item.cat}
+                            type="button"
+                            onClick={() => startClasswork(item.cat)}
+                            className="p-3.5 rounded-2xl bg-white/80 border border-white hover:border-indigo-300 text-left transition-all active:scale-[0.98]"
+                          >
+                            <div className="flex justify-between items-center">
+                              <span className="font-bold text-sm text-slate-800">{item.cat}</span>
+                              <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">
+                                {item.count}問
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-1 leading-snug">{item.desc}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <QuizRunner
+                    title={classworkSession.title}
+                    questions={classworkSession.questions}
+                    onBack={() => setClassworkSession(null)}
+                  />
+                )}
+              </>
+            )}
+
+            {/* =====================================================
+                TAB 3: 予想問題モード（過去問2年分・全30問）
+               ===================================================== */}
+            {activeTab === "exam" && (
+              <>
+                {!examSession ? (
+                  <div className="space-y-5 animate-fade-slide">
+                    <div className="glass-strong rounded-3xl p-5">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[11px] font-bold mb-2">
+                        過去問傾向 2年分・全30問フル収録
+                      </span>
+                      <h2 className="text-xl font-black text-slate-800 tracking-tight">
+                        本番形式 予想問題クイズ
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        選択肢は毎回ランダム配置！年度別でもカテゴリー別でも挑戦できます。試験範囲外（インパルス応答以降・子音表）を除外した高得点特化セットです。
+                      </p>
+                    </div>
+
+                    {/* 年代別チャレンジ（2年分） */}
+                    <div className="space-y-3">
+                      <h3 className="font-bold text-sm text-slate-700 px-1">年度別セット（各15問）</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => startExam("year", "2026", "2026年度 本番予想セット（全15問）")}
+                          className="p-5 rounded-3xl bg-gradient-to-br from-pink-500 via-rose-500 to-orange-400 text-white text-left shadow-lg shadow-rose-200 hover:opacity-95 active:scale-[0.98] transition-all"
+                        >
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-bold">
+                            最新・本命
+                          </span>
+                          <div className="font-black text-lg mt-2.5 tracking-tight">2026年度 本番予想</div>
+                          <div className="text-xs text-rose-50 mt-1">授業メモ・最新傾向を完全反映（15問）</div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => startExam("year", "2025", "2025年度 過去問傾向セット（全15問）")}
+                          className="p-5 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-left shadow-lg shadow-sky-200 hover:opacity-95 active:scale-[0.98] transition-all"
+                        >
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-bold">
+                            基礎固め
+                          </span>
+                          <div className="font-black text-lg mt-2.5 tracking-tight">2025年度 過去問傾向</div>
+                          <div className="text-xs text-sky-50 mt-1">定番の計算・用語・錯聴を網羅（15問）</div>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* カテゴリー別チャレンジ（2年分合算） */}
+                    <div className="glass rounded-3xl p-4 sm:p-5 space-y-3">
+                      <h3 className="font-bold text-sm text-slate-700">カテゴリー別に特訓（2年分合算・各10問）</h3>
+                      <div className="space-y-2.5">
+                        {[
+                          { cat: "音の物理・デジタル化", icon: "cpu", desc: "疎密波・オクターブ・dB・S/N・サンプリング・容量" },
+                          { cat: "聴覚・心理・ITD", icon: "ear", desc: "等ラウドネス・耳の構造・HL/SL・ITD/ILD・錯聴" },
+                          { cat: "音声・言語認知", icon: "mic", desc: "発声器官・F1-F2・モーラ/シラブル・母音挿入・VOT" },
+                        ].map((item) => (
+                          <button
+                            key={item.cat}
+                            type="button"
+                            onClick={() => startExam("category", item.cat, `カテゴリー特訓：${item.cat}（10問）`)}
+                            className="w-full p-3.5 rounded-2xl bg-white/85 border border-white hover:border-indigo-300 flex items-center gap-3 text-left transition-all active:scale-[0.99]"
+                          >
+                            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                              <Icon name={item.icon} className="w-5 h-5" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-bold text-sm text-slate-800">{item.cat}</div>
+                              <div className="text-[11px] text-slate-500 truncate">{item.desc}</div>
+                            </div>
+                            <span className="text-xs font-bold text-indigo-600 shrink-0">10問 →</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* 全30問ランダム模擬試験 */}
+                    <button
+                      type="button"
+                      onClick={() => startExam("all", null, "総合模擬テスト（2年分・全30問ランダム）")}
+                      className="w-full py-4 px-5 rounded-3xl glass-strong border-2 border-indigo-200 text-indigo-800 font-black text-sm flex items-center justify-center gap-2 hover:bg-white active:scale-[0.98] transition-all"
+                    >
+                      <Icon name="trophy" className="w-5 h-5 text-amber-500" />
+                      2年分・全30問ランダム総合テストに挑む！
+                    </button>
+                  </div>
+                ) : (
+                  <QuizRunner
+                    title={examSession.title}
+                    questions={examSession.questions}
+                    onBack={() => setExamSession(null)}
+                  />
+                )}
+              </>
+            )}
+          </main>
+
+          {/* 下部タブバー（スマホアプリ風ナビゲーション：復習 / 授業内問題 / 予想問題） */}
+          <nav className="fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pt-1 pointer-events-none">
+            <div className="max-w-md mx-auto glass-strong rounded-3xl p-1.5 shadow-xl shadow-indigo-900/10 flex items-center justify-around pointer-events-auto border border-white">
+              {[
+                { id: "review", label: "復習", icon: "book" },
+                { id: "classwork", label: "授業内問題", icon: "clipboard" },
+                { id: "exam", label: "予想問題", icon: "trophy" },
+              ].map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => switchTab(tab.id)}
+                    className={`flex-1 py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${
+                      active
+                        ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-200 scale-[1.02]"
+                        : "text-slate-500 hover:text-indigo-600"
+                    }`}
+                  >
+                    <Icon name={tab.icon} className="w-5 h-5" />
+                    <span className="text-[11px] font-bold tracking-tight leading-none">
+                      {tab.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
