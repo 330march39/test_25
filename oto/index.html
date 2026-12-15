@@ -443,7 +443,7 @@
             </div>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
-                <div className="text-[11px] font-bold text-emerald-700">正解：2^{octave} 倍</div>
+                <div className="text-[11px] font-bold text-emerald-700">正解：2<sup>{octave}</sup> 倍</div>
                 <div className="text-base font-black text-emerald-800">{correctFreq} Hz</div>
               </div>
               <div className="p-2 rounded-xl bg-rose-50 border border-rose-200">
@@ -814,17 +814,256 @@
     };
 
     /* =========================================================
-       復習モード用データ（重要度3段階・全範囲網羅）
+       筆記試験・手計算マスター道場（電卓なしステップ演習）
+       ========================================================= */
+    const HAND_CALC_PROBLEMS = [
+      {
+        id: "hc-1",
+        importance: 3,
+        category: "常用対数の手計算（オンデマンドEX）",
+        title: "log₁₀(1500) の値を手計算で求める",
+        problem: "log₁₀(2) ≒ 0.3、log₁₀(3) ≒ 0.5 とするとき、常用対数 log₁₀(1500) の近似値を求めよ。（※ log₁₀(5) = log₁₀(10 ÷ 2) を利用する）",
+        hint: "1500 を「3 × 5 × 10²」に素因数分解し、掛け算を対数の足し算に分けよう！",
+        steps: [
+          "【Step 1：真数を分解】 1500 = 15 × 100 = 3 × 5 × 10² と分解します。",
+          "【Step 2：対数の法則で足し算へ】 log₁₀(3 × 5 × 10²) = log₁₀(3) + log₁₀(5) + 2×log₁₀(10)",
+          "【Step 3：log₁₀(5)の変換と代入】 log₁₀(5) = log₁₀(10/2) = 1 - 0.3 = 0.7。よって 0.5 + 0.7 + 2 = 3.2！",
+        ],
+        answerNum: "3.2",
+        unit: "",
+      },
+      {
+        id: "hc-2",
+        importance: 3,
+        category: "常用対数の手計算（オンデマンドEX）",
+        title: "log₁₀(0.24) の値を手計算で求める",
+        problem: "log₁₀(2) ≒ 0.3、log₁₀(3) ≒ 0.5 とするとき、log₁₀(0.24) の近似値を求めよ。",
+        hint: "0.24 = 24 × 10⁻² = 2³ × 3 × 10⁻² に分解しよう！",
+        steps: [
+          "【Step 1：指数表記へ変換】 0.24 = 24 × 10⁻² = (8 × 3) × 10⁻² = 2³ × 3 × 10⁻²",
+          "【Step 2：対数の足し算・引き算へ】 3×log₁₀(2) + log₁₀(3) - 2×log₁₀(10)",
+          "【Step 3：数値代入】 3×(0.3) + 0.5 - 2 = 0.9 + 0.5 - 2 = -0.6！",
+        ],
+        answerNum: "-0.6",
+        unit: "",
+      },
+      {
+        id: "hc-3",
+        importance: 3,
+        category: "デシベル計算（10log vs 20log）",
+        title: "音圧の比と音の強さの比の計算",
+        problem: "ある音の音圧 p が基準音圧 p₀ の 20 倍であるとき、音圧レベル Lₚ (dB SPL) を求めよ。（log₁₀(2) ≒ 0.3 とする）",
+        hint: "「音圧」なので係数は 20log₁₀！ 20 = 2 × 10 に分けて計算しよう。",
+        steps: [
+          "【Step 1：公式選択】 音圧レベルなので Lₚ = 20 × log₁₀(p / p₀) を使います。",
+          "【Step 2：対数の分解】 log₁₀(20) = log₁₀(2 × 10) = log₁₀(2) + log₁₀(10) = 0.3 + 1 = 1.3",
+          "【Step 3：掛け算】 20 × 1.3 = 26 dB SPL！（もし「音の強さ」なら 10 × 1.3 = 13 dB になります）",
+        ],
+        answerNum: "26",
+        unit: "dB",
+      },
+      {
+        id: "hc-4",
+        importance: 3,
+        category: "デジタル音声のデータ容量（÷8の約分）",
+        title: "非圧縮WAVファイルの容量手計算",
+        problem: "サンプリング周波数 16 kHz、量子化ビット数 16 bit、ステレオ（2ch）で 5 秒間録音したデータ容量は何 KB（1KB=1000Byte）か？",
+        hint: "先に「量子化ビット数 ÷ 8」をして Byte に直してから掛け算すると暗算レベルで解ける！",
+        steps: [
+          "【Step 1：式を立てる】 容量(Byte) = (16,000 Hz × 16 bit × 2 ch × 5 秒) ÷ 8",
+          "【Step 2：先に約分する！】 16 bit ÷ 8 = 2 Byte！これで 16,000 × 2 × 2 × 5 になります。",
+          "【Step 3：計算＆KB変換】 2 × 2 × 5 = 20 なので、16,000 × 20 = 320,000 Byte = 320 KB！",
+        ],
+        answerNum: "320",
+        unit: "KB",
+      },
+      {
+        id: "hc-5",
+        importance: 3,
+        category: "ITD（両耳間時間差）と円周率",
+        title: "頭を回り込む経路差とITDの手計算",
+        problem: "頭の半径 r = 8.5 cm、音速 c = 340 m/s、円周率 π = 3 とする。真横（90°）からの音の経路差 d = r(π/2 + 1) から、ITD（ms）を求めよ。",
+        hint: "cm を m（÷100）に直すこと、そして 8.5 × 4 = 34（340の10分の1）に気づくと一瞬で割れる！",
+        steps: [
+          "【Step 1：経路差 d(cm) を出す】 d = 8.5 × (3/2 + 1) = 8.5 × 2.5 cm",
+          "【Step 2：メートルに直して音速で割る】 ITD(秒) = (8.5 × 2.5 × 10⁻²) ÷ 340。ここで 8.5 ÷ 340 = 1 ÷ 40 = 0.025！",
+          "【Step 3：ms（1000倍）に直す】 0.025 × 2.5 × 10⁻² 秒 = 0.000625 秒 = 0.625 ms（約 0.63 ms）！",
+        ],
+        answerNum: "0.625",
+        unit: "ms",
+      },
+      {
+        id: "hc-6",
+        importance: 3,
+        category: "オクターブと正弦波の式",
+        title: "正弦波の式からの周波数とオクターブ計算",
+        problem: "音圧波形が y = 0.5 sin(2π × 110 × t) で表される純音がある。この音より「3オクターブ高い音」の周波数（Hz）を求めよ。",
+        hint: "sin(2π f t) の f の部分が基本周波数！そこから 2³ 倍しよう。",
+        steps: [
+          "【Step 1：基本周波数 f を読み取る】 y = A sin(2π f t) と見比べると、f = 110 Hz です。",
+          "【Step 2：オクターブの倍率】 n オクターブ上は「2ⁿ 倍」なので、3オクターブ上は 2³ = 8 倍！",
+          "【Step 3：掛け算】 110 Hz × 8 = 880 Hz！（110 × 3 = 330 Hz としないよう注意！）",
+        ],
+        answerNum: "880",
+        unit: "Hz",
+      },
+    ];
+
+    const HandCalcTrainer = () => {
+      const [probIdx, setProbIdx] = useState(0);
+      const [revealedSteps, setRevealedSteps] = useState(0);
+      const [userInput, setUserInput] = useState("");
+      const [checked, setChecked] = useState(false);
+
+      const prob = HAND_CALC_PROBLEMS[probIdx];
+
+      const selectProb = (idx) => {
+        setProbIdx(idx);
+        setRevealedSteps(0);
+        setUserInput("");
+        setChecked(false);
+      };
+
+      const isUserCorrect =
+        userInput.trim() !== "" &&
+        Math.abs(parseFloat(userInput.trim()) - parseFloat(prob.answerNum)) < 0.02;
+
+      return (
+        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-50/90 via-white/90 to-indigo-50/90 border-2 border-amber-200 shadow-sm space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="p-2 rounded-xl bg-amber-500 text-white shadow-sm">
+                <Icon name="sparkles" className="w-4 h-4" />
+              </span>
+              <div>
+                <h4 className="font-black text-sm sm:text-base text-slate-800 tracking-tight">
+                  筆記試験・手計算マスター道場（電卓なし攻略）
+                </h4>
+                <p className="text-[11px] text-slate-600">
+                  紙のテスト本番と同じ流れで、途中式を1ステップずつ確認＆数値入力チェック！
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 問題切り替えタブ */}
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            {HAND_CALC_PROBLEMS.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => selectProb(i)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  probIdx === i
+                    ? "bg-amber-500 text-white shadow"
+                    : "bg-white text-slate-600 border border-amber-200 hover:bg-amber-50"
+                }`}
+              >
+                計算{i + 1}
+              </button>
+            ))}
+          </div>
+
+          {/* 問題文 */}
+          <div className="p-4 rounded-2xl bg-white border border-amber-100 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                {prob.category}
+              </span>
+              <ImportanceBadge level={prob.importance} />
+            </div>
+            <h5 className="font-bold text-sm text-slate-800">{prob.title}</h5>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              {prob.problem}
+            </p>
+            <p className="text-[11px] text-indigo-600 font-bold">
+              💡 ヒント：{prob.hint}
+            </p>
+          </div>
+
+          {/* 自力数値入力欄（紙の筆記試験対策） */}
+          <div className="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+            <label className="text-xs font-bold text-indigo-900 block">
+              ✍️ まずは紙に計算して、出た数値を半角で入力してみよう！
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                inputMode="decimal"
+                placeholder="例: 3.2 や -0.6"
+                value={userInput}
+                onChange={(e) => {
+                  setUserInput(e.target.value);
+                  setChecked(false);
+                }}
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              />
+              {prob.unit && <span className="text-xs font-bold text-slate-600">{prob.unit}</span>}
+              <button
+                type="button"
+                onClick={() => setChecked(true)}
+                className="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow hover:bg-indigo-700 active:scale-95 transition-all"
+              >
+                判定する
+              </button>
+            </div>
+            {checked && (
+              <div
+                className={`p-2.5 rounded-xl text-xs font-bold animate-fade-slide ${
+                  isUserCorrect
+                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                    : "bg-rose-100 text-rose-800 border border-rose-300"
+                }`}
+              >
+                {isUserCorrect
+                  ? `🎉 大正解！（答え：${prob.answerNum} ${prob.unit}）手計算バッチリです！`
+                  : `❌ 惜しい！下の「途中式ステップ」を1つずつ開いて計算過程を確認しよう！（正解：${prob.answerNum} ${prob.unit}）`}
+              </div>
+            )}
+          </div>
+
+          {/* ステップ・バイ・ステップ途中式 */}
+          <div className="space-y-2">
+            {prob.steps.slice(0, revealedSteps).map((st, idx) => (
+              <div
+                key={idx}
+                className="p-3 rounded-xl bg-white border border-indigo-100 text-xs text-slate-700 leading-relaxed animate-fade-slide"
+              >
+                {st}
+              </div>
+            ))}
+            <div className="flex gap-2">
+              {revealedSteps < prob.steps.length ? (
+                <button
+                  type="button"
+                  onClick={() => setRevealedSteps((prev) => prev + 1)}
+                  className="flex-1 py-2.5 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs hover:bg-amber-200 transition-all"
+                >
+                  ＋ 途中式 Step {revealedSteps + 1} を開く（全{prob.steps.length}段階）
+                </button>
+              ) : (
+                <div className="flex-1 py-2 text-center text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200">
+                  すべての途中式を表示しました（最終答え：{prob.answerNum} {prob.unit}）
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================
+       復習モード用データ（重要度3段階・全範囲＋ノートブック完全網羅）
        ========================================================= */
     const REVIEW_UNITS = [
       {
         id: "sound-basics",
         importance: 3,
-        category: "音の物理",
+        category: "音の物理・必須数学",
         icon: "wave",
-        title: "音とは何か・三角関数・オクターブ",
-        subtitle: "疎密波、2のn乗倍、10logと20logの使い分け",
-        summary: "試験で最も点差がつく超頻出エリア！特に『疎密波』『2^n倍』『10log/20log』は先生の授業メモで何度も強調されています。",
+        title: "音とは何か・三角関数・オクターブ・対数手計算",
+        subtitle: "疎密波、2のn乗倍、10logと20log、オンデマンドEX数学＆数式ルール",
+        summary: "試験で最も点差がつく超頻出エリア！特に『疎密波』『2^n倍』『10log/20log』『常用対数の手計算』『数式の半角書き方ルール』を完全網羅。",
         simulator: "octaveDb",
         sections: [
           {
@@ -842,23 +1081,38 @@
             heading: "2. 音は三角関数で表せる＆オクターブは「2のn乗倍」",
             content: (
               <>
-                最も単純な音（<Ruby rt="じゅんおん">純音</Ruby>）は、<span className="highlight"><Ruby rt="さんかくかんすう">三角関数</Ruby></span>（サイン波：y = A sin(2πft + φ)）で表せます。1秒間に波が何回揺れるかが<span className="highlight"><Ruby rt="しゅうはすう">周波数</Ruby>（Hz）</span>で、音の高さを決めます。
+                最も単純な音（<Ruby rt="じゅんおん">純音</Ruby>）は、<span className="highlight"><Ruby rt="さんかくかんすう">三角関数</Ruby></span>（サイン波：y = A sin(2πft + φ)）で表せます。1秒間に波が何回揺れるかが<span className="highlight"><Ruby rt="しゅうはすう">周波数</Ruby>（Hz）</span>で、音の高さを決めます（周期 T = 1/f）。
                 <br /><br />
-                吹奏楽部や軽音部でおなじみの「1オクターブ上」は、周波数が<span className="highlight">2倍</span>になります。では「3オクターブ上」は何倍でしょう？
-                答えは 2×2×2 = <span className="highlight-pink">8倍（2の3乗倍）</span>です！つまり、n オクターブ上がると周波数は必ず<span className="highlight"> 2<sup>n</sup> 倍</span>（2, 4, 8, 16倍…）になります。
+                吹奏楽部や軽音部でおなじみの「1オクターブ上」は、周波数が<span className="highlight">2倍</span>になります。「3オクターブ上」は 2×2×2 = <span className="highlight-pink">8倍（2の3乗倍）</span>です！つまり、n オクターブ上がると周波数は必ず<span className="highlight"> 2<sup>n</sup> 倍</span>（2, 4, 8, 16倍…）になります。
               </>
             ),
           },
           {
-            heading: "3. デシベル(dB)の罠：20log と 10log の使い分け",
+            heading: "3. デシベル(dB)の罠：20log と 10log ＆ 対数の手計算",
             content: (
               <>
-                人間の耳はささやき声からジェット機までとてつもなく広い範囲を聞けるため、<Ruby rt="たいすう">対数</Ruby>（log）を使った<span className="highlight">デシベル（dB）</span>で表します。
+                人間の耳はささやき声からジェット機まで広い範囲を聞けるため、<Ruby rt="たいすう">対数</Ruby>（log）を使った<span className="highlight">デシベル（dB）</span>で表します。
                 <ul className="list-disc pl-5 mt-2 space-y-1">
                   <li><span className="highlight"><Ruby rt="おんあつ">音圧</Ruby>レベル（SPL）</span>：L<sub>p</sub> = 20 log<sub>10</sub>(p / p<sub>0</sub>)　※基準 p<sub>0</sub> = 20 μPa</li>
-                  <li><span className="highlight">音の強さレベル（IL）</span>：L<sub>I</sub> = 10 log<sub>10</sub>(I / I<sub>0</sub>)　※基準 I<sub>0</sub> = 10<sup>-12</sup> W/m<sup>2</sup></li>
+                  <li><span className="highlight">音の強さレベル（IL）・S/N比</span>：L<sub>I</sub> = 10 log<sub>10</sub>(I / I<sub>0</sub>)　※基準 I<sub>0</sub> = 10<sup>-12</sup> W/m<sup>2</sup></li>
                 </ul>
-                部活の応援で声の「圧力（p）」が10倍になると、エネルギー（強さ I）は p<sup>2</sup> に比例するので100倍になります。だから圧力には「2乗」が前に出た<span className="highlight-blue">20log</span>、強さには<span className="highlight-blue">10log</span>を使うのです！
+                <br />
+                <strong>【手計算のコツ（オンデマンドEX 練習2・3）】</strong>
+                <br />
+                電卓なしのテストでは、<span className="highlight-blue">log₁₀(2) ≒ 0.3、log₁₀(3) ≒ 0.5</span>（資料の近似値）を使って計算します。大きな数や小数はまず「x × 10<sup>y</sup>」の形に直してから対数の足し算に分解しましょう！（例：log₁₀(1500) = log₁₀(3×5×10²) = 0.5 + 0.7 + 2 = 3.2）
+              </>
+            ),
+          },
+          {
+            heading: "4. テスト・メールでの数式の書き方約束事（オンデマンドEX）",
+            content: (
+              <>
+                数式エディタが使えない場面での記述ルールもスライドで指定されています：
+                <ul className="list-disc pl-5 mt-1 space-y-1">
+                  <li>べき乗：<span className="highlight">x^n</span>　／　添え字：<span className="highlight">x_i</span></li>
+                  <li>常用対数：<span className="highlight">log10(x)</span>（底が2のときは log(x) と省略可）</li>
+                  <li>三角関数：<span className="highlight">sin(x)</span>（<strong>xが単項式でも必ずカッコをつける！</strong>）</li>
+                </ul>
               </>
             ),
           },
@@ -868,7 +1122,7 @@
           <ul className="list-disc pl-4 space-y-1.5">
             <li><strong>空欄問題：</strong>「縦波」の文脈がある空欄には、必ず「<strong>疎密波</strong>」と書くこと！（過去に出題あり）</li>
             <li><strong>オクターブ：</strong>毎年「n倍」と答える人が続出します！必ず「<strong>2^n倍（2, 4, 8倍…）</strong>」と覚えてください。</li>
-            <li><strong>対数の使い分け：</strong>練習問題p8の「<strong>10log（音の強さ・パワー）</strong>」と「<strong>20log（音圧・振幅）</strong>」を絶対に混同しないこと！</li>
+            <li><strong>対数の使い分け：</strong>練習問題p8の「<strong>10log（音の強さ・パワー・S/N比）</strong>」と「<strong>20log（音圧・振幅）</strong>」を絶対に混同しないこと！</li>
           </ul>
         ),
       },
@@ -985,11 +1239,11 @@
       {
         id: "ear-anatomy",
         importance: 2,
-        category: "聴覚のしくみ",
+        category: "聴覚・難聴・模擬難聴",
         icon: "ear",
-        title: "耳の構造（外耳・中耳・内耳）と気導・骨導",
-        subtitle: "耳小骨の増幅、蝸牛の周波数分析、自分の声が変な理由",
-        summary: "第8回小テストの範囲。音が空気の振動から電気信号に変わるリレーの順番と、気導・骨導の違いを押さえましょう。",
+        title: "耳の構造（外耳・中耳・内耳）・気導と骨導・模擬難聴システム",
+        subtitle: "耳小骨の増幅、蝸牛の周波数分析、模擬難聴音声の4要素",
+        summary: "第8回小テスト＆スライドの模擬難聴システム（綿貫・坂本）を完全網羅！伝音難聴・感音難聴・老人性難聴の特徴も整理。",
         sections: [
           {
             heading: "1. 外耳 → 中耳 → 内耳 → 聴神経のリレー",
@@ -1016,19 +1270,29 @@
             ),
           },
           {
-            heading: "3. 聴覚の4つの役割（ヘレン・ケラーの言葉）",
+            heading: "3. 難聴の種類と模擬難聴システム（綿貫・坂本）の4要素",
             content: (
               <>
-                目は閉じれば見えなくなりますが、耳は寝ていても24時間ふさげません。
-                ①<span className="highlight">耳はふさげない</span>（常に受信）、②<span className="highlight">危険信号の察知</span>、③<span className="highlight">コミュニケーションの中心</span>、④<span className="highlight">豊かな情動</span>の4つが聴覚の大きな役割です。ヘレン・ケラーも「言語と知的交際をもたらす声を失う聾は、盲目より痛切」と語っています。
+                <ul className="list-disc pl-5 space-y-1.5">
+                  <li><span className="highlight"><Ruby rt="でんおんせいなんちょう">伝音性難聴</Ruby></span>：外耳〜中耳の障害（鼓膜損傷など）。音量を大きくすれば聞き取りやすい。</li>
+                  <li><span className="highlight"><Ruby rt="かんおんせいなんちょう">感音性難聴</Ruby>・<Ruby rt="ろうじんせいなんちょう">老人性難聴</Ruby></span>：内耳（蝸牛）や聴神経の障害。特に<strong>高い周波数の聞こえが悪くなり、感度が下がるだけでなく音が歪んで聞こえる</strong>。</li>
+                </ul>
+                <br />
+                スライドの<strong>模擬難聴システム（綿貫・坂本）</strong>では、難聴者の聞こえの劣化を以下の<strong>4つの信号処理</strong>で再現しています：
+                <div className="mt-2 p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200 text-xs font-bold text-indigo-900 space-y-1">
+                  <div>① 最小可聴閾値の上昇（小さい音が聞こえない）</div>
+                  <div>② 時間分解能の劣化（音の時間変化がぼやける）</div>
+                  <div>③ 補充現象（リクルートメント現象：ある音量から急にうるさく響く）</div>
+                  <div>④ 周波数選択性の劣化（周波数の分離が悪くなり、加工後のスペクトルでは高周波帯域がカットされ音が歪む）</div>
+                </div>
               </>
             ),
           },
         ],
-        tipTitle: "伝音難聴と感音難聴（模擬難聴音声）",
+        tipTitle: "聴覚の4つの役割（ヘレン・ケラーの言葉）",
         tipContent: (
           <p>
-            外耳〜中耳のトラブル（鼓膜が破れた等）は「<strong>伝音難聴</strong>」と呼ばれ、音を大きくすれば聞こえやすくなります。一方、内耳（蝸牛の有毛細胞）や聴神経のトラブルは「<strong>感音難聴</strong>」と呼ばれ、音量を上げても言葉が歪んで聞き取りにくくなります（模擬難聴音声で体験した現象です）。
+            聴覚には①<strong>耳はふさげない</strong>（睡眠中も24時間受信）、②<strong>危険信号の察知</strong>、③<strong>コミュニケーションの中心</strong>、④<strong>豊かな情動</strong>の4つの役割があります。ヘレン・ケラーも「言語と知的交際をもたらす声を失う聾は、盲目より痛切」と語っています。
           </p>
         ),
       },
@@ -1038,7 +1302,7 @@
         category: "音声・言語認知",
         icon: "mic",
         title: "発声器官の名称・モーラとシラブル・母音挿入",
-        subtitle: "p50の器官名、演習課題10（しりとり）、演習課題12（Epenthesis）",
+        subtitle: "p50の器官名、演習課題10（しりとり全語）、演習課題12（Epenthesis）",
         summary: "音声の後半戦！授業メモで「p50の名称は覚えておいて」と指定された発声器官と、演習課題10・12の鉄板問題を完全攻略。",
         simulator: "speech",
         sections: [
@@ -1047,10 +1311,9 @@
             content: (
               <>
                 人間の声は、肺からの空気で<span className="highlight"><Ruby rt="せいたい">声帯</Ruby></span>を震わせ（音源）、のどや口の形（<Ruby rt="せいどう">声道</Ruby>フィルター）を変えることで作られます。
-                特に「舌でのどがふさがる付近」などの名称をしっかり覚えましょう！
                 <ul className="list-disc pl-5 mt-2 space-y-1">
                   <li><span className="highlight"><Ruby rt="こうこうがい">硬口蓋</Ruby></span>：上あごの前側の硬い骨の部分。</li>
-                  <li><span className="highlight"><Ruby rt="なんこうがい">軟口蓋</Ruby></span>：上あごの奥の柔らかい部分（奥の端が<Ruby rt="こうがいすい">口蓋垂</Ruby>＝のどちんこ）。ここが上がると鼻腔が閉じ、下がると鼻音（/m/, /n/）になる。</li>
+                  <li><span className="highlight"><Ruby rt="なんこうがい">軟口蓋</Ruby></span>：上あごの奥の柔らかい部分（奥の端が<Ruby rt="こうがいすい">口蓋垂</Ruby>＝のどちんこ）。鼻腔への通路を開閉する。</li>
                   <li><span className="highlight"><Ruby rt="いんとう">咽頭</Ruby></span>：舌の根元（<Ruby rt="ぜっこん">舌根</Ruby>）の奥にある、のどの通り道。</li>
                   <li><span className="highlight"><Ruby rt="こうとうがい">喉頭蓋</Ruby></span>：食べ物を飲み込むときに気管にフタをする弁。</li>
                   <li><span className="highlight"><Ruby rt="せいたい">声帯</Ruby>（<Ruby rt="こうとう">喉頭</Ruby>）</span>：のどぼとけの中にあり、有声音のときに振動する。</li>
@@ -1059,14 +1322,20 @@
             ),
           },
           {
-            heading: "2. モーラ（拍）とシラブル（音節）［演習課題10］",
+            heading: "2. モーラ（拍）とシラブル（音節）［演習課題10 完全解説］",
             content: (
               <>
-                「コンピューター」はリズムを叩くと「コ・ン・ピュ・ー・タ・ー」の6拍。この日本語の等間隔リズムの単位を<span className="highlight">モーラ（<Ruby rt="はく">拍</Ruby>）</span>といいます。
-                一方、英語などの言語では母音を中心としたまとまりを<span className="highlight">シラブル（<Ruby rt="おんせつ">音節</Ruby>）</span>と呼びます（「コン・ピュー・ター」の3音節）。
+                日本語の等間隔リズムの単位を<span className="highlight">モーラ（<Ruby rt="はく">拍</Ruby>）</span>、母音を中心とした音のまとまりを<span className="highlight">シラブル（<Ruby rt="おんせつ">音節</Ruby>）</span>と呼びます。特殊拍（撥音「ん」、促音「っ」、長音「ー」）は<strong>1モーラになりますが、単独ではシラブルになれません</strong>。
                 <br /><br />
-                日本語の<Ruby rt="とくしゅはく">特殊拍</Ruby>（<Ruby rt="はつおん">撥音</Ruby>「ん」、<Ruby rt="そくおん">促音</Ruby>「っ」、<Ruby rt="ちょうおん">長音</Ruby>「ー」）は、<strong>独立した1モーラ</strong>になりますが、<strong>単独ではシラブルになれません</strong>！
-                演習課題10のしりとり（音情報処理→林間→貫通…）は、モーラではなくシラブル単位で繋いでしまったルール違反を見抜く問題です。
+                <strong>【演習課題10 しりとり「なにがダメ？」の完全解答】</strong>
+                <br />
+                通常の日本語しりとりは<strong>1モーラ単位</strong>で繋ぎますが、問題の列では<strong>1シラブル（2モーラ以上のまとまり）</strong>で繋いでいるルール違反の語があります：
+                <div className="mt-2 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs leading-relaxed text-slate-700">
+                  音情報処理(リ) → <span className="highlight-pink">林間</span>(リン・カン) → <span className="highlight-pink">貫通</span>(カン・ツウ) → ウコン(ウ・コン) → <span className="highlight-pink">コンピューター</span>(コン・ピュー・ター) → 暗殺(アン・サ・ツ) → 撮像(サ・ツ・ゾウ) → <span className="highlight-pink">ぞうきん</span>(ゾウ・キン) → <span className="highlight-pink">均等</span>(キン・トウ) → <span className="highlight-pink">陶器</span>(トウ・キ) → <span className="highlight-pink">金時</span>(キン・ト・キ) → ときめき(ト・キ・メ・キ)
+                  <div className="mt-1.5 font-bold text-rose-700">
+                    ※「リン」「カン」「コン」「ゾウ」「キン」「トウ」のように1シラブル（撥音や長音を含むまとまり）で繋いでしまった語がルール違反です！
+                  </div>
+                </div>
               </>
             ),
           },
@@ -1074,7 +1343,7 @@
             heading: "3. 音韻挿入（Epenthesis / 母音挿入）［演習課題12］",
             content: (
               <>
-                英語の "strike" や "ebzo" のように子音が連続する言葉を聞くと、日本人は「ス<strong>ト</strong>ライ<strong>ク</strong>」「エ<strong>ブ</strong>ゾ」のように、実際には発音されていない母音（主に /u/ や /o/）を頭の中で勝手に補って聞いてしまいます。これを<span className="highlight"><Ruby rt="おんいんそうにゅう">音韻挿入</Ruby>（Epenthesis）</span>と呼びます。
+                英語の "strike" や "ebzo" のように子音が連続する言葉を聞くと、日本人は「ス<strong>ト</strong>ライ<strong>ク</strong>」「エ<strong>ブ</strong>ゾ」のように、実際には発音されていない母音（/u/ や /o/）を頭の中で勝手に補って聞いてしまいます。これを<span className="highlight"><Ruby rt="おんいんそうにゅう">音韻挿入</Ruby>（Epenthesis）</span>と呼びます。
                 <br /><br />
                 演習課題12のグラフでは、音声 "sebushi" から /u/ をどんどん削っても、<span className="highlight-pink">/u/有率が高いまま維持される右側の曲線 B が日本語母語話者</span>です（日本語には子音で終わる音節がないため！）。
               </>
@@ -1085,6 +1354,68 @@
         tipContent: (
           <p>
             先生のメモに「<strong>p56の日本語の子音の表は覚えなくてよい</strong>」と明記されています！そのぶん、p50の「発声器官の名称」と、演習課題10・12の「モーラ/シラブル」「母音挿入」に集中しましょう。
+          </p>
+        ),
+      },
+      {
+        id: "dyslexia-cognitive",
+        importance: 2,
+        category: "音声・言語認知モデル",
+        icon: "book",
+        title: "読みの二重経路モデル・失読症（表層/音韻/深層）・コホートモデル",
+        subtitle: "ロゴジェンモデル、GPC規則、LARCエラー、語彙化エラー、一貫性と頻度の交互作用",
+        summary: "第11〜13回のスライド資料に掲載されている重要認知モデル！表層失読と音韻失読の違いは図の流れで理解すると一発です。",
+        sections: [
+          {
+            heading: "1. 読みの3つの経路（ロゴジェンモデル・二重経路モデル）",
+            content: (
+              <>
+                文字を見て声に出して読むとき、脳内では3つのルートが働いています：
+                <ul className="list-disc pl-5 mt-2 space-y-1">
+                  <li><span className="highlight">① 非語彙経路（<Ruby rt="じーぴーしーきそく">GPC規則</Ruby>：文字音素変換規則）</span>：文字の綴りや部首の典型的な読み方から音に変換するルート。初めて見る造語（非語）もこれで読める。</li>
+                  <li><span className="highlight">② 意味（認知システム）を介さない語彙経路</span>：文字入力辞書から直接、音韻出力辞書へ繋ぐルート。</li>
+                  <li><span className="highlight">③ 語彙経路（通常の読み＝読解）</span>：文字入力辞書 → 認知システム（意味理解） → 音韻出力辞書を通るルート。</li>
+                </ul>
+                <br />
+                <strong>【一貫性（典型性）と頻度の交互作用】</strong>
+                <br />
+                よく使う「高頻度語（超高親密度語）」は②や③の語彙経路がめちゃくちゃ速いため、①のGPC規則に邪魔されず、<span className="highlight-blue">一貫性効果はほぼありません</span>。しかし「低頻度語」になると語彙経路が遅くなるため、<strong>一貫語（戦争）＜ 典型語（作品）＜ 非典型語（神経）</strong>の順に読みの反応時間が遅くなります！
+              </>
+            ),
+          },
+          {
+            heading: "2. 3つの失読症（失語症による読みの障害）の比較",
+            content: (
+              <>
+                どの経路がダメージを受けるかで、特徴的な読み間違い（エラー）が現れます：
+                <ul className="list-disc pl-5 mt-2 space-y-2">
+                  <li>
+                    <span className="highlight"><Ruby rt="ひょうそうしつどく">表層失読</Ruby>（surface dyslexia）</span>：語彙経路（②③）の障害により、<strong>例外語（非典型語）の読みに選択的な障害</strong>が出る症状。規則語や発音可能な非語は読めます。漢字の典型読みを繋げて読んでしまう<span className="highlight-pink">LARCエラー</span>（例：「歌声」を典型読みで誤読）が特徴です。
+                  </li>
+                  <li>
+                    <span className="highlight"><Ruby rt="おんいんしつどく">音韻失読</Ruby>（phonological dyslexia）</span>：非語彙経路（① GPC規則）の障害により、<strong>非語（知らない造語）の読みに選択的な障害</strong>が出る症状。非語を適当な知っている単語に無理やり当てはめて読む<span className="highlight-pink">語彙化エラー</span>（例：「完労」を「完全 /kaNzeN/」と読む）が起きます。
+                  </li>
+                  <li>
+                    <span className="highlight"><Ruby rt="しんそうしつどく">深層失読</Ruby>（意味性・形態性エラー）</span>：単語を形が似た単語や意味が似た単語に読んでしまう症状（例：「安全」を「安心 /aNshiN/」や「無事 /buji/」と読んでしまう）。
+                  </li>
+                </ul>
+              </>
+            ),
+          },
+          {
+            heading: "3. コホートモデル（音声による単語認知）",
+            content: (
+              <>
+                話し言葉を耳で聞くとき、単語の最初から1音素ずつ入力されるたびに、心の中の辞書からその音で始まる単語候補群（<span className="highlight">コホート</span>）がすべて活性化し、後続の音が聞こえるにつれて候補が絞り込まれ、<strong>たった1語に確定した瞬間（認知ポイント）</strong>に単語が認識されるモデルです。
+              </>
+            ),
+          },
+        ],
+        tipTitle: "表層失読と音韻失読のカンタン見分け方！",
+        tipContent: (
+          <p>
+            <strong>「表層失読」</strong>＝見慣れた単語（表層の辞書）が壊れている → 規則通りに読めるけど<strong>例外語（非典型語）が読めない（LARCエラー）</strong>！<br />
+            <strong>「音韻失読」</strong>＝文字を音に変えるルール（GPC規則）が壊れている → 知っている単語は読めるけど<strong>初めての造語（非語）が読めない（語彙化エラー）</strong>！
           </p>
         ),
       },
@@ -1120,7 +1451,7 @@
                 <ul className="list-disc pl-5 mt-2 space-y-1">
                   <li><strong>F1（横軸）</strong>：口を大きく開ける（舌が低い）ほど高くなる → <span className="highlight-blue">/a/ が最大</span>、/i/・/u/ が最小。</li>
                   <li><strong>F2（縦軸）</strong>：舌が前に出るほど高くなる → <span className="highlight-blue">/i/ が最大</span>、/o/ が最小。</li>
-                  <li><strong>男声 vs 女声</strong>：女性は男性より声道が短いため、リコーダーが短いと高い音が出るのと同じで、<span className="highlight">女声の方がF1・F2ともに高周波側（右上）</span>にシフトします。</li>
+                  <li><strong>男声 vs 女声</strong>：女性は男性より声道が短いため、<span className="highlight">女声の方がF1・F2ともに高周波側（右上）</span>にシフトします。</li>
                 </ul>
               </>
             ),
@@ -1136,7 +1467,7 @@
     ];
 
     /* =========================================================
-       授業内問題データ（演習問題集・小テスト全16問）
+       授業内問題データ（演習問題集・オンデマンドEX・小テスト全28問完全網羅）
        ========================================================= */
     const CLASSWORK_QUESTIONS = [
       {
@@ -1144,6 +1475,7 @@
         tag: "第1回 授業内",
         category: "音の物理",
         importance: 3,
+        isCalc: false,
         question: "音は空気の気圧が連続的に微小変化しながら伝わる縦波である。この波の名称として、試験の空欄補充で最も適切な言葉はどれか？",
         options: ["疎密波", "電磁波", "横波", "定常波"],
         correct: "疎密波",
@@ -1154,6 +1486,7 @@
         tag: "第1回 授業内",
         category: "音の物理",
         importance: 2,
+        isCalc: false,
         question: "音の伝わり方における「音源」と「媒質」の説明として正しい組み合わせはどれか？",
         options: [
           "音源は波（エネルギー）を作り、媒質（気体・液体・固体）が波を伝える",
@@ -1162,23 +1495,77 @@
           "波が伝わるとは、空気の分子そのものが音源から耳まで移動することである",
         ],
         correct: "音源は波（エネルギー）を作り、媒質（気体・液体・固体）が波を伝える",
-        explanation: "波が伝わるとは「エネルギーが伝わる」こと。空気分子はその場で往復振動するだけで移動しません。また媒質は気体・液体・固体のすべてがなり得ます（糸電話や水中でも聞こえますよね）。",
+        explanation: "波が伝わるとは「エネルギーが伝わる」こと。空気分子はその場で往復振動するだけで移動しません。また媒質は気体・液体・固体のすべてがなり得ます。",
       },
       {
         id: "cw-3",
-        tag: "第6回 授業内",
+        tag: "オンデマンドEX 数学",
         category: "音の物理",
         importance: 3,
-        question: "純音を表す式 y = A sin(2πft + φ) において、周期 T が 0.002 秒（2 ms）のとき、この音の周波数 f は何 Hz か？",
-        options: ["500 Hz", "200 Hz", "2000 Hz", "0.002 Hz"],
-        correct: "500 Hz",
-        explanation: "周波数 f と周期 T は逆数の関係（f = 1 / T）です。f = 1 ÷ 0.002 = 500 Hz となります。三角関数で音を表せることは授業メモでも重要ポイントです！",
+        isCalc: true,
+        numericAnswer: "3.2",
+        question: "【オンデマンドEX 練習3】log₁₀(2) ≒ 0.3、log₁₀(3) ≒ 0.5 とするとき、log₁₀(1500) の近似値を手計算で求めよ。",
+        options: ["3.2", "2.8", "3.5", "1.5"],
+        correct: "3.2",
+        explanation: "1500 = 3 × 5 × 10² と分解します。log₁₀(5) = log₁₀(10/2) = 1 - 0.3 = 0.7 なので、log₁₀(1500) = log₁₀(3) + log₁₀(5) + 2 = 0.5 + 0.7 + 2 = 3.2 です！",
       },
       {
         id: "cw-4",
+        tag: "オンデマンドEX 数学",
+        category: "音の物理",
+        importance: 3,
+        isCalc: true,
+        numericAnswer: "-0.6",
+        question: "【オンデマンドEX 練習3】log₁₀(2) ≒ 0.3、log₁₀(3) ≒ 0.5 とするとき、log₁₀(0.24) の近似値を手計算で求めよ。",
+        options: ["-0.6", "-1.4", "1.4", "-0.24"],
+        correct: "-0.6",
+        explanation: "0.24 = 24 × 10⁻² = 2³ × 3 × 10⁻² と分解します。よって 3×log₁₀(2) + log₁₀(3) - 2 = 3×(0.3) + 0.5 - 2 = 0.9 + 0.5 - 2 = -0.6 です！",
+      },
+      {
+        id: "cw-5",
+        tag: "オンデマンドEX 数学",
+        category: "音の物理",
+        importance: 2,
+        isCalc: false,
+        question: "【オンデマンドEX 練習2】数値 0.000004 を 10 のべき乗（x × 10^y）を用いた形式に正しく変換したものはどれか？",
+        options: ["4.0 × 10⁻⁶", "4.0 × 10⁻⁵", "0.4 × 10⁻⁶", "4.0 × 10⁶"],
+        correct: "4.0 × 10⁻⁶",
+        explanation: "小数点を右に6桁動かすと 4.0 になるため、4.0 × 10⁻⁶ です。なお対数をとると log₁₀(2² × 10⁻⁶) = 0.6 - 6 = -5.4 になります。",
+      },
+      {
+        id: "cw-6",
+        tag: "オンデマンドEX 約束事",
+        category: "音の物理",
+        importance: 2,
+        isCalc: false,
+        question: "【オンデマンドEX 約束事】テストやメールで数式エディタを使わずに半角で数式を書くときのルールとして、正しいものはどれか？",
+        options: [
+          "sin(x) や log10(x) のように、x が単項式でも必ずカッコをつける",
+          "sin x のように、x が単項式の場合はカッコを省略しなければならない",
+          "べき乗は x**n と書き、添え字は x-i と書く",
+          "底が10の常用対数は底を省略して log(x) と書くルールである",
+        ],
+        correct: "sin(x) や log10(x) のように、x が単項式でも必ずカッコをつける",
+        explanation: "オンデマンドEXスライド18の約束事：べき乗は x^n、添え字は x_i、常用対数は log10(x)（底2のとき省略可）、三角関数は sin(x) で「xが単項式でもカッコをつけること」と明記されています！",
+      },
+      {
+        id: "cw-7",
+        tag: "第6回 授業内",
+        category: "音の物理",
+        importance: 3,
+        isCalc: true,
+        numericAnswer: "500",
+        question: "純音を表す式 y = A sin(2πft + φ) において、周期 T が 0.002 秒（2 ms）のとき、この音の周波数 f は何 Hz か？",
+        options: ["500 Hz", "200 Hz", "2000 Hz", "0.002 Hz"],
+        correct: "500 Hz",
+        explanation: "周波数 f と周期 T は逆数の関係（f = 1 / T）です。f = 1 ÷ 0.002 = 1000 ÷ 2 = 500 Hz となります。",
+      },
+      {
+        id: "cw-8",
         tag: "第7回 小テスト",
         category: "音のデジタル化",
         importance: 3,
+        isCalc: false,
         question: "【演習課題12 小テスト2】音のデジタル化における「サンプリング定理」の説明として正しいものはどれか？",
         options: [
           "サンプリング周波数の最大半分の周波数までしか表現できない（例：CDの44.1kHzなら22.05kHzまで）",
@@ -1187,53 +1574,62 @@
           "サンプリング周波数が高いほど、データ容量は半分に圧縮される",
         ],
         correct: "サンプリング周波数の最大半分の周波数までしか表現できない（例：CDの44.1kHzなら22.05kHzまで）",
-        explanation: "演習課題12の小テスト2の解答そのものです！サンプリング周波数の半分（fs/2）をナイキスト周波数と呼び、それより高い音は正しく記録できません。",
+        explanation: "演習課題12の小テスト2の解答そのものです！サンプリング周波数の半分（fs/2）までしか表現できません。",
       },
       {
-        id: "cw-5",
+        id: "cw-9",
         tag: "第7回 小テスト",
         category: "音のデジタル化",
         importance: 3,
+        isCalc: true,
+        numericAnswer: "320000",
         question: "サンプリング周波数 16 kHz、量子化ビット数 16 bit、モノラル（1ch）で 10 秒間録音したときの非圧縮データ容量は何 Byte（バイト）か？",
         options: ["320,000 Byte", "2,560,000 Byte", "160,000 Byte", "640,000 Byte"],
         correct: "320,000 Byte",
-        explanation: "まずビット数を計算：16,000 Hz × 16 bit × 1 ch × 10秒 = 2,560,000 bit。これをByteに直すため「÷8」すると 320,000 Byte（320 KB）！ビットとバイトの単位変換に要注意です。",
+        explanation: "16,000 Hz × 16 bit × 1 ch × 10秒 = 2,560,000 bit。Byteに直すため「÷8」すると 320,000 Byte（320 KB）！ビットとバイトの単位変換に要注意です。",
       },
       {
-        id: "cw-6",
+        id: "cw-10",
         tag: "第7回 小テスト",
         category: "音の物理",
         importance: 3,
+        isCalc: true,
+        numericAnswer: "40",
         question: "ある音の「音圧」が基準音圧の 100 倍になったとき、音圧レベル（dB SPL）は基準（0 dB）から何 dB 増加するか？",
         options: ["40 dB", "20 dB", "100 dB", "10 dB"],
         correct: "40 dB",
-        explanation: "音圧レベルは「20 log₁₀(p / p₀)」を使います！p / p₀ = 100 なので、20 × log₁₀(100) = 20 × 2 = 40 dB となります。10logと間違えて20dBと答えないよう注意！",
+        explanation: "音圧レベルは「20 log₁₀(p / p₀)」を使います！p / p₀ = 100 なので、20 × log₁₀(100) = 20 × 2 = 40 dB となります。",
       },
       {
-        id: "cw-7",
+        id: "cw-11",
         tag: "第7回 小テスト",
         category: "音の物理",
         importance: 3,
+        isCalc: true,
+        numericAnswer: "30",
         question: "ある音の「音の強さ（インテンシティ）」が基準値の 1,000 倍になったとき、音の強さのレベル（dB IL）は何 dB か？",
         options: ["30 dB", "60 dB", "300 dB", "100 dB"],
         correct: "30 dB",
         explanation: "音の強さのレベル（IL）は「10 log₁₀(I / I₀)」を使います！10 × log₁₀(1000) = 10 × 3 = 30 dB。練習問題p8の10logと20logの使い分けは必出です。",
       },
       {
-        id: "cw-8",
+        id: "cw-12",
         tag: "第7回 小テスト",
         category: "音の物理",
         importance: 3,
+        isCalc: true,
+        numericAnswer: "1760",
         question: "基準音 220 Hz から「3オクターブ高い音」の周波数は何 Hz か？",
         options: ["1,760 Hz", "660 Hz", "880 Hz", "1,320 Hz"],
         correct: "1,760 Hz",
-        explanation: "nオクターブ上は「2^n倍」！3オクターブ上なので 2³ = 8倍。220 × 8 = 1,760 Hz です。授業メモ通り「3倍して660Hz」と答える罠に絶対に引っかからないで！",
+        explanation: "nオクターブ上は「2^n倍」！3オクターブ上なので 2³ = 8倍。220 × 8 = 1,760 Hz です。授業メモ通り「3倍して660Hz」と答える罠に注意！",
       },
       {
-        id: "cw-9",
+        id: "cw-13",
         tag: "第8回 小テスト",
         category: "聴覚",
         importance: 2,
+        isCalc: false,
         question: "音が耳に入ってから聴神経に届くまでの正しい経路はどれか？",
         options: [
           "耳介 → 外耳道 → 鼓膜 → 耳小骨 → 蝸牛 → 聴神経",
@@ -1242,13 +1638,14 @@
           "耳介 → 外耳道 → 蝸牛 → 鼓膜 → 耳小骨 → 聴神経",
         ],
         correct: "耳介 → 外耳道 → 鼓膜 → 耳小骨 → 蝸牛 → 聴神経",
-        explanation: "外耳（耳介・外耳道）→ 中耳（鼓膜・耳小骨）→ 内耳（蝸牛）→ 聴神経の順番です。中耳の耳小骨は振動を増幅する役割を持ちます。",
+        explanation: "外耳（耳介・外耳道）→ 中耳（鼓膜・耳小骨）→ 内耳（蝸牛）→ 聴神経の順番です。",
       },
       {
-        id: "cw-10",
+        id: "cw-14",
         tag: "第8回 小テスト",
         category: "聴覚",
         importance: 2,
+        isCalc: false,
         question: "録音した自分の声を聞くと、普段自分で聞いている声と違って聞こえる最大の理由はどれか？",
         options: [
           "普段は気導音と骨導音の両方を聞いているが、録音された声は気導音のみだから",
@@ -1257,68 +1654,91 @@
           "自分の声は外耳道を通らずに聴神経へ直接届くから",
         ],
         correct: "普段は気導音と骨導音の両方を聞いているが、録音された声は気導音のみだから",
-        explanation: "自分が話すときは、空気を伝わる「気導」に加えて、頭蓋骨を直接震わせる「骨導」が混ざっています。他人やマイクに届くのは「気導」だけです。",
+        explanation: "自分が話すときは、空気を伝わる「気導」に加えて、頭蓋骨を直接震わせる「骨導」が混ざっています。録音音声には「気導」しか入っていません。",
       },
       {
-        id: "cw-11",
+        id: "cw-15",
+        tag: "第8回 スライド",
+        category: "聴覚",
+        importance: 2,
+        isCalc: false,
+        question: "【模擬難聴システム（綿貫・坂本）】難聴者の聞こえの劣化を模擬する信号処理の4要素に含まれないものはどれか？",
+        options: [
+          "骨導音の増幅現象",
+          "最小可聴閾値の上昇",
+          "時間分解能の劣化",
+          "補充現象 および 周波数選択性の劣化",
+        ],
+        correct: "骨導音の増幅現象",
+        explanation: "スライド「模擬難聴システム」に記載されている4要素は①最小可聴閾値の上昇、②時間分解能の劣化、③補充現象、④周波数選択性の劣化（加工後は高周波が減衰し音が歪んで聴こえる）です。",
+      },
+      {
+        id: "cw-16",
         tag: "第8回＋（p17用語）",
         category: "聴覚",
         importance: 3,
+        isCalc: false,
         question: "【p17用語説明】「その人個人の最小可聴値（聞こえるギリギリの音）」を 0 dB の基準とするレベルの名称はどれか？",
         options: ["SL（感覚レベル）", "HL（聴力レベル）", "SPL（音圧レベル）", "IL（音の強さレベル）"],
         correct: "SL（感覚レベル）",
-        explanation: "SPL/ILは物理的な基準、HL（聴力レベル）は「健聴者の平均的な最小可聴値」が0dB、そしてSL（感覚レベル：Sensation Level）は「個人の閾値」が0dBです！",
+        explanation: "SPL/ILは物理的な基準、HL（聴力レベル）は「健聴者の平均的な最小可聴値」が0dB、SL（感覚レベル：Sensation Level）は「その人個人の閾値」が0dBです！",
       },
       {
-        id: "cw-12",
+        id: "cw-17",
         tag: "聴覚心理（p44）",
         category: "聴覚",
         importance: 3,
+        isCalc: false,
         question: "人間の聴覚の感度を示す「等ラウドネス曲線」において、人間の耳が最も感度が高く、小さな音圧でも聞こえやすい周波数帯はどこか？",
         options: ["3〜4 kHz 付近", "100〜200 Hz 付近", "10〜15 kHz 付近", "20〜50 Hz 付近"],
         correct: "3〜4 kHz 付近",
-        explanation: "授業メモで「p44の等ラウドネス曲線はよく試験に出している」と明言されています！3〜4kHz付近は外耳道の共鳴周波数とも一致し、グラフが一番下に凹んでいます。",
+        explanation: "授業メモで「p44の等ラウドネス曲線はよく試験に出している」と明言されています！3〜4kHz付近は外耳道の共鳴周波数とも一致します。",
       },
       {
-        id: "cw-13",
+        id: "cw-18",
         tag: "第9回 小テスト（p19）",
         category: "聴覚",
         importance: 3,
-        question: "【ITD計算】頭を半径 r = 8.5 cm の球、音速 340 m/s、円周率 π = 3 とする。真横（90°）からの音が頭を回り込む経路差 d = r(π/2 + 1) で表されるとき、両耳間時間差（ITD）は約何 ms か？",
-        options: ["約 0.63 ms", "約 6.3 ms", "約 0.063 ms", "約 2.5 ms"],
-        correct: "約 0.63 ms",
-        explanation: "π=3 より、d = 8.5 × (3/2 + 1) = 8.5 × 2.5 = 21.25 cm = 0.2125 m。時間差 ITD = 距離 ÷ 音速 = 0.2125 ÷ 340 = 0.000625 秒 ≒ 0.63 ms！桁数（秒→msは1000倍）に注意！",
+        isCalc: true,
+        numericAnswer: "0.625",
+        question: "【ITD計算】頭を半径 r = 8.5 cm の球、音速 340 m/s、円周率 π = 3 とする。真横（90°）からの音が頭を回り込む経路差 d = r(π/2 + 1) で表されるとき、両耳間時間差（ITD）は何 ms か？",
+        options: ["0.625 ms（約 0.63 ms）", "6.25 ms", "0.0625 ms", "2.5 ms"],
+        correct: "0.625 ms（約 0.63 ms）",
+        explanation: "π=3 より、d = 8.5 × (3/2 + 1) = 8.5 × 2.5 cm = 0.085 × 2.5 m。時間差 ITD = (0.085 × 2.5) ÷ 340 = 0.00025 × 2.5 = 0.000625 秒 = 0.625 ms！",
       },
       {
-        id: "cw-14",
+        id: "cw-19",
         tag: "第10回（p50）",
         category: "音声",
         importance: 2,
+        isCalc: false,
         question: "【p50 発声器官】上あごの奥にある柔らかい部分で、鼻腔への通路を開閉し、奥の端に口蓋垂（のどちんこ）がある器官の名称はどれか？",
         options: ["軟口蓋", "硬口蓋", "喉頭蓋", "歯茎"],
         correct: "軟口蓋",
         explanation: "授業メモで「p50の図にある名称は覚えておいて（舌でのどがふさがる付近など）」と指定されています。前側の硬い骨が「硬口蓋」、奥の柔らかい部分が「軟口蓋」です。",
       },
       {
-        id: "cw-15",
+        id: "cw-20",
         tag: "第10回 演習課題10",
         category: "音声",
         importance: 3,
-        question: "【演習課題10 しりとり】「音情報処理(リ) ー 林間(リン・カン) ー 貫通(カン・ツウ) ー ウコン(ウ・コン) ー コンピューター(コン・ピュー・ター)」の並びで、通常の日本語しりとり（モーラ単位）ではなくシラブル（音節）単位で繋いだルール違反が含まれるのはどれか？",
+        isCalc: false,
+        question: "【演習課題10 しりとり】「暗殺(アン・サ・ツ) ー 撮像(サ・ツ・ゾウ) ー ぞうきん(ゾウ・キン) ー 均等(キン・トウ) ー 陶器(トウ・キ) ー 金時(キン・ト・キ) ー ときめき(ト・キ・メ・キ)」の中で、シラブル単位で繋いでしまったルール違反の語だけの組み合わせはどれか？",
         options: [
-          "林間・貫通・コンピューター など（2モーラ以上の1シラブルで繋いでいる）",
-          "すべて正しい日本語しりとりである",
-          "「ウコン」だけが「ん」で終わっているため唯一の違反である",
-          "「音情報処理」が漢字なのでルール違反である",
+          "ぞうきん・均等・陶器・金時（ゾウ、キン、トウの1シラブルで繋いでいる）",
+          "撮像・暗殺・ときめき（2モーラで繋いでいる）",
+          "ぞうきん だけ（「ん」で終わっているため）",
+          "ときめき だけ（4モーラだから）",
         ],
-        correct: "林間・貫通・コンピューター など（2モーラ以上の1シラブルで繋いでいる）",
-        explanation: "演習課題10の狙いは「モーラ（拍）」と「シラブル（音節）」の違いの理解！日本語のしりとりは通常1モーラで繋ぎますが、この問題では「リン」「カン」「コン」「トウ」「キン」など1シラブル（撥音や長音を含むまとまり）で繋いだ箇所に丸をつける問題でした。",
+        correct: "ぞうきん・均等・陶器・金時（ゾウ、キン、トウの1シラブルで繋いでいる）",
+        explanation: "「暗殺(サ・ツ)→撮像(サ・ツ)」や「金時(ト・キ)→ときめき(ト・キ)」は2モーラで繋いでいますが、「撮像(ゾウ)→ぞうきん(ゾウ)」「ぞうきん(キン)→均等(キン)」「均等(トウ)→陶器(トウ)」「陶器(キ)→金時(キン)」は長音や撥音を含む1シラブル（音節）で繋いだルール違反です！",
       },
       {
-        id: "cw-16",
+        id: "cw-21",
         tag: "第12回 演習課題12",
         category: "音声",
         importance: 3,
+        isCalc: false,
         question: "【演習課題12 母音挿入】音声 'sebushi' の /u/ 部分を削除した長さ x (ms) と '/u/有率(%)' のグラフにおいて、削除長 x が長くなっても /u/有率が高いまま維持される右側の曲線 B はどの言語の話者と考えられるか？",
         options: [
           "日本語母語話者（音韻挿入 epenthesis が起きるため）",
@@ -1329,17 +1749,131 @@
         correct: "日本語母語話者（音韻挿入 epenthesis が起きるため）",
         explanation: "日本語には子音で終わる音節がないため、実際には /u/ がほぼ削除されていても、日本語母語話者は epenthesis（音韻挿入）によって /u/ があると知覚してしまいます。よって曲線 B が日本語母語話者です！",
       },
+      {
+        id: "cw-22",
+        tag: "第11-12回 言語認知",
+        category: "音声",
+        importance: 2,
+        isCalc: false,
+        question: "【読みの認知モデル】ロゴジェンモデル（二重経路モデル）において、「超高親密度語（高頻度語）」で一貫性（典型性）効果がほとんど見られない理由はどれか？",
+        options: [
+          "語彙経路（②や③）の処理が非常に速く、非語彙経路（①）のGPC規則適用の結果に影響されないため",
+          "高頻度語はすべて規則読み（一貫語）しか存在しないため",
+          "高頻度語は視覚的分析をスキップして音素出力バッファーへ直接入るため",
+          "高頻度語では認知システム（意味）が働かないため",
+        ],
+        correct: "語彙経路（②や③）の処理が非常に速く、非語彙経路（①）のGPC規則適用の結果に影響されないため",
+        explanation: "スライドの図解通り！高頻度語は辞書ルート（②・③）が圧倒的に速いため、文字音素変換規則（GPC規則）との競合が起きません。",
+      },
+      {
+        id: "cw-23",
+        tag: "第11-12回 失読症",
+        category: "音声",
+        importance: 2,
+        isCalc: false,
+        question: "【失読症】漢字の典型読みを繋げて読んでしまう（例：「歌声」の誤読・LARCエラー）など、例外語（非典型語）の読みに選択的な障害が出るが、規則語や発音可能な非語の読みは保持される症状はどれか？",
+        options: [
+          "表層失読（surface dyslexia）",
+          "音韻失読（phonological dyslexia）",
+          "伝音性難聴",
+          "連続聴効果",
+        ],
+        correct: "表層失読（surface dyslexia）",
+        explanation: "語彙経路の障害により、例外語が読めず典型読み（GPC規則）に頼ってしまうのが「表層失読（surface dyslexia）」です。",
+      },
+      {
+        id: "cw-24",
+        tag: "第11-12回 失読症",
+        category: "音声",
+        importance: 2,
+        isCalc: false,
+        question: "【失読症】非語（造語）の読みに選択的な障害があり、非語を適当な知っている単語に読んでしまう「語彙化エラー」（例：「完労」→「完全 /kaNzeN/」）が起きる症状はどれか？",
+        options: [
+          "音韻失読（phonological dyslexia）",
+          "表層失読（surface dyslexia）",
+          "音韻修復現象",
+          "補充現象",
+        ],
+        correct: "音韻失読（phonological dyslexia）",
+        explanation: "非語彙経路（GPC規則）の障害により、知らない文字列を音に変換できず、既存の単語へ無理やり当てはめるのが「音韻失読（phonological dyslexia）」です。",
+      },
+      {
+        id: "cw-25",
+        tag: "第11-12回 失読症",
+        category: "音声",
+        importance: 2,
+        isCalc: false,
+        question: "【失読症】「安全」という単語を、形が似ている単語や意味が似ている単語（「安心 /aNshiN/」「無事 /buji/」）に読んでしまう症状は、どの経路の障害や特徴として説明されるか？",
+        options: [
+          "深層失読（意味性エラー・形態性エラー）",
+          "表層失読（LARCエラー）",
+          "サンプリング定理の違反",
+          "外耳道の共鳴異常",
+        ],
+        correct: "深層失読（意味性エラー・形態性エラー）",
+        explanation: "意味システムを経由する際のエラー（意味性エラー：「安全」→「安心」「無事」）や形態的類似による誤読は深層失読の特徴です。",
+      },
+      {
+        id: "cw-26",
+        tag: "第13回 コホートモデル",
+        category: "音声",
+        importance: 2,
+        isCalc: false,
+        question: "音声による単語認知の「コホートモデル」の説明として最も適切なものはどれか？",
+        options: [
+          "語頭から音素が入力されるにつれて辞書内の単語候補群が活性化・絞り込まれ、一意に定まった時点で単語が認知される",
+          "単語を最後まで聞き終えてからでないと、辞書検索は一切開始されない",
+          "文字の画数が多い漢字ほど早く認知される視覚モデルである",
+          "耳小骨の振動回数だけで単語の意味を直接理解するモデルである",
+        ],
+        correct: "語頭から音素が入力されるにつれて辞書内の単語候補群が活性化・絞り込まれ、一意に定まった時点で単語が認知される",
+        explanation: "第13回総振り返りにも挙げられている「コホートモデル」は、語頭からの逐次的な絞り込み（リアルタイム処理）を説明するモデルです。",
+      },
+      {
+        id: "cw-27",
+        tag: "第1回 錯聴",
+        category: "聴覚",
+        importance: 2,
+        isCalc: false,
+        question: "【第1回 錯聴】「子音知覚と時間特性」に関わる指標であり、破裂子音（/p/ と /b/ など）で口が開いて破裂してから声帯が振動し始めるまでの時間を何と呼ぶか？",
+        options: [
+          "VOT（voice onset time）",
+          "ITD（両耳間時間差）",
+          "SPL（音圧レベル）",
+          "GPC（文字音素変換）",
+        ],
+        correct: "VOT（voice onset time）",
+        explanation: "第1回の表「子音知覚と時間特性（voice onset time）」そのものです！",
+      },
+      {
+        id: "cw-28",
+        tag: "第1回 錯聴",
+        category: "音声",
+        importance: 2,
+        isCalc: false,
+        question: "【第1回 錯聴】音声のフォルマント周波数変化だけを数本の純音（サイン波）で再現したもので、最初は電子音に聞こえるが一度言葉と分かると声に聞こえる合成音声はどれか？",
+        options: [
+          "サインウェーブスピーチ（sine wave スピーチ）",
+          "模擬難聴音声",
+          "モスキート音",
+          "ホワイトノイズ",
+        ],
+        correct: "サインウェーブスピーチ（sine wave スピーチ）",
+        explanation: "第1回の表「フォルマント合成音声（sine wave スピーチ）」です！",
+      },
     ];
 
     /* =========================================================
-       予想問題データ（2年分・計30問：2025年度傾向15問 + 2026年度本番予想15問）
+       予想問題データ（2年分・計36問：重要度★★★/★★☆/★☆☆付き）
        ========================================================= */
     const EXAM_QUESTIONS = [
-      // --- 2026年度 本番予想セット (15問) ---
+      // --- 2026年度 本番予想セット (18問) ---
       {
         id: "ex26-1",
         year: "2026",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: false,
         question: "音の物理的な性質に関する記述として、誤っているものはどれか？",
         options: [
           "音は真空中でも空気中と同じ速さで伝わる",
@@ -1353,7 +1887,10 @@
       {
         id: "ex26-2",
         year: "2026",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "1600",
         question: "基準となる音（100 Hz）から「4オクターブ上」の音の周波数は何 Hz か？",
         options: ["1,600 Hz", "400 Hz", "800 Hz", "1,200 Hz"],
         correct: "1,600 Hz",
@@ -1362,7 +1899,10 @@
       {
         id: "ex26-3",
         year: "2026",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "60",
         question: "ある騒音の音圧が基準音圧（20 μPa）の 1,000 倍であるとき、この騒音の音圧レベル（dB SPL）はいくつか？",
         options: ["60 dB SPL", "30 dB SPL", "100 dB SPL", "90 dB SPL"],
         correct: "60 dB SPL",
@@ -1371,25 +1911,45 @@
       {
         id: "ex26-4",
         year: "2026",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "2.3",
+        question: "log₁₀(2) ≒ 0.3 とするとき、log₁₀(200) の近似値を手計算で求めよ。",
+        options: ["2.3", "0.6", "2.03", "6.0"],
+        correct: "2.3",
+        explanation: "200 = 2 × 10² なので、log₁₀(200) = log₁₀(2) + log₁₀(10²) = 0.3 + 2 = 2.3 です！",
+      },
+      {
+        id: "ex26-5",
+        year: "2026",
+        importance: 3,
+        category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "24",
         question: "サンプリング周波数 48 kHz で音をデジタル化するとき、サンプリング定理によって正確に表現できる最大の周波数は何 kHz か？",
         options: ["24 kHz", "96 kHz", "48 kHz", "12 kHz"],
         correct: "24 kHz",
         explanation: "サンプリング定理より、表現できる最大周波数（ナイキスト周波数）はサンプリング周波数の半分です。48 kHz ÷ 2 = 24 kHz。",
       },
       {
-        id: "ex26-5",
+        id: "ex26-6",
         year: "2026",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "176400",
         question: "サンプリング周波数 44.1 kHz、量子化ビット数 16 bit、ステレオ（2ch）で 1 秒間録音したときのデータ容量は何 Byte か？",
         options: ["176,400 Byte", "88,200 Byte", "1,411,200 Byte", "352,800 Byte"],
         correct: "176,400 Byte",
         explanation: "44,100 Hz × 16 bit × 2 ch × 1秒 = 1,411,200 bit。これを Byte に換算するため 8 で割ると、176,400 Byte（約 176.4 KB/秒）になります！",
       },
       {
-        id: "ex26-6",
+        id: "ex26-7",
         year: "2026",
+        importance: 3,
         category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "等ラウドネス曲線に関する説明として、最も適切なものはどれか？",
         options: [
           "同じ音圧レベルでも周波数によって感じる大きさは異なり、3〜4kHz付近が最も感度が高い",
@@ -1401,18 +1961,34 @@
         explanation: "超頻出の等ラウドネス曲線！人間の耳は3〜4kHz付近が最も感度が高く、低音域や高音域では感度が下がります。",
       },
       {
-        id: "ex26-7",
+        id: "ex26-8",
         year: "2026",
+        importance: 3,
         category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "聴覚の4つのレベル表記のうち、「健康な若者の平均的な最小可聴値」を各周波数で 0 dB の基準に定めたものはどれか？",
         options: ["HL（聴力レベル）", "SL（感覚レベル）", "SPL（音圧レベル）", "IL（音の強さレベル）"],
         correct: "HL（聴力レベル）",
         explanation: "HL（Hearing Level：聴力レベル）は健聴者の平均閾値を0dBとしたもので、オージオグラム（聴力検査）で使われます。",
       },
       {
-        id: "ex26-8",
+        id: "ex26-9",
         year: "2026",
+        importance: 3,
         category: "聴覚・心理・ITD",
+        isCalc: true,
+        numericAnswer: "0.64",
+        question: "頭を半径 r = 8.5 cm の球、音速 340 m/s、円周率 π = 3.14 とする。真横（90°）からの音の経路差 d = r(π/2 + 1) で表されるとき、ITD（両耳間時間差）は約何 ms か？（小数第2位まで）",
+        options: ["約 0.64 ms", "約 0.32 ms", "約 6.4 ms", "約 1.28 ms"],
+        correct: "約 0.64 ms",
+        explanation: "π=3.14 より、d = 8.5 × (1.57 + 1) = 8.5 × 2.57 cm = 0.085 × 2.57 m。340で割ると 0.00025 × 2.57 = 0.0006425 秒 ≒ 0.64 ms です！",
+      },
+      {
+        id: "ex26-10",
+        year: "2026",
+        importance: 2,
+        category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "音源の方向を知覚する手がかりである ITD（両耳間時間差）と ILD（両耳間レベル差）の説明として正しいものはどれか？",
         options: [
           "ITDは主に低い音（約1.5kHz以下）で有効であり、ILDは主に高い音で有効である",
@@ -1421,39 +1997,90 @@
           "ILDは耳小骨の振動時間差によって生じる",
         ],
         correct: "ITDは主に低い音（約1.5kHz以下）で有効であり、ILDは主に高い音で有効である",
-        explanation: "低い音は波長が長く頭を回り込みやすいためレベル差がつきにくく、時間差（ITD）が活躍します。高い音は頭が影になって減衰するためレベル差（ILD）が活躍します。",
+        explanation: "低い音は頭を回り込みやすく時間差（ITD）が活躍し、高い音は頭が音響陰影（壁）になるためレベル差（ILD）が活躍します。",
       },
       {
-        id: "ex26-9",
+        id: "ex26-11",
         year: "2026",
+        importance: 2,
         category: "聴覚・心理・ITD",
-        question: "耳の構造において、鼓膜の振動をテコの原理で増幅し、液体で満たされた内耳（蝸牛）へ効率よく伝える役割を持つのはどれか？",
-        options: ["耳小骨（中耳）", "耳介（外耳）", "有毛細胞（内耳）", "聴神経"],
-        correct: "耳小骨（中耳）",
-        explanation: "中耳にある3つの小さな骨（ツチ骨・キヌタ骨・アブミ骨）が、空気から液体への振動伝達ロスを防ぐ（インピーダンス整合）働きをします。",
+        isCalc: false,
+        question: "老人性難聴および模擬難聴システムに関する記述として、正しいものはどれか？",
+        options: [
+          "高い周波数の聞こえが悪くなり、感度の低下だけでなく時間分解能や周波数選択性の劣化により音が歪んで聞こえる",
+          "低い周波数だけが聞こえなくなり、高い周波数は若い頃より敏感になる",
+          "外耳道の耳垢が原因の伝音性難聴の一種であり、音を大きくすれば完全に元の通りに聞こえる",
+          "補充現象とは、すべての音が実際の半分以下の音量に小さく聞こえる現象である",
+        ],
+        correct: "高い周波数の聞こえが悪くなり、感度の低下だけでなく時間分解能や周波数選択性の劣化により音が歪んで聞こえる",
+        explanation: "老人性難聴は感音性難聴であり、高周波の感度低下・時間分解能劣化・補充現象・周波数選択性劣化によって歪みが生じます。",
       },
       {
-        id: "ex26-10",
+        id: "ex26-12",
         year: "2026",
+        importance: 2,
         category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "「耳には『バ』という音声を流しながら、口の動きが『ガ』と言っている映像を見せると、『ダ』と聞こえてしまう」視聴覚統合の錯聴現象を何と呼ぶか？",
         options: ["マガーク効果", "連続聴効果", "音韻修復現象", "モスキート効果"],
         correct: "マガーク効果",
         explanation: "視覚情報と聴覚情報が脳内で統合されて別の音に聞こえる現象を「マガーク効果（McGurk effect）」といいます。",
       },
       {
-        id: "ex26-11",
+        id: "ex26-13",
         year: "2026",
+        importance: 3,
         category: "音声・言語認知",
+        isCalc: false,
         question: "発声器官のうち、舌の根元（舌根）の奥にあり、口腔と喉頭をつなぐ「のどの通り道」の名称はどれか？",
         options: ["咽頭", "硬口蓋", "歯茎", "鼻腔"],
         correct: "咽頭",
         explanation: "p50の発声器官の重要ポイントです！舌の後ろ側ののどの空間を「咽頭（いんとう）」、声帯があるのどぼとけ付近を「喉頭（こうとう）」と呼びます。",
       },
       {
-        id: "ex26-12",
+        id: "ex26-14",
         year: "2026",
+        importance: 3,
         category: "音声・言語認知",
+        isCalc: false,
+        question: "日本語の単語「コンピューター」に含まれる「モーラ数」と「シラブル（音節）数」の正しい組み合わせはどれか？",
+        options: ["6モーラ・3シラブル", "3モーラ・6シラブル", "6モーラ・6シラブル", "4モーラ・3シラブル"],
+        correct: "6モーラ・3シラブル",
+        explanation: "モーラ（拍）は「コ・ン・ピュ・ー・タ・ー」の6つ。シラブル（音節）は「コン・ピュー・ター」の3つです（撥音「ン」と長音「ー」は単独でシラブルになれません）。",
+      },
+      {
+        id: "ex26-15",
+        year: "2026",
+        importance: 3,
+        category: "音声・言語認知",
+        isCalc: false,
+        question: "日本語母語話者が、英語などの子音連続（例：ebzo）を聞いたときに実際には存在しない母音 /u/ などを補って聞いてしまう現象を何と呼ぶか？",
+        options: ["音韻挿入（Epenthesis）", "音韻修復現象", "連続聴効果", "カクテルパーティー効果"],
+        correct: "音韻挿入（Epenthesis）",
+        explanation: "演習課題12のテーマである「音韻挿入（母音挿入 / Epenthesis）」です。日本語の音節構造（子音で終わらない）が影響しています。",
+      },
+      {
+        id: "ex26-16",
+        year: "2026",
+        importance: 2,
+        category: "音声・言語認知",
+        isCalc: false,
+        question: "失読症（失語症による読みの障害）のうち、非語彙経路（GPC規則）の選択的障害により、発音可能な非語（造語）が読めず既知の単語に読んでしまう「語彙化エラー」が生じるものはどれか？",
+        options: [
+          "音韻失読（phonological dyslexia）",
+          "表層失読（surface dyslexia）",
+          "伝音性難聴",
+          "連続聴効果",
+        ],
+        correct: "音韻失読（phonological dyslexia）",
+        explanation: "非語（造語）が読めなくなり、語彙化エラー（「完労」→「完全」）が起きるのは「音韻失読」です。",
+      },
+      {
+        id: "ex26-17",
+        year: "2026",
+        importance: 1,
+        category: "音声・言語認知",
+        isCalc: false,
         question: "日本語の5母音における F1-F2 平面の特徴として、正しいものはどれか？",
         options: [
           "女性は男性より声道が短いため、全体的に F1・F2 ともに高周波側に位置する",
@@ -1462,41 +2089,28 @@
           "母音の区別は F1 のみで決まり、F2 は関係しない",
         ],
         correct: "女性は男性より声道が短いため、全体的に F1・F2 ともに高周波側に位置する",
-        explanation: "声道（共鳴管）が短いほど共鳴周波数は高くなります。よって女声は男声よりF1・F2ともに高めです。また、/a/はF1が最大、/i/はF2が最大です。",
+        explanation: "声道（共鳴管）が短いほど共鳴周波数は高くなります。よって女声は男声よりF1・F2ともに高めです。",
       },
       {
-        id: "ex26-13",
+        id: "ex26-18",
         year: "2026",
+        importance: 1,
         category: "音声・言語認知",
-        question: "日本語の単語「コンピューター」に含まれる「モーラ数」と「シラブル（音節）数」の正しい組み合わせはどれか？",
-        options: ["6モーラ・3シラブル", "3モーラ・6シラブル", "6モーラ・6シラブル", "4モーラ・3シラブル"],
-        correct: "6モーラ・3シラブル",
-        explanation: "モーラ（拍）は「コ・ン・ピュ・ー・タ・ー」の6つ。シラブル（音節）は「コン・ピュー・ター」の3つです（撥音「ン」と長音「ー」は単独でシラブルになれません）。",
-      },
-      {
-        id: "ex26-14",
-        year: "2026",
-        category: "音声・言語認知",
-        question: "日本語母語話者が、英語などの子音連続（例：ebzo）を聞いたときに実際には存在しない母音 /u/ などを補って聞いてしまう現象を何と呼ぶか？",
-        options: ["音韻挿入（Epenthesis）", "音韻修復現象", "連続聴効果", "カクテルパーティー効果"],
-        correct: "音韻挿入（Epenthesis）",
-        explanation: "演習課題12のテーマである「音韻挿入（母音挿入 / Epenthesis）」です。日本語の音節構造（子音で終わらない）が影響しています。",
-      },
-      {
-        id: "ex26-15",
-        year: "2026",
-        category: "音声・言語認知",
+        isCalc: false,
         question: "破裂子音（/p/ と /b/ など）の知覚において、破裂が起きてから声帯が振動し始めるまでの時間差を何と呼ぶか？",
         options: ["VOT（Voice Onset Time）", "ITD（両耳間時間差）", "SPL（音圧レベル）", "F0（基本周波数）"],
         correct: "VOT（Voice Onset Time）",
-        explanation: "第1回の「子音知覚と時間特性」で扱われた VOT（声立て時間）です。VOTが短いと有声音（/b/）、長いと無声音（/p/）に聞こえます。",
+        explanation: "第1回の「子音知覚と時間特性」で扱われた VOT（声立て時間）です。",
       },
 
-      // --- 2025年度 過去問傾向セット (15問) ---
+      // --- 2025年度 過去問傾向セット (18問) ---
       {
         id: "ex25-1",
         year: "2025",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "20",
         question: "ある音の「音の強さ（I）」が元の 100 倍になったとき、音の強さのレベル（dB IL）は何 dB 変化するか？",
         options: ["+20 dB", "+40 dB", "+10 dB", "+100 dB"],
         correct: "+20 dB",
@@ -1505,7 +2119,10 @@
       {
         id: "ex25-2",
         year: "2025",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "40",
         question: "信号（S）のパワーが雑音（N）のパワーの 10,000 倍であるとき、S/N比は何 dB か？",
         options: ["40 dB", "80 dB", "20 dB", "100 dB"],
         correct: "40 dB",
@@ -1514,7 +2131,9 @@
       {
         id: "ex25-3",
         year: "2025",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: false,
         question: "基準音 440 Hz の「2オクターブ上」と「1オクターブ下」の周波数の正しい組み合わせはどれか？",
         options: ["1,760 Hz と 220 Hz", "880 Hz と 220 Hz", "1,760 Hz と 110 Hz", "1,320 Hz と 220 Hz"],
         correct: "1,760 Hz と 220 Hz",
@@ -1523,7 +2142,33 @@
       {
         id: "ex25-4",
         year: "2025",
+        importance: 3,
         category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "5.1",
+        question: "log₁₀(2) ≒ 0.3、log₁₀(3) ≒ 0.5 とするとき、log₁₀(120000) の近似値を手計算で求めよ。",
+        options: ["5.1", "4.8", "5.5", "6.2"],
+        correct: "5.1",
+        explanation: "120000 = 12 × 10⁴ = 3 × 2² × 10⁴ と分解します。よって log₁₀(3) + 2×log₁₀(2) + 4 = 0.5 + 0.6 + 4 = 5.1 です！",
+      },
+      {
+        id: "ex25-5",
+        year: "2025",
+        importance: 3,
+        category: "音の物理・デジタル化",
+        isCalc: true,
+        numericAnswer: "480",
+        question: "サンプリング周波数 8 kHz、量子化ビット数 8 bit、モノラル（1ch）の電話音声を 1 分間（60秒）記録したときのデータ容量は何 KB（1KB=1000Byte）か？",
+        options: ["480 KB", "3,840 KB", "240 KB", "960 KB"],
+        correct: "480 KB",
+        explanation: "8,000 Hz × 8 bit × 1 ch × 60秒 = 3,840,000 bit。Byteに直すため ÷8 すると 480,000 Byte ＝ 480 KB です！（8bit = 1Byte なので 8000 × 1 × 60 と計算すると速い！）",
+      },
+      {
+        id: "ex25-6",
+        year: "2025",
+        importance: 2,
+        category: "音の物理・デジタル化",
+        isCalc: false,
         question: "音のデジタル化における「量子化ビット数」を 8 bit から 16 bit に増やすと、どのような変化が起きるか？",
         options: [
           "振幅（音の大きさ）の表現段階が細かくなり、ノイズが減るがデータ容量は2倍になる",
@@ -1532,30 +2177,26 @@
           "モノラルからステレオに自動的に変換される",
         ],
         correct: "振幅（音の大きさ）の表現段階が細かくなり、ノイズが減るがデータ容量は2倍になる",
-        explanation: "8bitは2⁸=256段階、16bitは2¹⁶=65,536段階で音の大きさを記録します。ビット数が2倍になるとデータ容量も2倍になります（周波数上限を決めるのはサンプリング周波数です）。",
-      },
-      {
-        id: "ex25-5",
-        year: "2025",
-        category: "音の物理・デジタル化",
-        question: "サンプリング周波数 8 kHz、量子化ビット数 8 bit、モノラル（1ch）の電話音声を 1 分間（60秒）記録したときのデータ容量は何 KB（キロバイト、1KB=1000Byte）か？",
-        options: ["480 KB", "3,840 KB", "240 KB", "960 KB"],
-        correct: "480 KB",
-        explanation: "8,000 Hz × 8 bit × 1 ch × 60秒 = 3,840,000 bit。Byteに直すため ÷8 すると 480,000 Byte ＝ 480 KB です！（8bit = 1Byte なので 8000 × 1 × 60 と暗算してもOK！）",
-      },
-      {
-        id: "ex25-6",
-        year: "2025",
-        category: "聴覚・心理・ITD",
-        question: "頭を半径 r = 9 cm の球、音速 340 m/s、円周率 π = 3.14 としたとき、正面（0°）から音が到来した場合の両耳間時間差（ITD）はいくらか？",
-        options: ["0 ms", "0.65 ms", "0.32 ms", "1.0 ms"],
-        correct: "0 ms",
-        explanation: "真正面（0°）または真後ろ（180°）からの音は、左右の耳までの距離が全く同じになるため、経路差も時間差（ITD）も 0 ms になります！ひっかけ問題に注意。",
+        explanation: "8bitは2⁸=256段階、16bitは2¹⁶=65,536段階で音の大きさを記録します。ビット数が2倍になるとデータ容量も2倍になります。",
       },
       {
         id: "ex25-7",
         year: "2025",
+        importance: 3,
         category: "聴覚・心理・ITD",
+        isCalc: true,
+        numericAnswer: "0",
+        question: "頭を半径 r = 9 cm の球、音速 340 m/s、円周率 π = 3.14 としたとき、真正面（0°）から音が到来した場合の両耳間時間差（ITD）は何 ms か？",
+        options: ["0 ms", "0.65 ms", "0.32 ms", "1.0 ms"],
+        correct: "0 ms",
+        explanation: "真正面（0°）または真後ろ（180°）からの音は、左右の耳までの距離が全く同じになるため、経路差も時間差（ITD）も 0 ms になります！",
+      },
+      {
+        id: "ex25-8",
+        year: "2025",
+        importance: 2,
+        category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "内耳の「蝸牛（かぎゅう）」の内部にある基底膜の働きとして正しいものはどれか？",
         options: [
           "入口（基部）付近が高い音に、奥（頂部）付近が低い音に共振して周波数分析を行う",
@@ -1564,12 +2205,14 @@
           "空気を送り出して声を発生させる",
         ],
         correct: "入口（基部）付近が高い音に、奥（頂部）付近が低い音に共振して周波数分析を行う",
-        explanation: "蝸牛の基底膜は入口側が細くて硬く（高音に共振）、奥に行くほど幅広くて柔らかい（低音に共振）ため、ピアノの鍵盤のように周波数を分解します。",
+        explanation: "蝸牛の基底膜は入口側が細くて硬く（高音に共振）、奥に行くほど幅広くて柔らかい（低音に共振）ため、周波数を分解します。",
       },
       {
-        id: "ex25-8",
+        id: "ex25-9",
         year: "2025",
+        importance: 2,
         category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "人間の聴覚の役割に関する記述として、授業資料の内容と一致しないものはどれか？",
         options: [
           "睡眠中は視覚と同様に聴覚の機能も完全に停止する",
@@ -1581,18 +2224,22 @@
         explanation: "目覚まし時計で起きられるように、聴覚は睡眠中も完全には停止せず24時間不眠不休で働いています！",
       },
       {
-        id: "ex25-9",
+        id: "ex25-10",
         year: "2025",
+        importance: 2,
         category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "途切れた純音や旋律の隙間に大きな雑音（ノイズ）を挿入すると、元の音が途切れずに連続して鳴っているように聞こえる錯聴現象はどれか？",
         options: ["連続聴効果", "マガーク効果", "音韻挿入", "ドップラー効果"],
         correct: "連続聴効果",
         explanation: "雑音によって元の音がマスク（遮蔽）されただけだと脳が補完する現象を「連続聴効果（聴覚情景分析）」といいます。",
       },
       {
-        id: "ex25-10",
+        id: "ex25-11",
         year: "2025",
+        importance: 2,
         category: "聴覚・心理・ITD",
+        isCalc: false,
         question: "高周波音（約17kHz付近のモスキート音）が年齢とともに聞こえにくくなる主な原因はどれか？",
         options: [
           "蝸牛の入口付近にある高音担当の有毛細胞から加齢により衰えるため",
@@ -1604,36 +2251,60 @@
         explanation: "蝸牛の入口（高周波を担当）はすべての音が通過するため負担が大きく、加齢とともにダメージを受けやすいのです。",
       },
       {
-        id: "ex25-11",
+        id: "ex25-12",
         year: "2025",
+        importance: 3,
         category: "音声・言語認知",
+        isCalc: false,
         question: "発声器官のうち、食べ物を飲み込むときに気管にフタをして誤嚥を防ぐ弁の名称はどれか？",
         options: ["喉頭蓋", "軟口蓋", "硬口蓋", "口蓋垂"],
         correct: "喉頭蓋",
         explanation: "p50の発声器官の図に出てくる「喉頭蓋（こうとうがい）」です。舌根の下、声帯のすぐ上に位置します。",
       },
       {
-        id: "ex25-12",
-        year: "2025",
-        category: "音声・言語認知",
-        question: "通常の音声のフォルマント周波数（F1〜F3など）の変化だけを3〜4本の純音（サイン波）で再現した合成音声を何と呼ぶか？",
-        options: ["サインウェーブスピーチ", "模擬難聴音声", "ホワイトノイズ", "ボコーダー音"],
-        correct: "サインウェーブスピーチ",
-        explanation: "第1回の「フォルマント合成音声」で紹介された「サインウェーブスピーチ（sine wave speech）」です。人間の脳がフォルマントの動きから言葉を抽出している証拠になります。",
-      },
-      {
         id: "ex25-13",
         year: "2025",
+        importance: 2,
         category: "音声・言語認知",
-        question: "会話の単語の一部を咳払いや雑音で完全に置き換えても、文脈によって元の音素がハッキリ聞こえてしまう現象はどれか？",
-        options: ["音韻修復現象", "音韻挿入（Epenthesis）", "マガーク効果", "両耳マスキング解除"],
-        correct: "音韻修復現象",
-        explanation: "「言語音知覚の頑健性」を示す「音韻修復現象（Phonemic Restoration）」です。雑音が多いカフェでも会話が成り立つ理由の一つです。",
+        isCalc: false,
+        question: "失読症（失語症による読みの障害）のうち、例外語（非典型語）の読みに選択的な障害が出て、漢字の典型読みを繋げて読んでしまう（LARCエラー）症状はどれか？",
+        options: [
+          "表層失読（surface dyslexia）",
+          "音韻失読（phonological dyslexia）",
+          "音韻修復現象",
+          "補充現象",
+        ],
+        correct: "表層失読（surface dyslexia）",
+        explanation: "例外語の読みに障害が出て典型読みを当てはめるLARCエラーが生じるのは「表層失読」です。",
       },
       {
         id: "ex25-14",
         year: "2025",
+        importance: 2,
         category: "音声・言語認知",
+        isCalc: false,
+        question: "通常の音声のフォルマント周波数（F1〜F3など）の変化だけを3〜4本の純音（サイン波）で再現した合成音声を何と呼ぶか？",
+        options: ["サインウェーブスピーチ", "模擬難聴音声", "ホワイトノイズ", "ボコーダー音"],
+        correct: "サインウェーブスピーチ",
+        explanation: "第1回の「フォルマント合成音声」で紹介された「サインウェーブスピーチ（sine wave speech）」です。",
+      },
+      {
+        id: "ex25-15",
+        year: "2025",
+        importance: 2,
+        category: "音声・言語認知",
+        isCalc: false,
+        question: "会話の単語の一部を咳払いや雑音で完全に置き換えても、文脈によって元の音素がハッキリ聞こえてしまう現象はどれか？",
+        options: ["音韻修復現象", "音韻挿入（Epenthesis）", "マガーク効果", "両耳マスキング解除"],
+        correct: "音韻修復現象",
+        explanation: "「言語音知覚の頑健性」を示す「音韻修復現象（Phonemic Restoration）」です。",
+      },
+      {
+        id: "ex25-16",
+        year: "2025",
+        importance: 3,
+        category: "音声・言語認知",
+        isCalc: false,
         question: "日本語の「特殊拍」に含まれ、1モーラを構成するが単独では1シラブル（音節）になれないものの組み合わせはどれか？",
         options: [
           "撥音「ん」・促音「っ」・長音「ー」",
@@ -1645,13 +2316,26 @@
         explanation: "日本語の特殊拍（ん・っ・ー）は、リズム上は1モーラとして数えられますが、シラブルとしては直前の音節にくっつきます。",
       },
       {
-        id: "ex25-15",
+        id: "ex25-17",
         year: "2025",
+        importance: 1,
         category: "音声・言語認知",
+        isCalc: false,
         question: "日本語の5母音のうち、舌の位置が最も高く前寄りにあるため「F1が低く、F2が最も高い」母音はどれか？",
         options: ["/i/（い）", "/a/（あ）", "/o/（お）", "/u/（う）"],
         correct: "/i/（い）",
-        explanation: "F1-F2平面の鉄板知識！/i/ は口が狭く（F1が低い）舌が最も前寄り（F2が最高）に位置します。逆に /a/ は F1 が最高、/o/ は F2 が最低です。",
+        explanation: "F1-F2平面の鉄板知識！/i/ は口が狭く（F1が低い）舌が最も前寄り（F2が最高）に位置します。",
+      },
+      {
+        id: "ex25-18",
+        year: "2025",
+        importance: 1,
+        category: "音声・言語認知",
+        isCalc: false,
+        question: "日本語の5母音のうち、口を最も大きく開けるため「F1が最も高い」母音と、舌が後ろ寄りで唇を丸めるため「F2が最も低い」母音の組み合わせはどれか？",
+        options: ["/a/ と /o/", "/i/ と /u/", "/e/ と /i/", "/u/ と /a/"],
+        correct: "/a/ と /o/",
+        explanation: "F1-F2図（図3.7）より、F1（横軸）が最も右（高い）にあるのは /a/、F2（縦軸）が最も下（低い）にあるのは /o/ です。",
       },
     ];
 
@@ -1668,9 +2352,9 @@
     };
 
     /* =========================================================
-       汎用クイズ実行コンポーネント（授業内問題 & 予想問題 共通）
+       汎用クイズ実行コンポーネント（筆記モード＆4択モード両対応）
        ========================================================= */
-    const QuizRunner = ({ title, subtitle, questions, onBack, accentColor = "indigo" }) => {
+    const QuizRunner = ({ title, questions, onBack }) => {
       // 各問題の選択肢を初回マウント時にランダム配置
       const preparedQuestions = useMemo(() => {
         return questions.map((q) => ({
@@ -1684,6 +2368,12 @@
       const [score, setScore] = useState(0);
       const [wrongList, setWrongList] = useState([]);
       const [isFinished, setIsFinished] = useState(false);
+
+      // 紙の筆記試験対策：選択肢を隠して自力で考える「筆記モード」
+      const [writtenMode, setWrittenMode] = useState(false);
+      const [revealChoices, setRevealChoices] = useState(false);
+      const [calcDraft, setCalcDraft] = useState("");
+      const [calcFeedback, setCalcFeedback] = useState(null);
 
       const currentQ = preparedQuestions[currentIdx];
       const isAnswered = selectedOpt !== null;
@@ -1699,10 +2389,25 @@
         }
       };
 
+      const handleCheckNumericDraft = () => {
+        if (!calcDraft.trim() || !currentQ.numericAnswer) return;
+        const val = parseFloat(calcDraft.trim());
+        const target = parseFloat(currentQ.numericAnswer);
+        if (!isNaN(val) && Math.abs(val - target) <= Math.max(0.02, Math.abs(target) * 0.02)) {
+          setCalcFeedback("ok");
+        } else {
+          setCalcFeedback("ng");
+        }
+        setRevealChoices(true);
+      };
+
       const handleNext = () => {
         if (currentIdx + 1 < preparedQuestions.length) {
           setCurrentIdx((prev) => prev + 1);
           setSelectedOpt(null);
+          setRevealChoices(false);
+          setCalcDraft("");
+          setCalcFeedback(null);
         } else {
           setIsFinished(true);
         }
@@ -1714,6 +2419,9 @@
         setScore(0);
         setWrongList([]);
         setIsFinished(false);
+        setRevealChoices(false);
+        setCalcDraft("");
+        setCalcFeedback(null);
       };
 
       if (isFinished) {
@@ -1750,7 +2458,7 @@
 
               <p className="text-sm text-slate-600 leading-relaxed">
                 {rate === 100
-                  ? "完璧です！この範囲は試験本番でも満点間違いなし！"
+                  ? "完璧です！紙の筆記試験本番でも満点間違いなし！"
                   : rate >= 80
                   ? "素晴らしい仕上がり！間違えた問題だけ復習すれば盤石です。"
                   : "ナイスチャレンジ！解説を読んで、もう1周解くと一気に定着します！"}
@@ -1782,7 +2490,7 @@
                   間違えた問題の見直し（{wrongList.length}問）
                 </h3>
                 <div className="space-y-3">
-                  {wrongList.map((wq, i) => (
+                  {wrongList.map((wq) => (
                     <div key={wq.id} className="p-3.5 rounded-2xl bg-white/85 border border-rose-100 text-xs space-y-1.5">
                       <div className="font-bold text-slate-800 leading-relaxed">Q. {wq.question}</div>
                       <div className="text-emerald-700 font-bold">正解：{wq.correct}</div>
@@ -1797,6 +2505,7 @@
       }
 
       const progressPct = ((currentIdx + 1) / preparedQuestions.length) * 100;
+      const shouldHideOptions = writtenMode && !revealChoices && !isAnswered;
 
       return (
         <div className="animate-fade-slide space-y-4 pb-8">
@@ -1810,8 +2519,25 @@
               <Icon name="chevronLeft" className="w-4 h-4" />
               戻る
             </button>
+
+            {/* 筆記モード切替スイッチ */}
+            <button
+              type="button"
+              onClick={() => {
+                setWrittenMode(!writtenMode);
+                setRevealChoices(false);
+              }}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border ${
+                writtenMode
+                  ? "bg-amber-500 text-white border-amber-600 shadow-sm"
+                  : "glass text-slate-600 border-white hover:bg-white"
+              }`}
+            >
+              {writtenMode ? "✍️ 筆記（自力解答）ON" : "📝 筆記モード切替"}
+            </button>
+
             <div className="text-right">
-              <div className="text-xs font-bold text-indigo-700">{title}</div>
+              <div className="text-xs font-bold text-indigo-700 truncate max-w-[130px] sm:max-w-none">{title}</div>
               <div className="text-[11px] font-bold text-slate-500">
                 第 {currentIdx + 1} 問 / 全 {preparedQuestions.length} 問
               </div>
@@ -1842,6 +2568,11 @@
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
                 {currentQ.category}
               </span>
+              {currentQ.isCalc && (
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                  🧮 計算問題
+                </span>
+              )}
               {currentQ.importance && <ImportanceBadge level={currentQ.importance} />}
             </div>
 
@@ -1849,48 +2580,97 @@
               {currentQ.question}
             </h3>
 
-            {/* ランダム配置された選択肢 */}
-            <div className="space-y-2.5 pt-1">
-              {currentQ.shuffledOptions.map((opt, idx) => {
-                const isThisCorrect = opt === currentQ.correct;
-                const isThisSelected = opt === selectedOpt;
-
-                let btnClass =
-                  "bg-white/85 border-slate-200/80 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50";
-                let iconNode = (
-                  <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">
-                    {["A", "B", "C", "D"][idx]}
-                  </span>
-                );
-
-                if (isAnswered) {
-                  if (isThisCorrect) {
-                    // 正解は緑色
-                    btnClass = "bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm ring-2 ring-emerald-200";
-                    iconNode = <Icon name="check" className="w-6 h-6 text-emerald-600 shrink-0" />;
-                  } else if (isThisSelected) {
-                    // 選んだ不正解は赤色
-                    btnClass = "bg-rose-50 border-rose-500 text-rose-900 shadow-sm ring-2 ring-rose-200";
-                    iconNode = <Icon name="x" className="w-6 h-6 text-rose-600 shrink-0" />;
-                  } else {
-                    btnClass = "bg-white/40 border-slate-100 text-slate-400 opacity-70";
-                  }
-                }
-
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    disabled={isAnswered}
-                    onClick={() => handleSelect(opt)}
-                    className={`w-full p-3.5 sm:p-4 rounded-2xl border-2 text-left text-sm font-bold transition-all flex items-center gap-3 active:scale-[0.99] ${btnClass}`}
+            {/* 筆記モード中の自力思考・数値入力エリア */}
+            {shouldHideOptions ? (
+              <div className="p-4 rounded-2xl bg-amber-50/90 border-2 border-amber-200 space-y-3 animate-fade-slide">
+                <div className="text-xs font-bold text-amber-900">
+                  ✍️ 【紙の筆記試験トレーニング】選択肢を見る前に、まず自力で答えを出そう！
+                </div>
+                {currentQ.isCalc && currentQ.numericAnswer && (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="計算した数値を入力（半角）"
+                      value={calcDraft}
+                      onChange={(e) => setCalcDraft(e.target.value)}
+                      className="flex-1 px-3 py-2.5 rounded-xl bg-white border border-amber-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCheckNumericDraft}
+                      className="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow hover:bg-amber-700"
+                    >
+                      数値チェック
+                    </button>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setRevealChoices(true)}
+                  className="w-full py-3 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-xs hover:bg-amber-100/60 transition-all"
+                >
+                  👀 選択肢を表示して答え合わせする
+                </button>
+              </div>
+            ) : (
+              <>
+                {calcFeedback && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-bold ${
+                      calcFeedback === "ok"
+                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                        : "bg-amber-100 text-amber-900 border border-amber-300"
+                    }`}
                   >
-                    {iconNode}
-                    <span className="leading-snug">{opt}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    {calcFeedback === "ok"
+                      ? `🎉 自力計算ドンピシャ正解（${calcDraft}）！下の選択肢を選んで解説も確認しよう！`
+                      : `💡 入力値（${calcDraft}）と少しズレがあるかも！下の選択肢から選んで途中式をチェックしよう！`}
+                  </div>
+                )}
+
+                {/* ランダム配置された選択肢 */}
+                <div className="space-y-2.5 pt-1">
+                  {currentQ.shuffledOptions.map((opt, idx) => {
+                    const isThisCorrect = opt === currentQ.correct;
+                    const isThisSelected = opt === selectedOpt;
+
+                    let btnClass =
+                      "bg-white/85 border-slate-200/80 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50";
+                    let iconNode = (
+                      <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">
+                        {["A", "B", "C", "D"][idx]}
+                      </span>
+                    );
+
+                    if (isAnswered) {
+                      if (isThisCorrect) {
+                        btnClass = "bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm ring-2 ring-emerald-200";
+                        iconNode = <Icon name="check" className="w-6 h-6 text-emerald-600 shrink-0" />;
+                      } else if (isThisSelected) {
+                        btnClass = "bg-rose-50 border-rose-500 text-rose-900 shadow-sm ring-2 ring-rose-200";
+                        iconNode = <Icon name="x" className="w-6 h-6 text-rose-600 shrink-0" />;
+                      } else {
+                        btnClass = "bg-white/40 border-slate-100 text-slate-400 opacity-70";
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        disabled={isAnswered}
+                        onClick={() => handleSelect(opt)}
+                        className={`w-full p-3.5 sm:p-4 rounded-2xl border-2 text-left text-sm font-bold transition-all flex items-center gap-3 active:scale-[0.99] ${btnClass}`}
+                      >
+                        {iconNode}
+                        <span className="leading-snug">{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
 
             {/* 解答後にアニメーションで展開される解説ボックス */}
             {isAnswered && (
@@ -1945,11 +2725,13 @@
 
       // 授業内問題モードの状態
       const [classworkSession, setClassworkSession] = useState(null);
+      const [cwSortByImp, setCwSortByImp] = useState(true);
 
       // 予想問題モードの状態
       const [examSession, setExamSession] = useState(null);
+      const [examImpFilter, setExamImpFilter] = useState("all"); // 'all' | 3 | 2
+      const [examSortOrder, setExamSortOrder] = useState("importance"); // 'importance' | 'default' | 'random'
 
-      // タブ切り替え時にページ上部へスクロール
       const switchTab = (tab) => {
         setActiveTab(tab);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1962,40 +2744,65 @@
 
       const selectedUnit = REVIEW_UNITS.find((u) => u.id === selectedUnitId);
 
-      // 授業内問題のカテゴリ別セット生成
+      // 授業内問題のセット生成（重要度順ソート対応）
       const startClasswork = (filterType) => {
-        if (filterType === "all") {
-          setClassworkSession({
-            title: "授業内問題・演習問題集 全16問",
-            questions: CLASSWORK_QUESTIONS,
-          });
-        } else if (filterType === "top") {
-          setClassworkSession({
-            title: "★★★ 超重要・必出の授業内問題",
-            questions: CLASSWORK_QUESTIONS.filter((q) => q.importance === 3),
-          });
-        } else {
-          setClassworkSession({
-            title: `授業内問題：${filterType}`,
-            questions: CLASSWORK_QUESTIONS.filter((q) => q.category === filterType),
-          });
+        let base = [...CLASSWORK_QUESTIONS];
+        let label = "授業内問題・演習問題集 全28問";
+        if (filterType === "top") {
+          base = base.filter((q) => q.importance === 3);
+          label = "★★★ 超重要・必出の授業内問題";
+        } else if (filterType === "calc") {
+          base = base.filter((q) => q.isCalc);
+          label = "🧮 授業内・手計算問題パーフェクト演習";
+        } else if (filterType !== "all") {
+          base = base.filter((q) => q.category === filterType);
+          label = `授業内問題：${filterType}`;
         }
+        if (cwSortByImp) {
+          base.sort((a, b) => (b.importance || 0) - (a.importance || 0));
+        }
+        setClassworkSession({
+          title: label,
+          questions: base,
+        });
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
 
-      // 予想問題のセット生成（年代別・カテゴリー別）
-      const startExam = (type, value, label) => {
+      // 予想問題のセット生成（重要度フィルター＆並び替え対応）
+      const applyExamSettings = (list) => {
+        let res = [...list];
+        if (examImpFilter === 3) {
+          res = res.filter((q) => q.importance === 3);
+        } else if (examImpFilter === 2) {
+          res = res.filter((q) => q.importance >= 2);
+        }
+        if (examSortOrder === "importance") {
+          res.sort((a, b) => (b.importance || 0) - (a.importance || 0));
+        } else if (examSortOrder === "random") {
+          res = shuffleArray(res);
+        }
+        return res;
+      };
+
+      const startExam = (type, value, baseLabel) => {
         let qs = [];
         if (type === "all") {
-          qs = shuffleArray(EXAM_QUESTIONS);
+          qs = [...EXAM_QUESTIONS];
         } else if (type === "year") {
           qs = EXAM_QUESTIONS.filter((q) => q.year === value);
+        } else if (type === "calc") {
+          qs = EXAM_QUESTIONS.filter((q) => q.isCalc);
         } else if (type === "category") {
           qs = EXAM_QUESTIONS.filter((q) => q.category === value);
         }
-        setExamSession({ title: label, questions: qs });
+        const finalQs = applyExamSettings(qs);
+        if (finalQs.length === 0) return;
+        const suffix = examImpFilter === 3 ? "［★★★超重要のみ］" : examImpFilter === 2 ? "［★★☆以上］" : "";
+        setExamSession({ title: `${baseLabel}${suffix}`, questions: finalQs });
         window.scrollTo({ top: 0, behavior: "smooth" });
       };
+
+      const totalQuestionsCount = CLASSWORK_QUESTIONS.length + EXAM_QUESTIONS.length;
 
       return (
         <div className="min-h-screen pb-28">
@@ -2011,12 +2818,12 @@
                     音情報処理 マスター
                   </h1>
                   <p className="text-[11px] font-bold text-indigo-600 mt-0.5">
-                    2026 試験範囲・演習・授業メモ完全対応
+                    筆記試験・手計算・全演習＆授業メモ完全対応
                   </p>
                 </div>
               </div>
               <span className="px-3 py-1 rounded-full bg-white/80 border border-indigo-100 text-[11px] font-bold text-slate-600">
-                全46問収録
+                全{totalQuestionsCount}問収録
               </span>
             </div>
           </header>
@@ -2034,38 +2841,44 @@
                     <div className="glass-strong rounded-3xl p-5 relative overflow-hidden">
                       <div className="relative z-10">
                         <span className="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold mb-2">
-                          まずは全体像を3段階の重要度で攻略！
+                          紙の筆記試験・手計算まで自力で解ける！
                         </span>
                         <h2 className="text-xl font-black text-slate-800 tracking-tight">
                           丸暗記ゼロでわかる復習ノート
                         </h2>
                         <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                          先生の「授業メモ」と「ポイント集」をもとに、試験に出る順に整理しました。体験型シミュレーターを触りながら理解しよう！
+                          先生の「授業メモ」「オンデマンドEX」「全13回スライド」を重要度3段階で整理。電卓なし手計算道場で本番の筆記試験もバッチリ！
                         </p>
                       </div>
                     </div>
 
+                    {/* 筆記試験・手計算マスター道場（トップ常設でいつでも練習可能） */}
+                    <HandCalcTrainer />
+
                     {/* 重要度3段階フィルター */}
-                    <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                      {[
-                        { val: "all", label: "すべて表示" },
-                        { val: 3, label: "★★★ 超重要" },
-                        { val: 2, label: "★★☆ 重要" },
-                        { val: 1, label: "★☆☆ 基礎・発展" },
-                      ].map((f) => (
-                        <button
-                          key={f.val}
-                          type="button"
-                          onClick={() => setImportanceFilter(f.val)}
-                          className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${
-                            importanceFilter === f.val
-                              ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                              : "glass text-slate-600 hover:bg-white/90"
-                          }`}
-                        >
-                          {f.label}
-                        </button>
-                      ))}
+                    <div className="space-y-2">
+                      <div className="text-xs font-bold text-slate-700 px-1">単元別ノート（重要度で絞り込み）</div>
+                      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        {[
+                          { val: "all", label: "すべて表示（全7単元）" },
+                          { val: 3, label: "★★★ 超重要" },
+                          { val: 2, label: "★★☆ 重要" },
+                          { val: 1, label: "★☆☆ 基礎・発展" },
+                        ].map((f) => (
+                          <button
+                            key={f.val}
+                            type="button"
+                            onClick={() => setImportanceFilter(f.val)}
+                            className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${
+                              importanceFilter === f.val
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                                : "glass text-slate-600 hover:bg-white/90"
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     {/* 単元カード一覧 */}
@@ -2186,7 +2999,7 @@
             )}
 
             {/* =====================================================
-                TAB 2: 授業内問題モード（復習と予想問題の間！）
+                TAB 2: 授業内問題モード（全28問完全網羅）
                ===================================================== */}
             {activeTab === "classwork" && (
               <>
@@ -2194,46 +3007,77 @@
                   <div className="space-y-5 animate-fade-slide">
                     <div className="glass-strong rounded-3xl p-5">
                       <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold mb-2">
-                        2026演習問題集・小テスト完全準拠
+                        オンデマンドEX・演習問題集・小テスト・スライド全28問網羅
                       </span>
                       <h2 className="text-xl font-black text-slate-800 tracking-tight">
                         授業内問題・演習パーフェクト道場
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                        まずはここを完璧に！第1回〜第12回の演習問題集・小テスト（疎密波・オクターブ・10log/20log・ITD円周率・しりとり・母音挿入）を全16問収録しました。
+                        授業で扱った問題・小テスト・オンデマンドEX（対数手計算・数式ルール）・模擬難聴・しりとり・失読症・コホートモデルまで全28問を網羅！クイズ中の「筆記モード」で自力解答も練習できます。
                       </p>
+
+                      {/* 重要度順ソート切替 */}
+                      <div className="mt-3 pt-3 border-t border-slate-200/70 flex items-center justify-between">
+                        <span className="text-xs font-bold text-slate-700">出題順の並び替え：</span>
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setCwSortByImp(true)}
+                            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                              cwSortByImp ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            ★★★ 重要度順
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCwSortByImp(false)}
+                            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                              !cwSortByImp ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            授業回順
+                          </button>
+                        </div>
+                      </div>
                     </div>
 
-                    {/* 全問挑戦＆超重要ピックアップ */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {/* 全問挑戦＆超重要＆計算特訓 */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <button
                         type="button"
                         onClick={() => startClasswork("all")}
-                        className="p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-left shadow-lg shadow-indigo-200 hover:opacity-95 active:scale-[0.98] transition-all"
+                        className="p-4 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-left shadow-lg shadow-indigo-200 hover:opacity-95 active:scale-[0.98] transition-all"
                       >
-                        <div className="flex justify-between items-start">
-                          <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">
-                            おすすめ
-                          </span>
-                          <Icon name="clipboard" className="w-6 h-6 text-white/90" />
-                        </div>
-                        <div className="font-black text-lg mt-3 tracking-tight">演習問題 全16問に挑む</div>
-                        <div className="text-xs text-indigo-100 mt-1">第1回〜第12回を一気に完全制覇</div>
+                        <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
+                          全範囲網羅
+                        </span>
+                        <div className="font-black text-base mt-2 tracking-tight">全28問に挑む</div>
+                        <div className="text-[11px] text-indigo-100 mt-1">オンデマンド〜第13回</div>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => startClasswork("top")}
-                        className="p-5 rounded-3xl bg-gradient-to-br from-rose-500 to-pink-500 text-white text-left shadow-lg shadow-pink-200 hover:opacity-95 active:scale-[0.98] transition-all"
+                        className="p-4 rounded-3xl bg-gradient-to-br from-rose-500 to-pink-500 text-white text-left shadow-lg shadow-pink-200 hover:opacity-95 active:scale-[0.98] transition-all"
                       >
-                        <div className="flex justify-between items-start">
-                          <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">
-                            ★★★ 超重要のみ
-                          </span>
-                          <Icon name="sparkles" className="w-6 h-6 text-white/90" />
-                        </div>
-                        <div className="font-black text-lg mt-3 tracking-tight">必出ポイント集中特訓</div>
-                        <div className="text-xs text-pink-100 mt-1">授業メモで強調された12問を厳選</div>
+                        <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
+                          ★★★ 超重要
+                        </span>
+                        <div className="font-black text-base mt-2 tracking-tight">必出14問特訓</div>
+                        <div className="text-[11px] text-pink-100 mt-1">授業メモ強調問題</div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => startClasswork("calc")}
+                        className="p-4 rounded-3xl bg-gradient-to-br from-amber-500 to-orange-500 text-white text-left shadow-lg shadow-amber-200 hover:opacity-95 active:scale-[0.98] transition-all"
+                      >
+                        <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
+                          🧮 筆記計算
+                        </span>
+                        <div className="font-black text-base mt-2 tracking-tight">計算問題7問</div>
+                        <div className="text-[11px] text-amber-50 mt-1">対数・dB・容量・ITD</div>
                       </button>
                     </div>
 
@@ -2242,10 +3086,10 @@
                       <h3 className="font-bold text-sm text-slate-700">分野別に演習問題を解く</h3>
                       <div className="grid grid-cols-2 gap-2.5">
                         {[
-                          { cat: "音の物理", desc: "疎密波・式・dB・オクターブ", count: 6 },
-                          { cat: "音のデジタル化", desc: "サンプリング定理・容量計算", count: 2 },
-                          { cat: "聴覚", desc: "耳の経路・HL/SL・等ラウドネス・ITD", count: 5 },
-                          { cat: "音声", desc: "発声器官・しりとり・母音挿入", count: 3 },
+                          { cat: "音の物理", desc: "疎密波・対数手計算・dB・オクターブ", count: CLASSWORK_QUESTIONS.filter((q) => q.category === "音の物理").length },
+                          { cat: "音のデジタル化", desc: "サンプリング定理・容量計算", count: CLASSWORK_QUESTIONS.filter((q) => q.category === "音のデジタル化").length },
+                          { cat: "聴覚", desc: "耳の経路・模擬難聴・HL/SL・ITD", count: CLASSWORK_QUESTIONS.filter((q) => q.category === "聴覚").length },
+                          { cat: "音声", desc: "発声器官・しりとり・失読症・コホート", count: CLASSWORK_QUESTIONS.filter((q) => q.category === "音声").length },
                         ].map((item) => (
                           <button
                             key={item.cat}
@@ -2276,90 +3120,164 @@
             )}
 
             {/* =====================================================
-                TAB 3: 予想問題モード（過去問2年分・全30問）
+                TAB 3: 予想問題モード（2年分・全36問・重要度順表示対応）
                ===================================================== */}
             {activeTab === "exam" && (
               <>
                 {!examSession ? (
                   <div className="space-y-5 animate-fade-slide">
-                    <div className="glass-strong rounded-3xl p-5">
-                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[11px] font-bold mb-2">
-                        過去問傾向 2年分・全30問フル収録
-                      </span>
-                      <h2 className="text-xl font-black text-slate-800 tracking-tight">
-                        本番形式 予想問題クイズ
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                        選択肢は毎回ランダム配置！年度別でもカテゴリー別でも挑戦できます。試験範囲外（インパルス応答以降・子音表）を除外した高得点特化セットです。
-                      </p>
+                    <div className="glass-strong rounded-3xl p-5 space-y-3">
+                      <div>
+                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[11px] font-bold mb-2">
+                          過去問傾向 2年分・全36問フル収録
+                        </span>
+                        <h2 className="text-xl font-black text-slate-800 tracking-tight">
+                          本番形式 予想問題クイズ
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                          試験に出る重要度順に並べ替えたり、★★★超重要問題だけを集中演習したりできます！
+                        </p>
+                      </div>
+
+                      {/* 重要度フィルター＆並び替えコントロール */}
+                      <div className="p-3.5 rounded-2xl bg-white/80 border border-indigo-100 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-700">① 重要度で絞り込み：</span>
+                          <div className="flex gap-1.5">
+                            {[
+                              { val: "all", label: "すべて" },
+                              { val: 3, label: "★★★のみ" },
+                              { val: 2, label: "★★☆以上" },
+                            ].map((opt) => (
+                              <button
+                                key={opt.val}
+                                type="button"
+                                onClick={() => setExamImpFilter(opt.val)}
+                                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all ${
+                                  examImpFilter === opt.val
+                                    ? "bg-rose-500 text-white shadow-sm"
+                                    : "bg-slate-100 text-slate-600"
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-700">② 表示・出題順：</span>
+                          <div className="flex gap-1.5">
+                            {[
+                              { val: "importance", label: "重要度が高い順" },
+                              { val: "default", label: "標準順" },
+                              { val: "random", label: "ランダム順" },
+                            ].map((opt) => (
+                              <button
+                                key={opt.val}
+                                type="button"
+                                onClick={() => setExamSortOrder(opt.val)}
+                                className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all ${
+                                  examSortOrder === opt.val
+                                    ? "bg-indigo-600 text-white shadow-sm"
+                                    : "bg-slate-100 text-slate-600"
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
                     </div>
 
                     {/* 年代別チャレンジ（2年分） */}
                     <div className="space-y-3">
-                      <h3 className="font-bold text-sm text-slate-700 px-1">年度別セット（各15問）</h3>
+                      <h3 className="font-bold text-sm text-slate-700 px-1">年度別セット（各18問）</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <button
                           type="button"
-                          onClick={() => startExam("year", "2026", "2026年度 本番予想セット（全15問）")}
+                          onClick={() => startExam("year", "2026", "2026年度 本番予想セット")}
                           className="p-5 rounded-3xl bg-gradient-to-br from-pink-500 via-rose-500 to-orange-400 text-white text-left shadow-lg shadow-rose-200 hover:opacity-95 active:scale-[0.98] transition-all"
                         >
                           <span className="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-bold">
-                            最新・本命
+                            最新・本命（{applyExamSettings(EXAM_QUESTIONS.filter((q) => q.year === "2026")).length}問）
                           </span>
                           <div className="font-black text-lg mt-2.5 tracking-tight">2026年度 本番予想</div>
-                          <div className="text-xs text-rose-50 mt-1">授業メモ・最新傾向を完全反映（15問）</div>
+                          <div className="text-xs text-rose-50 mt-1">授業メモ・最新傾向を完全反映</div>
                         </button>
 
                         <button
                           type="button"
-                          onClick={() => startExam("year", "2025", "2025年度 過去問傾向セット（全15問）")}
+                          onClick={() => startExam("year", "2025", "2025年度 過去問傾向セット")}
                           className="p-5 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-left shadow-lg shadow-sky-200 hover:opacity-95 active:scale-[0.98] transition-all"
                         >
                           <span className="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-bold">
-                            基礎固め
+                            基礎固め（{applyExamSettings(EXAM_QUESTIONS.filter((q) => q.year === "2025")).length}問）
                           </span>
                           <div className="font-black text-lg mt-2.5 tracking-tight">2025年度 過去問傾向</div>
-                          <div className="text-xs text-sky-50 mt-1">定番の計算・用語・錯聴を網羅（15問）</div>
+                          <div className="text-xs text-sky-50 mt-1">定番の計算・用語・錯聴を網羅</div>
                         </button>
                       </div>
                     </div>
 
+                    {/* 筆記試験対策：計算問題だけ集中特訓 */}
+                    <button
+                      type="button"
+                      onClick={() => startExam("calc", null, "予想問題・筆記計算問題集中セット")}
+                      className="w-full p-4 rounded-3xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-left shadow-md shadow-amber-200 flex items-center justify-between hover:opacity-95 active:scale-[0.99] transition-all"
+                    >
+                      <div>
+                        <span className="px-2 py-0.5 rounded-full bg-white/25 text-[10px] font-bold">
+                          ✍️ 紙の筆記試験対策
+                        </span>
+                        <div className="font-black text-base mt-1">予想問題の「計算問題」だけをまとめて解く</div>
+                        <div className="text-xs text-amber-50">対数・dB・S/N比・オクターブ・容量・ITD円周率</div>
+                      </div>
+                      <span className="px-3 py-1.5 rounded-2xl bg-white/20 text-xs font-black shrink-0">
+                        {applyExamSettings(EXAM_QUESTIONS.filter((q) => q.isCalc)).length}問 →
+                      </span>
+                    </button>
+
                     {/* カテゴリー別チャレンジ（2年分合算） */}
                     <div className="glass rounded-3xl p-4 sm:p-5 space-y-3">
-                      <h3 className="font-bold text-sm text-slate-700">カテゴリー別に特訓（2年分合算・各10問）</h3>
+                      <h3 className="font-bold text-sm text-slate-700">カテゴリー別に特訓（2年分合算）</h3>
                       <div className="space-y-2.5">
                         {[
-                          { cat: "音の物理・デジタル化", icon: "cpu", desc: "疎密波・オクターブ・dB・S/N・サンプリング・容量" },
-                          { cat: "聴覚・心理・ITD", icon: "ear", desc: "等ラウドネス・耳の構造・HL/SL・ITD/ILD・錯聴" },
-                          { cat: "音声・言語認知", icon: "mic", desc: "発声器官・F1-F2・モーラ/シラブル・母音挿入・VOT" },
-                        ].map((item) => (
-                          <button
-                            key={item.cat}
-                            type="button"
-                            onClick={() => startExam("category", item.cat, `カテゴリー特訓：${item.cat}（10問）`)}
-                            className="w-full p-3.5 rounded-2xl bg-white/85 border border-white hover:border-indigo-300 flex items-center gap-3 text-left transition-all active:scale-[0.99]"
-                          >
-                            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                              <Icon name={item.icon} className="w-5 h-5" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-bold text-sm text-slate-800">{item.cat}</div>
-                              <div className="text-[11px] text-slate-500 truncate">{item.desc}</div>
-                            </div>
-                            <span className="text-xs font-bold text-indigo-600 shrink-0">10問 →</span>
-                          </button>
-                        ))}
+                          { cat: "音の物理・デジタル化", icon: "cpu", desc: "疎密波・対数手計算・オクターブ・dB・サンプリング・容量" },
+                          { cat: "聴覚・心理・ITD", icon: "ear", desc: "等ラウドネス・耳の構造・HL/SL・ITD/ILD・模擬難聴・錯聴" },
+                          { cat: "音声・言語認知", icon: "mic", desc: "発声器官・F1-F2・モーラ/シラブル・母音挿入・失読症・VOT" },
+                        ].map((item) => {
+                          const cnt = applyExamSettings(EXAM_QUESTIONS.filter((q) => q.category === item.cat)).length;
+                          return (
+                            <button
+                              key={item.cat}
+                              type="button"
+                              onClick={() => startExam("category", item.cat, `カテゴリー特訓：${item.cat}`)}
+                              className="w-full p-3.5 rounded-2xl bg-white/85 border border-white hover:border-indigo-300 flex items-center gap-3 text-left transition-all active:scale-[0.99]"
+                            >
+                              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                <Icon name={item.icon} className="w-5 h-5" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="font-bold text-sm text-slate-800">{item.cat}</div>
+                                <div className="text-[11px] text-slate-500 truncate">{item.desc}</div>
+                              </div>
+                              <span className="text-xs font-bold text-indigo-600 shrink-0">{cnt}問 →</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    {/* 全30問ランダム模擬試験 */}
+                    {/* 全36問総合模擬試験 */}
                     <button
                       type="button"
-                      onClick={() => startExam("all", null, "総合模擬テスト（2年分・全30問ランダム）")}
+                      onClick={() => startExam("all", null, "総合模擬テスト（2年分・全問題）")}
                       className="w-full py-4 px-5 rounded-3xl glass-strong border-2 border-indigo-200 text-indigo-800 font-black text-sm flex items-center justify-center gap-2 hover:bg-white active:scale-[0.98] transition-all"
                     >
                       <Icon name="trophy" className="w-5 h-5 text-amber-500" />
-                      2年分・全30問ランダム総合テストに挑む！
+                      設定した重要度順で総合模擬テストに挑む（{applyExamSettings(EXAM_QUESTIONS).length}問）！
                     </button>
                   </div>
                 ) : (
