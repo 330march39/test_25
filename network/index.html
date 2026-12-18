@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>情報ネットワーク基礎論｜記述試験対策アプリ</title>
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 & ReactDOM 18 CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone CDN -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      font-family: 'Zen Maru Gothic', sans-serif;
+    }
+    body {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #1e293b;
+      line-height: 1.85;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 35%, #dcfce7 70%, #ffedd5 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    /* 浮遊するパステル背景オーブ */
+    @keyframes floatSlow1 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(35px, -45px) scale(1.08); }
+      66% { transform: translate(-25px, 30px) scale(0.95); }
+    }
+    @keyframes floatSlow2 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(-40px, 35px) scale(1.06); }
+      66% { transform: translate(30px, -25px) scale(0.94); }
+    }
+    @keyframes floatSlow3 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(25px, 40px) scale(1.1); }
+    }
+    .orb-1 { animation: floatSlow1 18s ease-in-out infinite; }
+    .orb-2 { animation: floatSlow2 22s ease-in-out infinite; }
+    .orb-3 { animation: floatSlow3 20s ease-in-out infinite; }
+
+    /* グラスモーフィズム */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 -4px 24px rgba(31, 38, 135, 0.06);
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    /* 蛍光ペン風ハイライト */
+    .highlight {
+      background: linear-gradient(transparent 58%, rgba(253, 224, 71, 0.65) 58%);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    .highlight-pink {
+      background: linear-gradient(transparent 58%, rgba(251, 113, 133, 0.45) 58%);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* ルビの微調整 */
+    ruby {
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.62em;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* スライド展開アニメーション */
+    @keyframes slideDownFade {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-down {
+      animation: slideDownFade 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* スクロールバー非表示（横スクロールフィルター用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 固定パステル浮遊背景 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="orb-1 absolute -top-24 -left-20 w-80 h-80 rounded-full bg-purple-300/45 blur-3xl"></div>
+    <div class="orb-2 absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-sky-300/45 blur-3xl"></div>
+    <div class="orb-3 absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-emerald-200/50 blur-3xl"></div>
+    <div class="orb-1 absolute bottom-1/4 right-1/3 w-64 h-64 rounded-full bg-orange-200/40 blur-3xl"></div>
+  </div>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    /* ============================================================
+       1. Lucide-react風 自作インラインSVGアイコンコンポーネント
+    ============================================================ */
+    const IconBase = ({ size = 20, className = "", children }) => (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={`inline-block shrink-0 ${className}`}
+      >
+        {children}
+      </svg>
+    );
+
+    const Icons = {
+      BookOpen: (p) => (
+        <IconBase {...p}>
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </IconBase>
+      ),
+      FileText: (p) => (
+        <IconBase {...p}>
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <line x1="10" y1="9" x2="8" y2="9" />
+        </IconBase>
+      ),
+      Sparkles: (p) => (
+        <IconBase {...p}>
+          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+          <path d="M5 3v4" />
+          <path d="M19 17v4" />
+          <path d="M3 5h4" />
+          <path d="M17 19h4" />
+        </IconBase>
+      ),
+      ChevronLeft: (p) => (
+        <IconBase {...p}><path d="m15 18-6-6 6-6" /></IconBase>
+      ),
+      ChevronDown: (p) => (
+        <IconBase {...p}><path d="m6 9 6 6 6-6" /></IconBase>
+      ),
+      Check: (p) => (
+        <IconBase {...p}><polyline points="20 6 9 17 4 12" /></IconBase>
+      ),
+      X: (p) => (
+        <IconBase {...p}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></IconBase>
+      ),
+      Copy: (p) => (
+        <IconBase {...p}>
+          <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </IconBase>
+      ),
+      AlertTriangle: (p) => (
+        <IconBase {...p}>
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </IconBase>
+      ),
+      Layers: (p) => (
+        <IconBase {...p}>
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </IconBase>
+      ),
+      Wifi: (p) => (
+        <IconBase {...p}>
+          <path d="M5 13a10 10 0 0 1 14 0" />
+          <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+          <path d="M2 8.82a15 15 0 0 1 20 0" />
+          <line x1="12" y1="20" x2="12.01" y2="20" />
+        </IconBase>
+      ),
+      Activity: (p) => (
+        <IconBase {...p}>
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+        </IconBase>
+      ),
+      Play: (p) => (
+        <IconBase {...p}><polygon points="5 3 19 12 5 21 5 3" /></IconBase>
+      ),
+      Plus: (p) => (
+        <IconBase {...p}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></IconBase>
+      ),
+      Award: (p) => (
+        <IconBase {...p}>
+          <circle cx="12" cy="8" r="7" />
+          <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+        </IconBase>
+      ),
+      RotateCcw: (p) => (
+        <IconBase {...p}>
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </IconBase>
+      ),
+      Shuffle: (p) => (
+        <IconBase {...p}>
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </IconBase>
+      ),
+      Trash2: (p) => (
+        <IconBase {...p}>
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </IconBase>
+      ),
+    };
+
+    /* ============================================================
+       2. 共通ユーティリティ（重要度バッジ・HTMLレンダラ・コピー・TipBox）
+    ============================================================ */
+    const ImportanceBadge = ({ level, compact = false }) => {
+      if (level === "S") {
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300 shadow-sm">
+            <Icons.AlertTriangle size={12} />
+            {compact ? "★★★ 単位死守" : "★★★ S：単位死守・絶対出題"}
+          </span>
+        );
+      }
+      if (level === "A") {
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+            {compact ? "★★ 頻出記述" : "★★ A：頻出・記述の王道"}
+          </span>
+        );
+      }
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-300">
+          {compact ? "★ 補足・低" : "★ B：補足・出題率低め"}
+        </span>
+      );
+    };
+
+    const RichText = ({ html, className = "" }) => (
+      <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
+    );
+
+    // クリップボードコピー（iFrame対応フォールバック付き）
+    const copyToClipboard = (text, onSuccess) => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          onSuccess();
+          return;
+        }
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => {});
+      }
+    };
+
+    // AI採点プロンプト生成関数（10点満点・減点方式）
+    const buildAiGradingPrompt = (item, userAnswer) => {
+      const pointsText = (item.gradingPoints || [])
+        .map((p, idx) => `${idx + 1}. ${p}`)
+        .join("\n");
+      const plainModel = (item.modelAnswer || "").replace(/<[^>]+>/g, "");
+      const plainQuestion = (item.question || "").replace(/<[^>]+>/g, "");
+      return `あなたは大学の『情報ネットワーク基礎論』の厳格かつ親切な採点官です。
+以下の記述試験問題に対する学生の回答を【10点満点の減点方式】で採点・添削してください。
+満点（10点）からスタートし、必須要素の欠落・説明不足・誤解ごとに具体的な減点内訳（例：-2点：〇〇への言及不足）を明記してください。
+最後に合計点数、良かった点、満点を取るための書き直しアドバイスを教えてください。
+
+【問題文】
+${plainQuestion}
+
+【重要度・出題分野】
+重要度：${item.importance === "S" ? "★★★（単位死守・絶対出題）" : item.importance === "A" ? "★★（頻出・記述の王道）" : "★（補足）"} ／ 分野：${item.category}
+
+【採点のポイント（減点基準）】
+${pointsText}
+
+【模範解答】
+${plainModel}
+
+【学生の回答】
+${userAnswer && userAnswer.trim() ? userAnswer.trim() : "（未記入）"}`;
+    };
+
+    // アコーディオン形式 TipBox
+    const TipBox = ({ title, html, tone = "indigo" }) => {
+      const [open, setOpen] = useState(false);
+      const toneMap = {
+        indigo: "bg-indigo-50/80 border-indigo-200 text-indigo-900",
+        rose: "bg-rose-50/80 border-rose-200 text-rose-900",
+        emerald: "bg-emerald-50/80 border-emerald-200 text-emerald-900",
+      };
+      return (
+        <div className={`rounded-2xl border ${toneMap[tone] || toneMap.indigo} overflow-hidden transition-all`}>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="w-full flex items-center justify-between px-4 py-3 text-left font-bold text-sm"
+          >
+            <span className="flex items-center gap-2">
+              <Icons.Sparkles size={16} />
+              {title}
+            </span>
+            <Icons.ChevronDown
+              size={18}
+              className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            />
+          </button>
+          {open && (
+            <div className="px-4 pb-4 pt-1 text-sm leading-relaxed border-t border-white/60 animate-slide-down">
+              <RichText html={html} />
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================================
+       3. デジタルならではの4大「ミニ・シミュレーター」
+    ============================================================ */
+
+    // ① TCP/IPカプセル化＆非カプセル化シミュレーター（第3回・第8回最重要）
+    const TcpIpSimulator = () => {
+      const [mode, setMode] = useState("send"); // 'send' | 'receive'
+      const [step, setStep] = useState(0); // 0..3
+      const payloadSize = 1000; // bytes
+
+      const stepsSend = [
+        {
+          layer: "第4層：アプリケーション層",
+          proto: "HTTP(S) / DNS / SMTP",
+          desc: "文化祭の「招待状の中身（本文）」を作る段階。まだ宛先や封筒は付いていません。",
+          headers: [],
+          trailer: null,
+          overhead: 0,
+        },
+        {
+          layer: "第3層：トランスポート層",
+          proto: "TCP（ポート番号・シーケンス番号）",
+          desc: "「何号室のどの係（ポート番号）」宛てか、順番通りに届けるためのTCPヘッダ（20B）を前に付けます。",
+          headers: [{ name: "TCPヘッダ", size: 20, color: "bg-sky-500" }],
+          trailer: null,
+          overhead: 20,
+        },
+        {
+          layer: "第2層：ネットワーク層",
+          proto: "IP（IPアドレス・TTL・プロトコル番号）",
+          desc: "世界中の住所にあたる「IPヘッダ（20B）」を付加。IPから見ればTCPヘッダ＋本文は『ただのデータ』です。",
+          headers: [
+            { name: "IPヘッダ", size: 20, color: "bg-indigo-500" },
+            { name: "TCPヘッダ", size: 20, color: "bg-sky-500" },
+          ],
+          trailer: null,
+          overhead: 40,
+        },
+        {
+          layer: "第1層：データリンク層・物理層",
+          proto: "Ethernet / Wi-Fi（MACアドレス・FCS）",
+          desc: "隣のルータへ運ぶトラックの伝票（Ethernetヘッダ14B）と、破損チェック用の<ruby>誤り検出<rt>あやまりけんしゅつ</rt></ruby>トレーラ（FCS 4B）を後ろに付けて完成！",
+          headers: [
+            { name: "L2ヘッダ", size: 14, color: "bg-emerald-500" },
+            { name: "IPヘッダ", size: 20, color: "bg-indigo-500" },
+            { name: "TCPヘッダ", size: 20, color: "bg-sky-500" },
+          ],
+          trailer: { name: "FCS", size: 4, color: "bg-emerald-600" },
+          overhead: 58,
+        },
+      ];
+
+      const currentIdx = mode === "send" ? step : 3 - step;
+      const cur = stepsSend[currentIdx];
+      const totalSize = payloadSize + cur.overhead;
+      const overheadPct = ((cur.overhead / totalSize) * 100).toFixed(1);
+
+      return (
+        <div className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-indigo-900">
+              <Icons.Layers size={20} className="text-indigo-600" />
+              <h4 className="tracking-tight text-base">TCP/IP カプセル化シミュレーター</h4>
+            </div>
+            <div className="flex bg-white/70 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => { setMode("send"); setStep(0); }}
+                className={`px-3 py-1 rounded-lg transition ${mode === "send" ? "bg-indigo-600 text-white shadow" : "text-slate-600"}`}
+              >
+                送信（カプセル化）
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMode("receive"); setStep(0); }}
+                className={`px-3 py-1 rounded-lg transition ${mode === "receive" ? "bg-rose-500 text-white shadow" : "text-slate-600"}`}
+              >
+                受信（非カプセル化）
+              </button>
+            </div>
+          </div>
+
+          {/* ステップ操作 */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs font-bold text-slate-600">
+              <span>ステップ {step + 1} / 4</span>
+              <span className="text-indigo-700">{cur.layer}</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="3"
+              value={step}
+              onChange={(e) => setStep(Number(e.target.value))}
+              className="w-full accent-indigo-600 cursor-pointer"
+            />
+            <div className="flex justify-between gap-2">
+              <button
+                type="button"
+                disabled={step === 0}
+                onClick={() => setStep(Math.max(0, step - 1))}
+                className="flex-1 py-2 rounded-xl bg-white/80 border border-slate-200 text-xs font-bold disabled:opacity-40"
+              >
+                ← 前の階層へ
+              </button>
+              <button
+                type="button"
+                disabled={step === 3}
+                onClick={() => setStep(Math.min(3, step + 1))}
+                className="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold disabled:opacity-40 shadow"
+              >
+                次の階層へ →
+              </button>
+            </div>
+          </div>
+
+          {/* パケット構造ビジュアライザ */}
+          <div className="bg-slate-900/90 rounded-2xl p-3 text-white overflow-x-auto">
+            <div className="text-[11px] text-slate-300 mb-2 flex justify-between">
+              <span>プロトコル：{cur.proto}</span>
+              <span>合計サイズ：{totalSize} B（オーバヘッド {overheadPct}%）</span>
+            </div>
+            <div className="flex items-stretch gap-1 min-w-[300px] h-14 text-xs font-bold">
+              {cur.headers.map((h, i) => (
+                <div
+                  key={i}
+                  className={`${h.color} px-2 rounded-lg flex flex-col items-center justify-center animate-slide-down shadow`}
+                >
+                  <span>{h.name}</span>
+                  <span className="text-[10px] opacity-85">{h.size}B</span>
+                </div>
+              ))}
+              <div className="flex-1 bg-amber-400 text-slate-900 px-3 rounded-lg flex flex-col items-center justify-center">
+                <span>アプリデータ (HTTP等)</span>
+                <span className="text-[10px] opacity-80">{payloadSize}B</span>
+              </div>
+              {cur.trailer && (
+                <div className={`${cur.trailer.color} px-2 rounded-lg flex flex-col items-center justify-center animate-slide-down`}>
+                  <span>{cur.trailer.name}</span>
+                  <span className="text-[10px] opacity-85">{cur.trailer.size}B</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <RichText html={cur.desc} className="text-xs sm:text-sm bg-white/60 rounded-2xl p-3 text-slate-700" />
+        </div>
+      );
+    };
+
+    // ② 動画配信 ABR & CDN シミュレーター
+    const VideoStreamingSimulator = () => {
+      const [speed, setSpeed] = useState(25); // Mbps (2..100)
+      const [viewers, setViewers] = useState(10000); // 100..100000
+      const [cdnOn, setCdnOn] = useState(true);
+      const [protocol, setProtocol] = useState("hls"); // 'hls' | 'llhls' | 'webrtc'
+
+      // ABR画質判定
+      const quality =
+        speed >= 25 ? { label: "4K (2160p)", bitrate: 20, color: "text-indigo-700 bg-indigo-100" } :
+        speed >= 8 ? { label: "Full HD (1080p)", bitrate: 6, color: "text-emerald-700 bg-emerald-100" } :
+        speed >= 4 ? { label: "HD (720p)", bitrate: 3, color: "text-amber-700 bg-amber-100" } :
+        { label: "SD (480p)", bitrate: 1.2, color: "text-rose-700 bg-rose-100" };
+
+      // 非圧縮Full HD (1500Mbps) との圧縮比
+      const compressionRatio = Math.round(1500 / quality.bitrate);
+
+      // オリジンサーバ負荷（%）
+      const rawLoad = Math.min(100, Math.round((viewers / 15000) * 100));
+      const originLoad = cdnOn ? Math.max(4, Math.round(rawLoad * 0.08)) : rawLoad;
+
+      // 遅延秒数
+      const latencyInfo =
+        protocol === "hls" ? { sec: "15〜30秒", note: "セグメント長×バッファ数で安定だが遅延大" } :
+        protocol === "llhls" ? { sec: "2〜4秒", note: "チャンク分割で低遅延化（スポーツ中継向き）" } :
+        { sec: "0.5秒未満", note: "WebRTCによる超低遅延（双方向・会議向き）" };
+
+      const isBuffering = !cdnOn && originLoad > 80;
+
+      return (
+        <div className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 font-bold text-indigo-900">
+            <Icons.Play size={20} className="text-rose-500" />
+            <h4 className="tracking-tight text-base">動画配信 ABR & CDN シミュレーター</h4>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="bg-white/60 rounded-2xl p-3 space-y-1">
+              <div className="flex justify-between font-bold">
+                <span>利用者の回線速度</span>
+                <span className="text-indigo-600">{speed} Mbps</span>
+              </div>
+              <input type="range" min="2" max="100" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="w-full accent-indigo-600" />
+            </div>
+
+            <div className="bg-white/60 rounded-2xl p-3 space-y-1">
+              <div className="flex justify-between font-bold">
+                <span>同時視聴者数</span>
+                <span className="text-rose-600">{viewers.toLocaleString()} 人</span>
+              </div>
+              <input type="range" min="100" max="100000" step="100" value={viewers} onChange={(e) => setViewers(Number(e.target.value))} className="w-full accent-rose-500" />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setCdnOn(!cdnOn)}
+              className={`px-3 py-1.5 rounded-xl border transition ${cdnOn ? "bg-emerald-500 text-white border-emerald-600 shadow" : "bg-rose-100 text-rose-700 border-rose-300"}`}
+            >
+              CDN分散：{cdnOn ? "ON（エッジ配信中）" : "OFF（オリジン直撃）"}
+            </button>
+            <div className="flex bg-white/70 p-1 rounded-xl border border-slate-200">
+              {[
+                { id: "hls", label: "通常HLS" },
+                { id: "llhls", label: "LL-HLS" },
+                { id: "webrtc", label: "WebRTC" },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setProtocol(p.id)}
+                  className={`px-2.5 py-1 rounded-lg transition ${protocol === p.id ? "bg-indigo-600 text-white" : "text-slate-600"}`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* リアルタイム出力パネル */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div className="bg-white/75 rounded-2xl p-2.5">
+              <div className="text-[11px] text-slate-500">ABR自動選択画質</div>
+              <div className={`mt-1 inline-block px-2 py-0.5 rounded-full text-xs font-bold ${quality.color}`}>
+                {quality.label}
+              </div>
+              <div className="text-[10px] text-slate-500 mt-0.5">約 {quality.bitrate} Mbps</div>
+            </div>
+
+            <div className="bg-white/75 rounded-2xl p-2.5">
+              <div className="text-[11px] text-slate-500">非圧縮1.5Gbps比</div>
+              <div className="text-base font-bold text-indigo-700 mt-1">約 1/{compressionRatio}</div>
+              <div className="text-[10px] text-slate-500">非可逆＋フレーム間差分</div>
+            </div>
+
+            <div className="bg-white/75 rounded-2xl p-2.5">
+              <div className="text-[11px] text-slate-500">オリジンサーバ負荷</div>
+              <div className={`text-base font-bold mt-1 ${originLoad > 75 ? "text-rose-600" : "text-emerald-600"}`}>
+                {originLoad}%
+              </div>
+              <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                <div
+                  className={`h-full transition-all ${originLoad > 75 ? "bg-rose-500" : "bg-emerald-500"}`}
+                  style={{ width: `${originLoad}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="bg-white/75 rounded-2xl p-2.5">
+              <div className="text-[11px] text-slate-500">推定ライブ遅延</div>
+              <div className="text-base font-bold text-amber-700 mt-1">{latencyInfo.sec}</div>
+              <div className="text-[10px] text-slate-500">{isBuffering ? "⚠ バッファリング発生" : "✅ 快適再生"}</div>
+            </div>
+          </div>
+
+          <div className="text-xs bg-white/60 rounded-2xl p-3 text-slate-700">
+            <strong>ポイント：</strong>{latencyInfo.note}。
+            {isBuffering
+              ? "CDNがOFFのため、1台のオリジンサーバにアクセスが集中してパンク寸前です！"
+              : "CDNが最寄りのエッジサーバから配信し、ABRが回線速度に合わせて画質を自動調整しています。"}
+          </div>
+        </div>
+      );
+    };
+
+    // ③ ベースバンド伝送（NRZ / RZ / マンチェスタ符号）波形シミュレーター
+    const BasebandSimulator = () => {
+      const [bits, setBits] = useState([1, 1, 1, 1, 0, 1, 0, 0]);
+      const toggleBit = (idx) => {
+        const next = [...bits];
+        next[idx] = next[idx] === 1 ? 0 : 1;
+        setBits(next);
+      };
+
+      // 連続同一ビットの最大長を計算
+      let maxRun = 1, curRun = 1;
+      for (let i = 1; i < bits.length; i++) {
+        if (bits[i] === bits[i - 1]) {
+          curRun++;
+          maxRun = Math.max(maxRun, curRun);
+        } else {
+          curRun = 1;
+        }
+      }
+
+      const w = 320;
+      const stepW = w / bits.length; // 40px per bit
+
+      const buildPath = (type) => {
+        let d = "";
+        bits.forEach((b, i) => {
+          const x0 = i * stepW;
+          const xm = x0 + stepW / 2;
+          const x1 = x0 + stepW;
+          if (type === "nrz") {
+            const y = b === 1 ? 10 : 40;
+            d += (i === 0 ? `M ${x0} ${y}` : ` L ${x0} ${y}`) + ` L ${x1} ${y}`;
+          } else if (type === "rz") {
+            const yHigh = b === 1 ? 10 : 40;
+            const yZero = 25;
+            d += (i === 0 ? `M ${x0} ${yHigh}` : ` L ${x0} ${yHigh}`) + ` L ${xm} ${yHigh} L ${xm} ${yZero} L ${x1} ${yZero}`;
+          } else {
+            // Manchester: 1 -> High to Low, 0 -> Low to High
+            const yFirst = b === 1 ? 10 : 40;
+            const ySecond = b === 1 ? 40 : 10;
+            d += (i === 0 ? `M ${x0} ${yFirst}` : ` L ${x0} ${yFirst}`) + ` L ${xm} ${yFirst} L ${xm} ${ySecond} L ${x1} ${ySecond}`;
+          }
+        });
+        return d;
+      };
+
+      return (
+        <div className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 font-bold text-indigo-900">
+            <Icons.Activity size={20} className="text-emerald-600" />
+            <h4 className="tracking-tight text-base">ベースバンド伝送 波形シミュレーター</h4>
+          </div>
+
+          <p className="text-xs text-slate-600">下のビットをタップして 0 / 1 を切り替え、3方式の電圧波形とクロック同期の違いを体感しよう！</p>
+
+          {/* ビット切替ボタン */}
+          <div className="grid grid-cols-8 gap-1.5">
+            {bits.map((b, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => toggleBit(i)}
+                className={`py-2 rounded-xl font-bold text-sm transition shadow-sm ${
+                  b === 1 ? "bg-indigo-600 text-white" : "bg-white/80 text-slate-700 border border-slate-300"
+                }`}
+              >
+                {b}
+              </button>
+            ))}
+          </div>
+
+          {/* 3波形SVG */}
+          <div className="space-y-2.5 bg-white/70 rounded-2xl p-3">
+            {[
+              { id: "nrz", name: "NRZ符号", color: "#6366f1", note: maxRun >= 3 ? "⚠ 連続ビットで変化なし→同期ズレ危険！" : "変化あり（帯域幅は狭い）" },
+              { id: "rz", name: "RZ符号", color: "#f59e0b", note: "中央で0に戻る→同期しやすいが帯域幅消費大" },
+              { id: "man", name: "マンチェスタ符号", color: "#10b981", note: "全ビット中央で必ず変化→同期◎・10BASE-T採用" },
+            ].map((wf) => (
+              <div key={wf.id} className="space-y-1">
+                <div className="flex justify-between items-center text-[11px]">
+                  <span className="font-bold text-slate-800">{wf.name}</span>
+                  <span className="text-slate-600">{wf.note}</span>
+                </div>
+                <svg viewBox={`0 0 ${w} 50`} className="w-full h-11 bg-slate-50 rounded-lg border border-slate-200">
+                  <line x1="0" y1="25" x2={w} y2="25" stroke="#cbd5e1" strokeDasharray="3 3" />
+                  {bits.map((_, idx) => (
+                    <line key={idx} x1={idx * stepW} y1="0" x2={idx * stepW} y2="50" stroke="#e2e8f0" />
+                  ))}
+                  <path d={buildPath(wf.id)} fill="none" stroke={wf.color} strokeWidth="2.5" strokeLinejoin="round" />
+                </svg>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    // ④ ネットワーク性能指標インタラクティブ計算・体感シミュレーター
+    const PerfSimulator = () => {
+      const [bandwidth, setBandwidth] = useState(100); // Mbps
+      const [rtt, setRtt] = useState(30); // ms
+      const [loss, setLoss] = useState(0.5); // %
+
+      // 簡易実効スループット推定（遅延とロスで低下するTCP特性を模擬）
+      const lossPenalty = Math.max(0.05, 1 / (1 + loss * 2.2));
+      const rttPenalty = Math.min(1, 40 / Math.max(15, rtt));
+      const throughput = Math.max(0.5, bandwidth * lossPenalty * (0.4 + 0.6 * rttPenalty)).toFixed(1);
+      const responseMs = Math.round(rtt * 1.5 + loss * 40);
+
+      const status =
+        loss <= 1 && rtt <= 80
+          ? { label: "快適（音声・Web会議◎）", color: "bg-emerald-100 text-emerald-800 border-emerald-300" }
+          : loss <= 3 && rtt <= 180
+          ? { label: "やや遅延（ジッター注意）", color: "bg-amber-100 text-amber-800 border-amber-300" }
+          : { label: "不安定（音飛び・バッファ溢れ）", color: "bg-rose-100 text-rose-800 border-rose-300" };
+
+      return (
+        <div className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 font-bold text-indigo-900">
+            <Icons.Wifi size={20} className="text-sky-600" />
+            <h4 className="tracking-tight text-base">ネットワーク性能指標 体感シミュレーター</h4>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <div className="bg-white/60 rounded-2xl p-3">
+              <div className="flex justify-between font-bold">
+                <span>伝送容量（<ruby>帯域幅<rt>たいいきはば</rt></ruby>）</span>
+                <span className="text-sky-600">{bandwidth} Mbps</span>
+              </div>
+              <input type="range" min="10" max="1000" step="10" value={bandwidth} onChange={(e) => setBandwidth(Number(e.target.value))} className="w-full accent-sky-600" />
+            </div>
+
+            <div className="bg-white/60 rounded-2xl p-3">
+              <div className="flex justify-between font-bold">
+                <span>往復遅延（RTT）</span>
+                <span className="text-indigo-600">{rtt} ms</span>
+              </div>
+              <input type="range" min="5" max="300" step="5" value={rtt} onChange={(e) => setRtt(Number(e.target.value))} className="w-full accent-indigo-600" />
+            </div>
+
+            <div className="bg-white/60 rounded-2xl p-3">
+              <div className="flex justify-between font-bold">
+                <span>パケットロス率（<ruby>輻輳<rt>ふくそう</rt></ruby>によるバッファ溢れ）</span>
+                <span className="text-rose-600">{loss.toFixed(1)} %</span>
+              </div>
+              <input type="range" min="0" max="10" step="0.5" value={loss} onChange={(e) => setLoss(Number(e.target.value))} className="w-full accent-rose-500" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="bg-white/80 rounded-2xl p-2.5">
+              <div className="text-[11px] text-slate-500">実効スループット</div>
+              <div className="text-base font-bold text-indigo-700">{throughput} Mbps</div>
+            </div>
+            <div className="bg-white/80 rounded-2xl p-2.5">
+              <div className="text-[11px] text-slate-500">推定応答時間</div>
+              <div className="text-base font-bold text-amber-700">{responseMs} ms</div>
+            </div>
+            <div className={`rounded-2xl p-2 border flex items-center justify-center text-xs font-bold ${status.color}`}>
+              {status.label}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* ============================================================
+       4. 復習モード データ（重要度3段階・身近な例え・記述の型・TipBox）
+    ============================================================ */
+    const REVIEW_TOPICS = [
+      {
+        id: "tcpip-core",
+        importance: "S",
+        category: "第3回・絶対出題",
+        title: "TCP/IP参照モデル・階層化・カプセル化",
+        subtitle: "答えられないと単位不認定！4層構成と歴史・利点・カプセル化を完全理解",
+        simId: "tcpip",
+        examAngle: "「TCP/IPの4層構造と代表プロトコル」「階層化のメリット・デメリット」「なぜOSIではなくTCP/IPが普及したか」「カプセル化の仕組み」が記述で必ず狙われます。",
+        analogyHtml: `
+          <p>ネットワークの<ruby>階層化<rt>かいそうか</rt></ruby>は、<strong>「文化祭の実行委員会の分業」</strong>と同じです。企画係（アプリ層）、進行・連絡係（トランスポート層）、会場案内係（ネットワーク層）、備品運搬係（データリンク層）に分担することで、<span class="highlight-pink">各階層ごとに独立して開発・改良できる</span>のが最大のメリットです。</p>
+          <p class="mt-2">一方、伝言のたびに「誰から誰へ」という<ruby>制御情報<rt>せいぎょじょうほう</rt></ruby>（<strong>ヘッダ</strong>）をデータの前に付けて下位層へ渡すのが<span class="highlight-pink"><ruby>カプセル化<rt>かぷせるか</rt></ruby></span>です。宅配便で「手紙（アプリデータ）」を「封筒（TCPヘッダ）」に入れ、さらに「段ボール（IPヘッダ）」に入れて「配送伝票（L2ヘッダ）と検品シール（トレーラ/FCS）」を貼るイメージ！<span class="highlight">下位層から見れば、上位層のヘッダ＋データはすべて『ただのデータ』</span>として扱われます。</p>
+        `,
+        frameworkHtml: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li><strong>4層構成：</strong>アプリケーション層（HTTP/DNS/SMTP）→ トランスポート層（TCP/UDP）→ ネットワーク層（IP/ICMP）→ データリンク層・物理層（Ethernet/Wi-Fi）。</li>
+            <li><strong>階層化のトレードオフ：</strong>「各層を独立して開発・変更できる利点がある一方、<span class="highlight">各層でヘッダが付加されることによるオーバヘッド（通信効率の低下）</span>が課題となる。」</li>
+            <li><strong>OSIより普及した理由：</strong>「OSI参照モデル（1984年完成）は理想論で複雑だったが、TCP/IPは1982年頃に仕様が確定して実装が進み、1990年代中頃のインターネット急速普及により事実上の標準（デファクトスタンダード）となった。」</li>
+          </ul>
+        `,
+        tips: [
+          {
+            title: "採点官が喜ぶ一言：ヘッダとトレーラの違い",
+            tone: "rose",
+            html: "データの<strong>前</strong>に付ける制御情報が「ヘッダ」、<strong>後ろ</strong>に付ける制御情報（イーサネットの誤り検出用FCSなど）が「トレーラ」です。ここまで書けると満点にグッと近づきます！",
+          },
+          {
+            title: "ひっかけ注意：End-to-End原則（2025年過去問）",
+            tone: "indigo",
+            html: "インターネットでは、ネットワーク内部（ルータ）は単純な転送に専念させ、誤り制御や再送などの複雑な処理は<span class='highlight'>通信の両端（End-to-End：送信元・受信先ホスト）で行う</span>という設計思想（End-to-End原則）を採用しています。",
+          },
+        ],
+      },
+      {
+        id: "week8-ip",
+        importance: "S",
+        category: "第8回p.10・絶対出題",
+        title: "第8回最重要：IPヘッダ構成・ネットワーク層とTCP制御",
+        subtitle: "2番目に重要な必出ゾーン！IPヘッダ・TTL・シーケンス番号・ARP",
+        simId: "tcpip",
+        examAngle: "第8回資料p.10（TCP/IPカプセル化再掲＆IPヘッダ構成）は先生明言の必出範囲。TTL・プロトコル番号・DSCP/ECN・TCPシーケンス番号/ACK番号・ARPの仕組みを説明できるようにしよう。",
+        analogyHtml: `
+          <p><strong>IP（Internet Protocol）</strong>は、世界中のネットワークをまたいで手紙を届ける「郵便局の住所システム」です。IPヘッダには、住所（IPアドレス）のほかに大事な項目が詰まっています。</p>
+          <p class="mt-2">たとえば<span class="highlight-pink">TTL（<ruby>生存時間<rt>せいぞんじかん</rt></ruby>）</span>は「ルータを通るたびに1減り、0になったら廃棄される仕組み」。迷子の手紙が永遠にループして回線をパンクさせるのを防ぎます。また、サービスタイプは現在<span class="highlight">DSCP（優先制御）＋ECN（<ruby>輻輳通知<rt>ふくそうつうち</rt></ruby>）</span>として使われ、上位プロトコル番号は<span class="highlight">TCPなら6、UDPなら17</span>が入ります。</p>
+        `,
+        frameworkHtml: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li><strong>IPヘッダの主要項目：</strong>バージョン（IPv4/v6）、サービスタイプ（DSCP＋ECN）、TTL（ループ防止の生存時間）、プロトコル番号（TCP=6, UDP=17）、フラグメント関連（識別子・フラグ・オフセット）。</li>
+            <li><strong>TCPのシーケンス番号とACK番号（2025年過去問）：</strong>シーケンス番号は「送信データの先頭が何バイト目か」、確認応答番号（ACK番号）は「受信側が<span class="highlight">次に受け取るべきバイト番号</span>」を表す。</li>
+            <li><strong>ARPの動作（2025年過去問）：</strong>宛先IPからMACアドレスを調べる際、最初は相手が誰かわからないため<strong>ブロードキャスト</strong>で全員に聞き、該当端末は送信元のMACを知っているため<strong>ユニキャスト</strong>で返信する。</li>
+          </ul>
+        `,
+        tips: [
+          {
+            title: "高速再送（重複ACK）の仕組み",
+            tone: "emerald",
+            html: "タイムアウトを待つと無駄時間が発生するため、同じ確認応答番号のACKが<strong>3回重複して到着（重複ACK）</strong>したらパケットロスと判断して即座に再送します。",
+          },
+          {
+            title: "ウィンドウ制御とは？",
+            tone: "indigo",
+            html: "1パケット送るたびにACKを待つと遅すぎるため、<span class='highlight'>ACK受信を待たずに連続して送信できる最大データ量（ウィンドウサイズ）</span>を決めて効率化する仕組みです。",
+          },
+        ],
+      },
+      {
+        id: "perf-metrics",
+        importance: "A",
+        category: "性能指標・パケット交換",
+        title: "ネットワーク性能6指標とパケット交換の輻輳・遅延",
+        subtitle: "帯域幅・遅延・スループット・ロス率・BER・応答時間の違い",
+        simId: "perf",
+        examAngle: "「伝送容量とスループットの違い」「輻輳でパケットロスが起きるメカニズム（バッファ/キュー）」「パケット転送遅延の4要素」は超頻出の記述問題です。",
+        analogyHtml: `
+          <p>ネットワーク性能は<strong>「高速道路」</strong>に例えると一発で理解できます！</p>
+          <p class="mt-2"><span class="highlight"><ruby>伝送容量<rt>でんそうようりょう</rt></ruby>（<ruby>帯域幅<rt>たいいきはば</rt></ruby>・bps）</span>は「道路の車線数（理論上の最大幅）」、<span class="highlight">スループット（bps）</span>は「実際に通過できた車の台数（実測値）」です。渋滞すると車線が広くてもスループットは落ちます。</p>
+          <p class="mt-2">また、料金所（ルータ）の待機レーンが<strong>バッファ（キュー）</strong>です。車が殺到して<ruby>輻輳<rt>ふくそう</rt></ruby>が起きると、バッファが溢れて入りきらないパケットが廃棄（<strong>パケットロス</strong>）され、再送増加や通信速度低下などの悪影響が出ます。</p>
+        `,
+        frameworkHtml: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li><strong>性能6指標：</strong>①伝送容量/帯域幅(bps)、②遅延時間/レイテンシ・RTT・<ruby>遅延変動<rt>ちえんへんどう</rt></ruby>(ジッター)(s)、③スループット(bps)、④ロス率/<ruby>呼損率<rt>こそんりつ</rt></ruby>（バッファ溢れ・話し中）、⑤<ruby>符号誤り率<rt>ふごうあやまりりつ</rt></ruby>(BER：ノイズ由来・10⁻⁹表記)、⑥応答時間(s)。</li>
+            <li><strong>パケット転送遅延の4要素（2025年過去問）：</strong>①処理遅延、②キューイング遅延（待ち時間）、③送信（伝送）遅延、④伝搬遅延。</li>
+          </ul>
+        `,
+        tips: [
+          {
+            title: "フロー制御 vs 輻輳制御の違い",
+            tone: "indigo",
+            html: "<strong>フロー制御</strong>は「受信側ノード（相手）」の処理能力に合わせた速度調整。<strong>輻輳制御</strong>は「ネットワーク全体（途中の回線・ルータ）」の混雑状況に合わせた速度調整です。",
+          },
+        ],
+      },
+      {
+        id: "video-cdn",
+        importance: "A",
+        category: "動画配信・CDN",
+        title: "動画ストリーミング・圧縮・ABR・CDN・ライブ配信",
+        subtitle: "なぜ圧縮やCDNが必須なのか？低遅延ライブ配信の仕組みまで",
+        simId: "video",
+        examAngle: "「ストリーミングとダウンロードの違い」「非圧縮動画の巨大さ→圧縮・ABR・CDNが必要な理由」「ライブ配信の遅延原因とLL-HLS/WebRTCの使い分け」を因果関係で書けるようにしよう。",
+        analogyHtml: `
+          <p>ダウンロード型が「漫画を全巻買ってから読む」のに対し、<span class="highlight">ストリーミング</span>は「1ページずつ受け取りながら即座に読む」仕組み。待ち時間がなく容量も食いませんが、オフライン再生はできません。</p>
+          <p class="mt-2">非圧縮のフルHD動画は<strong>約1.5Gbps</strong>もあり、普通の家庭回線では絶対に流れません。そこで人間の目に気づきにくい情報を削る<span class="highlight"><ruby>非可逆圧縮<rt>ひかぎゃくあっしゅく</rt></ruby></span>と「前のコマとの違いだけ送る（フレーム間差分）」で数Mbpsまで圧縮します。さらに10万人が同時に見ると1台のサーバがパンクするため、全国にコンビニ支店を置くようにコンテンツを分散配置する<span class="highlight">CDN</span>と、回線速度に応じて画質を自動調整する<span class="highlight">ABR</span>が不可欠です。</p>
+        `,
+        frameworkHtml: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li><strong>圧縮の必要性：</strong>非圧縮Full HD（1920×1080×24bit×30fps≒1.5Gbps）は伝送不可 → H.264（数Mbps）やH.265/AV1（4K 15〜25Mbps）へ圧縮。</li>
+            <li><strong>ライブ配信の上りと下り：</strong>上り（インジェスト）はRTMP(TCP)やSRT(UDP)、下りはHLS/DASH＋CDNで大量配信。</li>
+            <li><strong>遅延の原因と低遅延化：</strong>エンコード＋「セグメント長×バッファ数」が原因。通常HLSは10〜30秒、LL-HLS/LL-DASHは数秒、双方向1秒未満は<strong>WebRTC</strong>を使う。</li>
+          </ul>
+        `,
+        tips: [
+          {
+            title: "配信ビジネスならではの課題",
+            tone: "emerald",
+            html: "大規模配信では、DDoS攻撃対策、著作権保護のための<strong>DRM</strong>（デジタル著作権管理）、国別の放映権を守る<strong>GeoIP</strong>による地域制限（ライセンス制御）が重要です。",
+          },
+        ],
+      },
+      {
+        id: "baseband-switching",
+        importance: "A",
+        category: "伝送・交換・LAN",
+        title: "ベースバンド伝送・交換技術・トポロジー・L2スイッチ",
+        subtitle: "NRZ/RZ/マンチェスタ符号、多重化、自己学習とブロードキャストストーム",
+        simId: "baseband",
+        examAngle: "「マンチェスタ符号が優れる理由」「専用線vs交換接続」「物理トポロジーの障害耐性」「L2スイッチのMACアドレステーブル学習とループ問題」が頻出です。",
+        analogyHtml: `
+          <p><strong>交換ネットワーク</strong>は「部員全員を個別の糸電話で結ぶ（専用線）」と線だらけで大赤字になるため、中央の交換機で<span class="highlight">伝送路を共有し、必要な時だけ迅速・正確につなぎ替える</span>経済的な仕組みです。</p>
+          <p class="mt-2">また、有線LANの<strong>L2スイッチ</strong>は、フレームを受け取るたびに「送信元MACアドレスと受信ポート」をメモする<span class="highlight">自己学習機能</span>を持ちます。ただしL2スイッチだけで輪っか（ループ）を作ると、宛先不明やブロードキャストのフレームが永遠に回り続けて増殖する<strong>ブロードキャストストーム</strong>が起きてしまいます。</p>
+        `,
+        frameworkHtml: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li><strong>ベースバンド符号比較：</strong>NRZ（単純だが連続ビットでクロック同期困難）、RZ（中央で0に戻り同期容易だが帯域幅消費大）、マンチェスタ（中央で必ず変化し同期容易・ノイズ耐性高・10BASE-T採用）。</li>
+            <li><strong>物理トポロジーの障害耐性（2025年過去問）：</strong>最も高いのは<strong>メッシュ型</strong>（迂回路が多数あるため）。最も低いのは<strong>リング型</strong>（1箇所の断線で全体が止まるため ※スター型も中央機器故障に弱い）。</li>
+            <li><strong>多重化が必要な理由：</strong>1本の高価な物理伝送路を複数の通信で共有し、回線利用効率と経済性を高めるため。</li>
+          </ul>
+        `,
+        tips: [
+          {
+            title: "誤り検出 CRC と VLAN（2025年過去問）",
+            tone: "indigo",
+            html: "<strong>CRC</strong>はデータを多項式とみなして生成多項式で割った余り（FCS）を付加し、受信側で割り切れるか確認する高精度な誤り検出方式。<strong>VLAN</strong>は物理配線を変えずにL2スイッチ内で論理的にブロードキャストドメインを分割する技術です。",
+          },
+        ],
+      },
+      {
+        id: "wireless-mobile",
+        importance: "A",
+        category: "無線LAN・モバイル",
+        title: "無線LAN（IEEE 802.11）と携帯電話がつながる仕組み",
+        subtitle: "CSMA/CA・隠れ端末問題・チャネル分担・ハンドオーバー",
+        simId: null,
+        examAngle: "「無線LANの利点と欠点」「CSMA/CAと隠れ端末問題（2025年過去問）」「携帯電話のシグナリング/トラフィックチャネル、位置管理・ダイバーシティ・ハンドオーバー」を整理しよう。",
+        analogyHtml: `
+          <p>無線LANはケーブル不要で移動も自由ですが、<strong>「みんなで同じ部屋（電波空間）でしゃべる」</strong>ため、同時に話すと衝突します。そこで「周りが静かか確認し、少しランダムに待ってから話す」<span class="highlight">CSMA/CA</span>を使います。ただし、壁の向こうの人が聞こえずに同時に話してしまうのが<strong>隠れ端末問題</strong>です。</p>
+          <p class="mt-2">携帯電話網は「無線＋有線」の巨大システムで、電話をかける前の呼び出しや位置登録を行う<span class="highlight">シグナリングチャネル</span>（受付窓口）と、実際の通話・データを運ぶ<span class="highlight">トラフィックチャネル</span>（通話室）に役割を分けています。</p>
+        `,
+        frameworkHtml: `
+          <ul class="list-disc pl-5 space-y-1.5 text-sm">
+            <li><strong>無線LANの利点・欠点：</strong>利点＝配線コスト削減・移動性・ポート数不問。欠点＝電波共有による実効速度不安定・障害物や電波混雑・セキュリティ脆弱性。</li>
+            <li><strong>携帯のネットワーク技術：</strong>アタッチ（網への接続認証）、接続管理、位置情報管理（移動しても着信できる）。</li>
+            <li><strong>携帯の無線技術：</strong><strong>ダイバーシティ</strong>（複数アンテナ等で電波のフェージング対策）、<strong>ハンドオーバー</strong>（移動中に基地局を途切れず切り替える）。</li>
+          </ul>
+        `,
+        tips: [
+          {
+            title: "隠れ端末問題の対策（RTS/CTS）",
+            tone: "emerald",
+            html: "送信前に「今から話していい？（RTS）」→基地局が全員に「今からこの人が話すよ！（CTS）」と宣言することで衝突を防ぐ仕組みです。",
+          },
+        ],
+      },
+      {
+        id: "supplement-low",
+        importance: "B",
+        category: "補足・参考（出題率低め）",
+        title: "補足トピックまとめ（Wi-Fi認証・Offloading・手動交換機）",
+        subtitle: "試験での出題率は低め。余裕があるときにサッと確認！",
+        simId: null,
+        examAngle: "先生から「補足部分はほぼ出ない」と明言されている領域ですが、知識の整理として30秒で把握しておけば安心です。",
+        analogyHtml: `
+          <p><strong>無線LANとWi-Fiの違い：</strong>「無線LAN ＞ IEEE 802.11規格 ＞ Wi-Fi」という包含関係です。Wi-Fiは業界団体（Wi-Fi Alliance）の相互接続認証ブランド名です。</p>
+          <p class="mt-2"><strong>Traffic Offloading：</strong>混雑した携帯回線（4G/5G）のデータを、Wi-Fiなど別回線へ逃がして負荷軽減する技術です。また歴史的参考として、昔は交換手がプラグを手で差し替える<strong>手動式交換機</strong>が使われていました。</p>
+        `,
+        frameworkHtml: `
+          <p class="text-sm text-slate-600">※ここは暗記不要！まずは「★★★ 単位死守」と「★★ 頻出記述」を完璧にすることに時間を使いましょう。</p>
+        `,
+        tips: [
+          {
+            title: "戦略的アドバイス",
+            tone: "indigo",
+            html: "記述試験は時間との勝負です。補足分野に深入りするより、第3回TCP/IPと第8回p.10を何も見ずにスラスラ書けるレベルまで仕上げるのが高得点への最短ルートです。",
+          },
+        ],
+      },
+    ];
+
+    /* ============================================================
+       5. 過去問モード データ（2025年度実過去問＋2024年度傾向セット）
+    ============================================================ */
+    const INITIAL_PAST_EXAMS = [
+      {
+        id: "past-2025-1",
+        year: "2025年度",
+        importance: "S",
+        category: "★★★TCP/IP必須",
+        title: "2025年度 大問4(1)：TCPのシーケンス番号と確認応答番号",
+        question: "TCPの「シーケンス番号」と「確認応答番号（ACK番号）」がそれぞれ何を表しているか説明せよ。",
+        charGuide: "100〜150文字目安",
+        modelAnswer: "シーケンス番号は、送信するデータが全体の先頭から<span class='highlight'>何バイト目に位置するか</span>を示す番号であり、受信側での順序制御や欠落検出に用いられる。確認応答番号（ACK番号）は、受信側が正常に受け取ったデータに続いて<span class='highlight'>次に受け取るべきバイト番号</span>を表し、送信側への到達確認に用いられる。",
+        gradingPoints: [
+          "シーケンス番号が「送信データの先頭バイト位置（順序）」を表すことに言及しているか",
+          "確認応答番号（ACK番号）が「次に受け取るべき（期待する）バイト番号」を表すことに言及しているか",
+          "パケット単位ではなく「バイト単位」の番号であることが示されているか",
+        ],
+      },
+      {
+        id: "past-2025-2",
+        year: "2025年度",
+        importance: "S",
+        category: "★★★第8回IP・階層必須",
+        title: "2025年度 大問4(2)：ARPリクエストとリプライの送信方式",
+        question: "ARPリクエストがブロードキャストで送信される理由と、そのリプライがユニキャストで返される理由を、それぞれ説明せよ。",
+        charGuide: "120〜180文字目安",
+        modelAnswer: "ARPリクエストの送信時点では、宛先IPアドレスに対応する<span class='highlight'>相手のMACアドレスが不明</span>であるため、同一ネットワーク内の全端末に問い合わせるブロードキャストで送信する。一方、ARPリプライを返す該当端末は、受け取ったリクエスト内に含まれる<span class='highlight'>送信元のMACアドレスを把握できる</span>ため、無駄なトラフィックを避けて1対1のユニキャストで返信する。",
+        gradingPoints: [
+          "リクエスト時：宛先のMACアドレスが未知であるためブロードキャストする理由が書けているか",
+          "リプライ時：リクエストから送信元のMACアドレスが判明しているためユニキャストで返せる理由が書けているか",
+          "ARPが「IPアドレスからMACアドレスを解決するプロトコル」である前提が崩れていないか",
+        ],
+      },
+      {
+        id: "past-2025-3",
+        year: "2025年度",
+        importance: "A",
+        category: "★★性能指標",
+        title: "2025年度 大問2(3)：輻輳によるパケットロスと悪影響",
+        question: "パケット交換システムにおいて輻輳（congestion）によりパケットロスが発生するメカニズムを、バッファ（またはキュー）という言葉を用いて説明し、その結果生じる悪影響を1つ挙げよ。",
+        charGuide: "120〜180文字目安",
+        modelAnswer: "ネットワーク上のルータ等に処理能力を超える大量のパケットが集中すると、一時待機場所である<span class='highlight'>バッファ（キュー）が満杯になり、溢れたパケットが廃棄される</span>ことでパケットロスが発生する。その結果、TCP等による<span class='highlight'>再送処理が増えてさらなる混雑やスループット低下（遅延増大）</span>を招く悪影響が生じる。",
+        gradingPoints: [
+          "トラフィック集中により「バッファ（またはキュー）」が溢れる（満杯になる）メカニズムを説明しているか",
+          "溢れたパケットが廃棄（ドロップ）されることでパケットロスが起きる流れがあるか",
+          "悪影響（再送による混雑悪化、スループット低下、遅延増大、音声/動画の途切れ等）を1つ具体的に挙げているか",
+        ],
+      },
+      {
+        id: "past-2025-4",
+        year: "2025年度",
+        importance: "A",
+        category: "★★性能指標",
+        title: "2025年度 大問2(4)：パケット転送遅延を構成する4要素",
+        question: "パケット交換システムにおいてパケット転送遅延を構成する4つの要素をすべて挙げよ。",
+        charGuide: "50〜100文字目安",
+        modelAnswer: "①<span class='highlight'>処理遅延</span>（ヘッダ解析等）、②<span class='highlight'>キューイング遅延</span>（バッファでの待ち時間）、③<span class='highlight'>送信遅延（伝送遅延）</span>（リンクへ送り出す時間）、④<span class='highlight'>伝搬遅延</span>（信号が物理媒体を伝わる時間）の4つ。",
+        gradingPoints: [
+          "処理遅延が含まれているか",
+          "キューイング遅延（待ち合わせ遅延）が含まれているか",
+          "送信遅延（伝送遅延）と伝搬遅延の両方が区別して挙げられているか",
+        ],
+      },
+      {
+        id: "past-2025-5",
+        year: "2025年度",
+        importance: "A",
+        category: "★★伝送・交換・無線・モバイル",
+        title: "2025年度 大問3(1)(2)：L2スイッチの自己学習とブロードキャストストーム",
+        question: "L2スイッチが「MACアドレステーブル」を学習する仕組み（自己学習機能）と、L2スイッチだけのネットワークでブロードキャストストームが起こりやすい理由を説明せよ。",
+        charGuide: "150〜220文字目安",
+        modelAnswer: "L2スイッチはフレームを受信すると、その<span class='highlight'>送信元MACアドレスと受信ポート番号の組</span>をMACアドレステーブルに記録する（自己学習）。しかしL2フレームにはIPのTTLのような<span class='highlight'>生存時間（ループ防止機構）が存在しない</span>ため、スイッチ間がループ状に接続されているとブロードキャストフレームが際限なく転送・増殖し続け、ブロードキャストストームが起こりやすい。",
+        gradingPoints: [
+          "自己学習で「送信元MACアドレス」と「受信ポート」を紐づけて記録することが書けているか",
+          "ブロードキャストフレームが受信ポート以外の全ポートへ転送（フラッディング）される性質に触れているか",
+          "ループ構成時にL2フレームにはTTL等の破棄機構がないため循環・増殖する理由を述べているか",
+        ],
+      },
+      {
+        id: "past-2025-6",
+        year: "2025年度",
+        importance: "A",
+        category: "★★伝送・交換・無線・モバイル",
+        title: "2025年度 大問1：OSIの7階層・End-to-End原則・CSMA/CA・隠れ端末",
+        question: "「End-to-End原則」および無線LANにおける「隠れ端末問題」について、技術的内容を簡潔に説明せよ。",
+        charGuide: "120〜180文字目安",
+        modelAnswer: "End-to-End原則とは、ネットワーク内部（ルータ等）は単純な転送に専念させ、誤り制御や再送などの複雑な機能は<span class='highlight'>通信の両端の端末（ホスト）側で実装する</span>インターネットの設計思想である。隠れ端末問題とは、無線LANにおいて互いの電波が届かない2台の端末が、相手が通信中であることに気づかず<span class='highlight'>同時にアクセスポイントへ送信して衝突が起きる現象</span>である。",
+        gradingPoints: [
+          "End-to-End原則：網内部をシンプルにし、両端ホストで高機能処理を行う点に触れているか",
+          "隠れ端末問題：端末同士の電波が届かない（キャリアセンスできない）状況が書けているか",
+          "その結果、基地局（AP）側でフレームの衝突が発生することに言及しているか",
+        ],
+      },
+      {
+        id: "past-2024-1",
+        year: "2024年度",
+        importance: "S",
+        category: "★★★TCP/IP必須",
+        title: "2024年度 必出傾向：TCP/IPの4層構成・階層化の利点とカプセル化",
+        question: "TCP/IP参照モデルの4つの階層と代表的プロトコルを挙げ、階層化することのメリット・デメリットおよび「カプセル化」の仕組みを説明せよ。",
+        charGuide: "180〜250文字目安",
+        modelAnswer: "TCP/IPは上位から<span class='highlight-pink'>アプリケーション層（HTTP/DNS等）、トランスポート層（TCP/UDP）、ネットワーク層（IP）、データリンク・物理層（Ethernet等）</span>の4層で構成される。階層化により各層を独立して開発・変更できるメリットがある一方、各層でヘッダが付加される<span class='highlight'>オーバヘッド</span>がデメリットとなる。カプセル化とは、上位層のデータに各層の制御情報（ヘッダ、およびデータリンク層ではトレーラ）を付加して下位層へ渡す仕組みであり、下位層からは上位ヘッダ＋データ全体がただのデータとして扱われる。",
+        gradingPoints: [
+          "4層の名称と代表的プロトコルが正しく挙げられているか",
+          "階層化のメリット（独立開発・変更容易性）とデメリット（ヘッダのオーバヘッド）の両方があるか",
+          "カプセル化（ヘッダ/トレーラの付加、下位層からはただのデータとして扱う点）が説明できているか",
+        ],
+      },
+      {
+        id: "past-2024-2",
+        year: "2024年度",
+        importance: "S",
+        category: "★★★第8回IP・階層必須",
+        title: "2024年度 必出傾向：IPヘッダの役割（TTL・サービスタイプ・プロトコル番号）",
+        question: "第8回で学んだIPヘッダに含まれる「TTL」「サービスタイプ」「プロトコル番号」の役割をそれぞれ説明せよ。",
+        charGuide: "120〜180文字目安",
+        modelAnswer: "TTL（生存時間）はルータを経由するたびに減算され、0になるとパケットを廃棄することで<span class='highlight-pink'>ネットワーク上の無限ループを防ぐ</span>。サービスタイプは現在<span class='highlight'>DSCP（優先制御）とECN（輻輳通知）</span>に利用される。プロトコル番号は上位のトランスポート層プロトコルを識別するための番号であり、<span class='highlight'>TCPなら6、UDPなら17</span>が指定される。",
+        gradingPoints: [
+          "TTLが生存時間を表し、無限ループ防止のために使われることが書けているか",
+          "サービスタイプがDSCP（優先制御）＋ECN（輻輳通知）であることに触れているか",
+          "プロトコル番号が上位層識別用であり、TCP=6・UDP=17の具体例があるか",
+        ],
+      },
+      {
+        id: "past-2024-3",
+        year: "2024年度",
+        importance: "A",
+        category: "★★動画配信・CDN",
+        title: "2024年度 頻出傾向：動画配信で圧縮・ABR・CDNが必要な理由",
+        question: "インターネット動画配信において、動画圧縮・ABR（アダプティブビットレート）・CDNがそれぞれ必要とされる理由を説明せよ。",
+        charGuide: "160〜220文字目安",
+        modelAnswer: "非圧縮のフルHD動画は約1.5Gbpsと膨大で一般回線では伝送できないため、<span class='highlight'>非可逆圧縮とフレーム間差分</span>で数Mbps程度へ圧縮する必要がある。また、利用者の回線速度は環境により変動するため、途中で止まらず再生できるよう<span class='highlight'>ABRで画質（ビットレート）を動的に切り替える</span>。さらに、大量の同時視聴者が1台のオリジンサーバに集中してパンクするのを防ぐため、<span class='highlight'>CDNで最寄りのエッジサーバから分散配信</span>する。",
+        gradingPoints: [
+          "動画圧縮：非圧縮（約1.5Gbps）では回線容量を超えるため圧縮（非可逆・フレーム間差分）が必要な理由",
+          "ABR：回線速度の変動に応じて画質を自動調整し、再生停止（バッファリング）を防ぐ理由",
+          "CDN：同時視聴集中によるオリジンサーバ負荷を分散し、遅延も抑える理由",
+        ],
+      },
+    ];
+
+    /* ============================================================
+       6. 予想問題モード データ（2年分＝20問完全収録・4択＆記述両対応）
+    ============================================================ */
+    const PREDICTION_QUESTIONS = [
+      // --- 2025年度予想セット（10問） ---
+      {
+        id: "pred-2025-1",
+        year: "2025年度予想",
+        importance: "S",
+        category: "TCP/IP・階層化",
+        question: "TCP/IP参照モデルにおける「カプセル化」の説明として、最も適切なものはどれか？",
+        choices: [
+          "上位層から渡されたデータに、自層の制御情報（ヘッダ等）を付加して下位層へ渡すこと",
+          "データを暗号化して第三者から盗聴されないようにすること",
+          "複数のパケットを1つの巨大なフレームに結合して伝送効率を上げること",
+          "下位層のヘッダをすべて削除してから物理回線に送信すること",
+        ],
+        answerIndex: 0,
+        explanation: "カプセル化は「手紙を封筒に入れ、さらに段ボールに入れて伝票を貼る」イメージ。下位層にとっては上位のヘッダ＋データはすべて『ただのデータ』です。記述では「ヘッダ（前）」「トレーラ（後）」「オーバヘッド」の語句を添えると満点！",
+        modelAnswer: "カプセル化とは、送信側で上位層から受け取ったデータに対し、各層の制御情報（宛先アドレス等）をヘッダ（データリンク層では後ろにトレーラも）として付加し下位層へ渡す仕組みである。下位層にとっては上位ヘッダ＋データ全体が単なるデータとして扱われる。",
+        gradingPoints: ["制御情報をヘッダとして前に付加すること", "データリンク層では後ろにトレーラが付くこと", "下位層からは上位ヘッダ＋データがただのデータに見えること"],
+      },
+      {
+        id: "pred-2025-2",
+        year: "2025年度予想",
+        importance: "S",
+        category: "TCP/IP・階層化",
+        question: "OSI参照モデル（1984年完成）ではなく、TCP/IPが事実上の標準（デファクトスタンダード）となった主な理由はどれか？",
+        choices: [
+          "1982年頃に仕様が確定して実装が進み、1990年代中頃のインターネット急速普及に乗ったため",
+          "TCP/IPは7階層あり、OSIの4階層よりも細かく設計されていたため",
+          "国際標準化機構（ISO）がTCP/IPのみを法律で義務付けたため",
+          "TCP/IPはヘッダのオーバヘッドが完全にゼロであるため",
+        ],
+        answerIndex: 0,
+        explanation: "OSIは理想を追求して複雑になりすぎたのに対し、TCP/IPは実用重視で早く実装され、さまざまな物理層の上で統一的に動く強みからインターネット普及とともにデファクトスタンダードになりました。",
+        modelAnswer: "OSI参照モデルは理想的で複雑だったのに対し、TCP/IPは1982年頃に仕様が確定して実用的な実装が先行し、さまざまな物理層の上で統一的に動作したため、1990年代中頃のインターネット急速普及とともに事実上の標準となった。",
+        gradingPoints: ["TCP/IPの方が実用・実装が先行した点", "1990年代中頃のインターネット急速普及との関連", "さまざまな物理層を吸収する統一性"],
+      },
+      {
+        id: "pred-2025-3",
+        year: "2025年度予想",
+        importance: "S",
+        category: "第8回IP・TCP",
+        question: "IPヘッダの「サービスタイプ」フィールドの現在の用途と、「プロトコル番号」におけるTCP・UDPの番号の正しい組み合わせはどれか？",
+        choices: [
+          "DSCP（優先制御）＋ECN（輻輳通知） ／ TCP=6, UDP=17",
+          "MACアドレス指定＋FCS ／ TCP=80, UDP=443",
+          "ウィンドウサイズ＋ACK番号 ／ TCP=1, UDP=2",
+          "TTL＋フラグメントオフセット ／ TCP=17, UDP=6",
+        ],
+        answerIndex: 0,
+        explanation: "第8回スライド直結の超重要知識！サービスタイプは現在「DSCP（優先制御）＋ECN（輻輳通知）」、プロトコル番号は「TCP=6、UDP=17」です。ポート番号（HTTP=80等）と混同しないように注意！",
+        modelAnswer: "IPヘッダのサービスタイプは現在DSCP（優先制御）とECN（輻輳通知）に用いられる。また、上位のトランスポート層を識別するプロトコル番号は、TCPが6、UDPが17である。",
+        gradingPoints: ["DSCP（優先制御）とECN（輻輳通知）の2つを挙げているか", "TCP=6、UDP=17を正確に記述しているか"],
+      },
+      {
+        id: "pred-2025-4",
+        year: "2025年度予想",
+        importance: "S",
+        category: "第8回IP・TCP",
+        question: "TCPの「高速再送（重複ACK）」は、どのような条件を検知したときにタイムアウトを待たずに再送を行うか？",
+        choices: [
+          "同じ確認応答番号のACKが3回重複して到着したとき",
+          "IPヘッダのTTLが0になった通知を受け取ったとき",
+          "受信側からFINパケットが1回届いたとき",
+          "送信バッファの空き容量が50%以下になったとき",
+        ],
+        answerIndex: 0,
+        explanation: "文化祭の受付で「1001番の人まだですか？」と3回連続で聞かれたら「あ、1001番は迷子だ！」とすぐ気づくのと同じ。タイムアウトを待たずに即再送して無駄時間を減らします。",
+        modelAnswer: "受信側から同じ確認応答番号を持つACKが3回重複して到着（重複ACK）した場合、送信側は該当パケットが途中でロスしたと判断し、タイムアウトを待たずに即座に再送を行う。",
+        gradingPoints: ["同じ確認応答番号のACKが3回重複すること", "タイムアウトを待たずに再送し無駄時間を減らす目的"],
+      },
+      {
+        id: "pred-2025-5",
+        year: "2025年度予想",
+        importance: "A",
+        category: "性能指標",
+        question: "ネットワーク性能指標のうち、ノイズ等が原因で発生する「符号誤り率（BER）」と、バッファ溢れ等が原因の「パケットロス率」の説明として正しいものはどれか？",
+        choices: [
+          "BERはビット単位の誤り割合（10⁻⁹等で表記）、パケットロス率は輻輳によるバッファ溢れ等でパケット自体が失われる割合",
+          "BERは通信速度（bps）を表し、パケットロス率は往復時間（RTT）を表す",
+          "どちらも常に同じ値になるため区別する必要はない",
+          "BERは電話の話し中（呼損率）のみに使い、パケット通信には使わない",
+        ],
+        answerIndex: 0,
+        explanation: "BER（Bit Error Rate）は伝送路のノイズによる0/1の反転割合。パケットロス率はルータのバッファが満杯になってパケットごと捨てられる割合です。記述では原因の違い（ノイズ vs 輻輳・バッファ溢れ）を対比させよう！",
+        modelAnswer: "符号誤り率（BER）は伝送路のノイズ等によりビットが誤る割合（10⁻⁹等で表記）である。一方、パケットロス率はネットワークの輻輳によりルータのバッファが溢れること等でパケット自体が廃棄・損失する割合を指す。",
+        gradingPoints: ["BERがビット単位の誤り率（ノイズ由来）であること", "パケットロス率が輻輳・バッファ溢れによるパケット廃棄割合であること"],
+      },
+      {
+        id: "pred-2025-6",
+        year: "2025年度予想",
+        importance: "A",
+        category: "動画配信・CDN",
+        question: "非圧縮のフルHD動画（1920×1080, 24bit, 30fps）のビットレートは約いくらか？また、それを配信可能にする主要技術はどれか？",
+        choices: [
+          "約1.5Gbps ／ 非可逆圧縮とフレーム間差分（H.264/H.265/AV1等）",
+          "約1.5Mbps ／ 可逆圧縮（ZIP形式）のみ",
+          "約150kbps ／ マンチェスタ符号化",
+          "約15Gbps ／ ARPによるアドレス解決",
+        ],
+        answerIndex: 0,
+        explanation: "1920×1080×24×30 ≒ 1.49Gbps（約1.5Gbps）！そのままでは家庭回線で流せないため、人間の目に気づきにくい情報を削る「非可逆圧縮」と「前のフレームとの差分だけ送る」技術で数Mbpsまで劇的に小さくします。",
+        modelAnswer: "非圧縮のフルHD動画は約1.5Gbpsに達し一般回線では伝送できない。そのため、人間の視覚特性を利用した非可逆圧縮とフレーム間差分符号化（H.264、H.265、AV1等）を用いて数Mbps〜数十Mbps程度へ圧縮する。",
+        gradingPoints: ["非圧縮フルHDが約1.5Gbpsと膨大であること", "非可逆圧縮とフレーム間差分の2つの仕組みに触れているか"],
+      },
+      {
+        id: "pred-2025-7",
+        year: "2025年度予想",
+        importance: "A",
+        category: "動画配信・CDN",
+        question: "ライブ配信における低遅延技術について、双方向コミュニケーション（1秒未満の超低遅延）に最も適した技術はどれか？",
+        choices: [
+          "WebRTC",
+          "通常のHLS（10〜30秒遅延）",
+          "FTPによるファイルダウンロード",
+          "SMTPによるメール転送",
+        ],
+        answerIndex: 0,
+        explanation: "通常HLSは安定だが10〜30秒遅れ、LL-HLS/LL-DASHは数秒遅れ（スポーツ中継向き）、オンライン会議や双方向ライブなど1秒未満の超低遅延にはWebRTCが使われます。",
+        modelAnswer: "通常のHLSはセグメント長×バッファ数により10〜30秒の遅延が生じる。数秒程度の低遅延にはLL-HLS/LL-DASHが用いられ、双方向通話など1秒未満の超低遅延が求められる用途にはWebRTCが適している。",
+        gradingPoints: ["通常HLS（10〜30秒）の遅延原因（セグメント×バッファ）", "LL-HLS（数秒）とWebRTC（1秒未満・双方向）の使い分け"],
+      },
+      {
+        id: "pred-2025-8",
+        year: "2025年度予想",
+        importance: "A",
+        category: "伝送・交換",
+        question: "ベースバンド伝送の「マンチェスタ符号」が10BASE-T（イーサネット）等に採用された最大の理由はどれか？",
+        choices: [
+          "すべてのビットの中央で必ず電圧変化が起きるため、クロック同期が容易でノイズ耐性も高いため",
+          "1が連続しても電圧が一定のままなので、消費帯域幅が最も狭いため",
+          "光ファイバ専用であり、電気信号では使えないため",
+          "データを自動的に1/100に圧縮する機能があるため",
+        ],
+        answerIndex: 0,
+        explanation: "NRZ符号は「1111」のように同じ値が続くと変化がなく受信側の時計（クロック）がズレてしまいます。マンチェスタ符号は毎ビット中央で必ずレベル変化するため同期が取りやすく、ノイズにも強いのが強みです！",
+        modelAnswer: "マンチェスタ符号はすべてのビットの中央で必ず電圧レベルが変化するため、0や1が連続しても受信側でクロック同期を取りやすく、直流成分を含まないためノイズ耐性が高いという利点がある。",
+        gradingPoints: ["ビット中央で必ず変化すること", "連続ビットでもクロック同期が容易であること", "ノイズ耐性が高いこと"],
+      },
+      {
+        id: "pred-2025-9",
+        year: "2025年度予想",
+        importance: "A",
+        category: "無線・モバイル",
+        question: "無線LAN（IEEE 802.11）の「欠点」として、記述試験で挙げるべき適切な内容はどれか？",
+        choices: [
+          "電波を共有するため実効速度が不安定になりやすく、障害物・電波混雑の影響やセキュリティ脆弱性がある",
+          "端末を増やすたびにハブの物理ポートが必ず1つ消費される",
+          "ケーブル敷設工事に多大なコストと時間がかかる",
+          "端末を移動させると物理的にケーブルが断線する",
+        ],
+        answerIndex: 0,
+        explanation: "配線コスト削減・移動性・ポート数不問は無線LANの「利点」。一方、電波共有による速度低下・障害物や干渉・盗聴等のセキュリティリスクが「欠点」です。",
+        modelAnswer: "無線LANは配線不要で移動性が高い利点がある一方、限られた電波帯域を複数端末で共有するため実効速度が不安定になりやすく、壁などの障害物や電波混雑の影響を受けやすい点、さらに電波が周囲に漏れることによるセキュリティ脆弱性が欠点となる。",
+        gradingPoints: ["電波共有による実効速度の不安定さ", "障害物・電波混雑（干渉）の影響", "セキュリティ脆弱性（盗聴・不正アクセスリスク）"],
+      },
+      {
+        id: "pred-2025-10",
+        year: "2025年度予想",
+        importance: "A",
+        category: "無線・モバイル",
+        question: "携帯電話網において、接続制御・位置更新・ハンドオーバー・SMSなどを担当するチャネルと、実際の音声・データを運ぶチャネルの正しい組み合わせはどれか？",
+        choices: [
+          "制御＝シグナリングチャネル ／ 音声・データ＝トラフィックチャネル",
+          "制御＝トラフィックチャネル ／ 音声・データ＝シグナリングチャネル",
+          "制御＝ブロードキャストチャネル ／ 音声・データ＝ARPチャネル",
+          "制御＝CDNチャネル ／ 音声・データ＝ABRチャネル",
+        ],
+        answerIndex: 0,
+        explanation: "受付窓口（シグナリングチャネル）で手続きをしてから、個室（トラフィックチャネル）で会話・データ通信をするイメージです。",
+        modelAnswer: "携帯電話網では、接続制御・位置情報更新・ハンドオーバー制御・SMS等を担当する「シグナリングチャネル」と、実際の音声通話やデータ通信を伝送する「トラフィックチャネル」に役割を分担している。",
+        gradingPoints: ["シグナリングチャネルの役割（接続制御・位置更新・ハンドオーバー等）", "トラフィックチャネルの役割（音声・ユーザデータ）"],
+      },
+
+      // --- 2024年度予想セット（10問） ---
+      {
+        id: "pred-2024-1",
+        year: "2024年度予想",
+        importance: "S",
+        category: "TCP/IP・階層化",
+        question: "通信プロトコルを「階層化」することのメリットとデメリットの組み合わせとして正しいものはどれか？",
+        choices: [
+          "メリット：階層ごとに独立して開発・改良できる ／ デメリット：各層ヘッダのオーバヘッドが生じる",
+          "メリット：通信速度が常に2倍になる ／ デメリット：IPアドレスが使えなくなる",
+          "メリット：ヘッダが不要になる ／ デメリット：1つの層を変えると全層を作り直す必要がある",
+          "メリット：物理ケーブルが不要になる ／ デメリット：無線通信ができなくなる",
+        ],
+        answerIndex: 0,
+        explanation: "階層化の最大の利点は「独立性（分業）」。逆に各層でヘッダを貼り付ける分だけ余分なデータ（オーバヘッド）が増えるのが欠点です。",
+        modelAnswer: "階層化のメリットは、各層の役割が分離されているため階層ごとに独立して開発・変更できる点である。デメリットは、各層で制御情報（ヘッダ等）が付加されることにより通信効率が低下するオーバヘッドが生じる点である。",
+        gradingPoints: ["メリット：独立した開発・変更が可能", "デメリット：ヘッダ付加によるオーバヘッド"],
+      },
+      {
+        id: "pred-2024-2",
+        year: "2024年度予想",
+        importance: "S",
+        category: "第8回IP・TCP",
+        question: "トランスポート層が端末内の複数アプリケーションを識別し、データの多重化・振り分けを行うために使う5つの要素（5タプル）に含まれるものはどれか？",
+        choices: [
+          "送信元・宛先IPアドレス、トランスポートプロトコル、送信元・宛先ポート番号",
+          "送信元・宛先MACアドレス、TTL、FCS、VLAN ID",
+          "SSID、暗号化キー、チャネル番号、電波強度、BSSID",
+          "フレームレート、解像度、ビットレート、コーデック、CDN名",
+        ],
+        answerIndex: 0,
+        explanation: "第8回・トランスポート層スライドの重要ポイント！IPアドレス（どの端末か）＋プロトコル（TCPかUDPか）＋ポート番号（どのアプリか）の組で、ブラウザやメールなど複数アプリを同時に動かしても混ざりません。",
+        modelAnswer: "トランスポート層は、{送信元IPアドレス、宛先IPアドレス、トランスポートプロトコル（TCP/UDP）、送信元ポート番号、宛先ポート番号}の組を用いてアプリケーションデータを識別し、多重化および振り分けを行う。",
+        gradingPoints: ["送受信IPアドレス", "トランスポートプロトコル", "送受信ポート番号によるアプリケーション識別・多重分離"],
+      },
+      {
+        id: "pred-2024-3",
+        year: "2024年度予想",
+        importance: "A",
+        category: "性能指標",
+        question: "音声通話やオンライン会議において、パケットの到着間隔がバラつく現象（ジッター）が問題視される理由はどれか？",
+        choices: [
+          "音切れや映像のガタつきが発生し、吸収するためにバッファを増やすと遅延が大きくなるため",
+          "PCのハードディスク容量が瞬時に満杯になるため",
+          "IPアドレスが自動的にIPv6へ書き換わってしまうため",
+          "Wi-Fiのパスワードが初期化されてしまうため",
+        ],
+        answerIndex: 0,
+        explanation: "ジッター（遅延変動）が大きいと、声が途切れたり早送りになったりします。待合室（ジッターバッファ）を広げれば滑らかになりますが、今度は会話のタイムラグが増えてしまいます。",
+        modelAnswer: "遅延変動（ジッター）が大きいとパケットの到着間隔が不均一になり、音声の途切れや映像の乱れが生じる。これを吸収するために受信側バッファを大きくすると、今度は全体の遅延時間が増大しリアルタイム性が損なわれる。",
+        gradingPoints: ["到着間隔のバラつき（遅延変動）であること", "音切れ・映像乱れ、またはバッファ増大による遅延悪化"],
+      },
+      {
+        id: "pred-2024-4",
+        year: "2024年度予想",
+        importance: "A",
+        category: "動画配信・CDN",
+        question: "動画配信における「CDN（Content Delivery Network）」の役割として最も適切なものはどれか？",
+        choices: [
+          "利用者に近いエッジサーバへ動画をキャッシュ・分散配置し、オリジンサーバの負荷軽減と低遅延化を図る",
+          "利用者のスマホの画面解像度を自動で4Kに改造する",
+          "動画ファイルを無圧縮のRAWデータに変換して画質を上げる",
+          "すべての視聴者を1台のオリジンサーバへ直接接続させる",
+        ],
+        answerIndex: 0,
+        explanation: "人気アーティストのライブ配信に10万人が殺到しても落ちないのは、全国各地に置かれたCDNのエッジサーバが代わりに配信してくれるからです。",
+        modelAnswer: "CDNは世界各地に配置されたエッジサーバに動画コンテンツをキャッシュして利用者の最寄りから配信する仕組みであり、大規模同時視聴時のオリジンサーバ負荷を分散し、伝送遅延も低減する。",
+        gradingPoints: ["エッジサーバによる分散配信・キャッシュ", "オリジンサーバの負荷軽減", "利用者との距離短縮による低遅延・安定化"],
+      },
+      {
+        id: "pred-2024-5",
+        year: "2024年度予想",
+        importance: "A",
+        category: "動画配信・CDN",
+        question: "ライブ配信の「上り（インジェスト）」と「下り（配信）」で使われる代表的プロトコルの組み合わせとして正しいものはどれか？",
+        choices: [
+          "上り：RTMP(TCP) / SRT(UDP) ／ 下り：HLS / MPEG-DASH（＋CDN）",
+          "上り：ARP / ICMP ／ 下り：DNS / SMTP",
+          "上り：CSMA/CA ／ 下り：マンチェスタ符号",
+          "上り：NRZ符号 ／ 下り：RZ符号",
+        ],
+        answerIndex: 0,
+        explanation: "配信者からサーバへ送る「上り（インジェスト）」はRTMPやSRT、サーバから大量の視聴者へ配る「下り」はHTTPベースのHLSやMPEG-DASHをCDNと組み合わせて使います。",
+        modelAnswer: "ライブ配信では、配信者からサーバへの上り（インジェスト）にRTMP（TCPベース）やSRT（UDPベース）を用い、サーバから多数の視聴者への下り配信にはCDNと相性の良いHTTPベースのHLSやMPEG-DASHを用いる。",
+        gradingPoints: ["上り（インジェスト）：RTMP / SRT", "下り（大量配信）：HLS / MPEG-DASH ＋ CDN"],
+      },
+      {
+        id: "pred-2024-6",
+        year: "2024年度予想",
+        importance: "A",
+        category: "伝送・交換",
+        question: "専用線接続と比較したときの「交換接続（交換ネットワーク）」の最大の意義はどれか？",
+        choices: [
+          "複数の利用者で伝送路を共有し、必要な相手へ迅速かつ正確につなぎ替えることで経済的に通信できる点",
+          "すべての端末間を1対1の専用ケーブルで常時直結するため、配線数が最小になる点",
+          "交換機が不要になり、機器コストがゼロになる点",
+          "通信速度が光の速さを超える点",
+        ],
+        answerIndex: 0,
+        explanation: "N台の端末を専用線で全部つなぐと N(N-1)/2 本も必要になりますが、交換機を置けば伝送路をみんなで共有でき、圧倒的に経済的です。",
+        modelAnswer: "交換ネットワークの意義は、高価な伝送路を複数の利用者で共有し、通信のたびに交換機が迅速かつ正確に経路をつなぎ替えることで、専用線接続に比べて極めて経済的に広域通信を実現できる点にある。",
+        gradingPoints: ["伝送路の共有化による経済性", "迅速かつ正確なつなぎ替え"],
+      },
+      {
+        id: "pred-2024-7",
+        year: "2024年度予想",
+        importance: "A",
+        category: "伝送・交換",
+        question: "「メッシュ」「スター」「リング」の物理トポロジーのうち、障害耐性が最も高いものと、1箇所の回線断線で全体に影響が出やすいものの組み合わせはどれか？",
+        choices: [
+          "最も高い：メッシュ型 ／ 断線に弱い：リング型",
+          "最も高い：リング型 ／ 断線に弱い：メッシュ型",
+          "最も高い：スター型 ／ 断線に弱い：メッシュ型",
+          "すべて障害耐性は全く同じである",
+        ],
+        answerIndex: 0,
+        explanation: "2025年度過去問にも出題！メッシュ型は複数経路（迂回路）があるため1箇所切れても通信継続可能。リング型は1本の輪でつながっているため1箇所の断線で全体が止まりやすいのが弱点です。",
+        modelAnswer: "障害耐性が最も高いのはメッシュ型であり、ノード間に複数の経路が存在するため一部に障害が起きても迂回して通信を継続できる。最も低いのはリング型であり、1箇所の回線断線やノード故障でリング全体の通信が途絶えやすい。",
+        gradingPoints: ["メッシュ型が最も高い理由（迂回路の存在）", "リング型が最も低い理由（1箇所の障害が全体へ波及）"],
+      },
+      {
+        id: "pred-2024-8",
+        year: "2024年度予想",
+        importance: "A",
+        category: "無線・モバイル",
+        question: "携帯電話の無線技術である「ダイバーシティ」と「ハンドオーバー」の役割として正しいものはどれか？",
+        choices: [
+          "ダイバーシティ：複数アンテナ等で電波変動（フェージング）に対処 ／ ハンドオーバー：移動中に基地局を途切れず切替",
+          "ダイバーシティ：料金プランの多様化 ／ ハンドオーバー：スマホを他人に譲渡すること",
+          "ダイバーシティ：IPアドレスの自動割当 ／ ハンドオーバー：パケットの廃棄",
+          "ダイバーシティ：動画の圧縮 ／ ハンドオーバー：CDNのキャッシュ削除",
+        ],
+        answerIndex: 0,
+        explanation: "電車で移動しながら通話が切れないのは「ハンドオーバー」、ビルの陰でも電波が安定しやすいのは複数アンテナで良い信号を選ぶ「ダイバーシティ」のおかげです。",
+        modelAnswer: "ダイバーシティは複数のアンテナや周波数等を利用して電波のフェージング（受信レベル変動）による品質劣化を防ぐ技術である。ハンドオーバーは端末が移動しながら通信を継続できるよう、接続先の基地局を途切れなく切り替える技術である。",
+        gradingPoints: ["ダイバーシティ（複数アンテナ等によるフェージング対策・品質安定化）", "ハンドオーバー（移動時の基地局シームレス切替）"],
+      },
+      {
+        id: "pred-2024-9",
+        year: "2024年度予想",
+        importance: "A",
+        category: "伝送・交換",
+        question: "CRC（Cyclic Redundancy Check）による誤り検出の仕組みとして正しいものはどれか？",
+        choices: [
+          "送信データを生成多項式で割った余りを付加して送信し、受信側で割り切れるか確認して誤りを検出する",
+          "同じデータを必ず10回連続で送信し、多数決で正しいデータを選ぶ",
+          "データの先頭に現在時刻を書き込み、1秒以上遅れたら誤りとみなす",
+          "誤りを検出するだけでなく、すべてのビット誤りを100%自動訂正する",
+        ],
+        answerIndex: 0,
+        explanation: "2025年度過去問にも出題！CRCはイーサネットのFCS（トレーラ）等で使われる高精度な誤り「検出」方式です（自動訂正ではなく検出である点に注意）。",
+        modelAnswer: "CRCは、送信データを多項式とみなしてあらかじめ決めた生成多項式で除算し、その余りを誤り検出符号（FCS等）としてデータ末尾に付加して送信する。受信側で同じ生成多項式で割り、割り切れなければ伝送誤りがあると検出する方式である。",
+        gradingPoints: ["生成多項式による除算の余りを付加する点", "受信側で割り切れるか確認して誤りを検出する点"],
+      },
+      {
+        id: "pred-2024-10",
+        year: "2024年度予想",
+        importance: "B",
+        category: "補足・参考",
+        question: "【補足】「無線LAN」「IEEE 802.11x」「Wi-Fi」の包含関係（広い順）として正しいものはどれか？",
+        choices: [
+          "無線LAN ＞ IEEE 802.11x ＞ Wi-Fi",
+          "Wi-Fi ＞ 無線LAN ＞ IEEE 802.11x",
+          "IEEE 802.11x ＞ 無線LAN ＞ Wi-Fi",
+          "すべて完全に同じ意味である",
+        ],
+        answerIndex: 0,
+        explanation: "補足知識ですがスッキリ整理！無線LAN全般の中に国際規格IEEE 802.11シリーズがあり、その中でWi-Fi Allianceの相互接続認証を通ったブランドが「Wi-Fi」です。",
+        modelAnswer: "包含関係は「無線LAN ＞ IEEE 802.11x ＞ Wi-Fi」である。無線LANという広い概念の中に標準規格であるIEEE 802.11シリーズがあり、そのうちWi-Fi Allianceによる相互接続認証を受けた製品がWi-Fiと呼ばれる。",
+        gradingPoints: ["無線LAN＞IEEE 802.11x＞Wi-Fiの順", "Wi-FiがWi-Fi Allianceの認証ブランドである点"],
+      },
+    ];
+
+    /* ============================================================
+       7. 記述演習カード（過去問＆予想問題 記述モード共通）
+    ============================================================ */
+    const DescriptiveCard = ({ item, onToast, onDelete }) => {
+      const [answer, setAnswer] = useState("");
+      const [showModel, setShowModel] = useState(false);
+      const [checks, setChecks] = useState({});
+      const [showPromptPreview, setShowPromptPreview] = useState(false);
+
+      const toggleCheck = (idx) => {
+        setChecks((prev) => ({ ...prev, [idx]: !prev[idx] }));
+      };
+
+      const checkedCount = Object.values(checks).filter(Boolean).length;
+      const totalPoints = (item.gradingPoints || []).length;
+      const promptText = useMemo(() => buildAiGradingPrompt(item, answer), [item, answer]);
+
+      const handleCopyPrompt = () => {
+        copyToClipboard(promptText, () => {
+          onToast("コピー完了！GeminiやChatGPTにそのまま貼り付けて送信してください");
+        });
+      };
+
+      return (
+        <div className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+          {/* ヘッダー */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <ImportanceBadge level={item.importance} compact />
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">
+                {item.year}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/80 text-slate-600 border border-slate-200">
+                {item.category}
+              </span>
+            </div>
+            {onDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(item.id)}
+                className="text-slate-400 hover:text-rose-500 p-1"
+                title="削除"
+              >
+                <Icons.Trash2 size={16} />
+              </button>
+            )}
+          </div>
+
+          {/* 問題文 */}
+          <div>
+            {item.title && <div className="text-xs font-bold text-indigo-600 mb-1">{item.title}</div>}
+            <h3 className="font-bold text-slate-900 tracking-tight text-base leading-relaxed">
+              {item.question}
+            </h3>
+            {item.charGuide && (
+              <div className="text-xs text-slate-500 mt-1">目安：{item.charGuide}</div>
+            )}
+          </div>
+
+          {/* 記述入力エリア */}
+          <div className="space-y-1.5">
+            <textarea
+              rows="4"
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              placeholder="ここに自分の言葉で記述解答を入力しよう（キーワードのつながりを意識！）..."
+              className="w-full rounded-2xl bg-white/85 border border-slate-200 p-3.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            />
+            <div className="flex justify-between items-center text-xs text-slate-500 px-1">
+              <span>現在 <strong className="text-indigo-700">{answer.length}</strong> 文字</span>
+              {answer.length > 0 && (
+                <button type="button" onClick={() => setAnswer("")} className="text-slate-400 hover:text-slate-600">
+                  クリア
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* 答え合わせボタン */}
+          <button
+            type="button"
+            onClick={() => setShowModel(!showModel)}
+            className="w-full py-3 rounded-2xl font-bold text-sm bg-gradient-to-r from-indigo-600 to-sky-500 text-white shadow-md hover:opacity-95 transition flex items-center justify-center gap-2"
+          >
+            <Icons.Check size={18} />
+            {showModel ? "解答・採点エリアを閉じる" : "解答を見る・答え合わせへ"}
+          </button>
+
+          {/* 展開エリア */}
+          {showModel && (
+            <div className="space-y-4 pt-2 border-t border-white/70 animate-slide-down">
+              {/* 模範解答 */}
+              <div className="bg-emerald-50/85 border border-emerald-200 rounded-2xl p-4 space-y-1.5">
+                <div className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                  <Icons.Award size={15} /> 模範解答（全体像をつかもう）
+                </div>
+                <RichText html={item.modelAnswer} className="text-sm text-slate-800 leading-relaxed" />
+              </div>
+
+              {/* 減点回避チェックリスト */}
+              <div className="bg-white/80 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                <div className="flex justify-between items-center text-xs font-bold text-slate-700">
+                  <span>採点のポイント（減点回避チェックリスト）</span>
+                  <span className="text-indigo-600">{checkedCount} / {totalPoints} 達成</span>
+                </div>
+                <div className="space-y-2">
+                  {(item.gradingPoints || []).map((pt, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => toggleCheck(idx)}
+                      className={`w-full flex items-start gap-2.5 p-2.5 rounded-xl text-left text-xs sm:text-sm transition border ${
+                        checks[idx]
+                          ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                          : "bg-slate-50/70 border-slate-200 text-slate-700"
+                      }`}
+                    >
+                      <span className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+                        checks[idx] ? "bg-emerald-500 text-white" : "bg-white border border-slate-300"
+                      }`}>
+                        {checks[idx] && <Icons.Check size={13} />}
+                      </span>
+                      <span>{pt}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* AI採点プロンプトコピー */}
+              <div className="bg-gradient-to-br from-purple-50/90 to-indigo-50/90 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+                <div className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                  <Icons.Sparkles size={15} className="text-indigo-600" />
+                  10点満点・減点方式 AI添削（ワンタップコピー）
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyPrompt}
+                  className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow flex items-center justify-center gap-2 transition"
+                >
+                  <Icons.Copy size={17} />
+                  AI採点プロンプトをコピー
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPromptPreview(!showPromptPreview)}
+                  className="w-full text-center text-xs font-bold text-indigo-600 py-1"
+                >
+                  {showPromptPreview ? "▲ コピー内容のプレビューを閉じる" : "▼ コピーされるプロンプト内容を確認する"}
+                </button>
+                {showPromptPreview && (
+                  <pre className="text-[11px] bg-white/90 border border-indigo-100 rounded-xl p-3 whitespace-pre-wrap text-slate-700 max-h-60 overflow-y-auto leading-relaxed">
+                    {promptText}
+                  </pre>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================================
+       8. タブ1：復習モード
+    ============================================================ */
+    const ReviewTab = ({ selectedTopic, setSelectedTopic }) => {
+      const [filter, setFilter] = useState("ALL");
+      const [activeSim, setActiveSim] = useState(null); // null | 'tcpip' | 'video' | 'baseband' | 'perf'
+
+      const filtered = REVIEW_TOPICS.filter((t) => filter === "ALL" || t.importance === filter);
+
+      const renderSim = (simId) => {
+        if (simId === "tcpip") return <TcpIpSimulator />;
+        if (simId === "video") return <VideoStreamingSimulator />;
+        if (simId === "baseband") return <BasebandSimulator />;
+        if (simId === "perf") return <PerfSimulator />;
+        return null;
+      };
+
+      // 詳細画面
+      if (selectedTopic) {
+        return (
+          <div className="space-y-4 pb-6 animate-slide-down">
+            <div className="glass-card rounded-3xl p-5 space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <ImportanceBadge level={selectedTopic.importance} />
+                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                  {selectedTopic.category}
+                </span>
+              </div>
+              <h2 className="text-xl font-bold tracking-tight text-slate-900">{selectedTopic.title}</h2>
+              <div className="bg-amber-50/85 border border-amber-200 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-950">
+                <strong>🎯 試験で狙われる記述の切り口：</strong>
+                <div className="mt-1">{selectedTopic.examAngle}</div>
+              </div>
+            </div>
+
+            {/* 身近な例えでわかるメカニズム */}
+            <div className="glass-card rounded-3xl p-5 space-y-3">
+              <h3 className="font-bold text-base tracking-tight text-indigo-900 flex items-center gap-2">
+                <Icons.BookOpen size={18} className="text-indigo-600" />
+                身近な例えでわかる全体像
+              </h3>
+              <RichText html={selectedTopic.analogyHtml} className="text-sm text-slate-800 leading-relaxed" />
+            </div>
+
+            {/* 該当ミニ・シミュレーター */}
+            {selectedTopic.simId && renderSim(selectedTopic.simId)}
+
+            {/* 記述答案の組み立てフレーム */}
+            <div className="glass-card rounded-3xl p-5 space-y-3">
+              <h3 className="font-bold text-base tracking-tight text-emerald-900 flex items-center gap-2">
+                <Icons.FileText size={18} className="text-emerald-600" />
+                記述答案の組み立てフレーム
+              </h3>
+              <RichText html={selectedTopic.frameworkHtml} className="text-slate-800" />
+            </div>
+
+            {/* TipBox群 */}
+            <div className="space-y-2.5">
+              {selectedTopic.tips.map((tip, i) => (
+                <TipBox key={i} title={tip.title} html={tip.html} tone={tip.tone} />
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      // 一覧画面
+      return (
+        <div className="space-y-5 pb-6">
+          {/* 最重要警告バナー */}
+          <div className="glass-card rounded-3xl p-4 border-l-4 border-l-rose-500 bg-rose-50/60">
+            <div className="flex items-start gap-3">
+              <Icons.AlertTriangle size={22} className="text-rose-600 mt-0.5" />
+              <div className="text-xs sm:text-sm">
+                <div className="font-bold text-rose-800">単位死守アラート（先生明言の絶対出題2箇所）</div>
+                <p className="text-slate-700 mt-0.5 leading-relaxed">
+                  <strong>① 第3回 TCP/IP・階層化・カプセル化</strong>と<strong>② 第8回 p.10（IPヘッダ・TCP/IP再掲）</strong>は答えられないと問答無用で単位不認定！まずは★★★から完璧にしよう。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 4大ミニ・シミュレーター クイックランチャー */}
+          <div className="space-y-2.5">
+            <div className="text-xs font-bold text-slate-600 px-1">🎮 触って理解するミニ・シミュレーター（4種）</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { id: "tcpip", label: "TCP/IPカプセル化", icon: Icons.Layers, color: "text-indigo-600" },
+                { id: "video", label: "動画 ABR & CDN", icon: Icons.Play, color: "text-rose-500" },
+                { id: "baseband", label: "ベースバンド波形", icon: Icons.Activity, color: "text-emerald-600" },
+                { id: "perf", label: "性能指標・遅延", icon: Icons.Wifi, color: "text-sky-600" },
+              ].map((s) => {
+                const Ic = s.icon;
+                const isActive = activeSim === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setActiveSim(isActive ? null : s.id)}
+                    className={`glass-card rounded-2xl p-3 text-left transition flex flex-col gap-1.5 ${
+                      isActive ? "ring-2 ring-indigo-500 bg-white/90" : "hover:bg-white/85"
+                    }`}
+                  >
+                    <Ic size={18} className={s.color} />
+                    <span className="text-xs font-bold text-slate-800 leading-tight">{s.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {activeSim && <div className="animate-slide-down">{renderSim(activeSim)}</div>}
+          </div>
+
+          {/* 重要度フィルター */}
+          <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+            {[
+              { id: "ALL", label: "すべて" },
+              { id: "S", label: "★★★ 単位死守" },
+              { id: "A", label: "★★ 頻出記述" },
+              { id: "B", label: "★ 参考・補足" },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilter(f.id)}
+                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                  filter === f.id
+                    ? "bg-indigo-600 text-white shadow"
+                    : "glass-card text-slate-700 hover:bg-white/90"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* トピックカード一覧 */}
+          <div className="space-y-3">
+            {filtered.map((topic) => (
+              <button
+                key={topic.id}
+                type="button"
+                onClick={() => setSelectedTopic(topic)}
+                className="w-full text-left glass-card rounded-3xl p-4 sm:p-5 hover:scale-[1.01] transition space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <ImportanceBadge level={topic.importance} compact />
+                  <span className="text-[11px] font-bold text-indigo-600">{topic.category}</span>
+                </div>
+                <h3 className="font-bold text-base tracking-tight text-slate-900">{topic.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{topic.subtitle}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    /* ============================================================
+       9. タブ2：過去問モード（中央タブ・記述特化＋問題登録機能）
+    ============================================================ */
+    const PastExamTab = ({ onToast }) => {
+      const [customExams, setCustomExams] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem("nw_custom_past_exams") || "[]");
+        } catch {
+          return [];
+        }
+      });
+      const [yearFilter, setYearFilter] = useState("ALL");
+      const [catFilter, setCatFilter] = useState("ALL");
+      const [showModal, setShowModal] = useState(false);
+
+      // 新規登録フォーム
+      const [newQ, setNewQ] = useState({
+        year: "手元の過去問",
+        importance: "S",
+        category: "★★★第8回IP・階層必須",
+        question: "",
+        modelAnswer: "",
+        pointsRaw: "",
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("nw_custom_past_exams", JSON.stringify(customExams));
+        } catch {}
+      }, [customExams]);
+
+      const allExams = [...customExams, ...INITIAL_PAST_EXAMS];
+
+      const filtered = allExams.filter((item) => {
+        const matchYear = yearFilter === "ALL" || item.year === yearFilter;
+        const matchCat = catFilter === "ALL" || item.category === catFilter;
+        return matchYear && matchCat;
+      });
+
+      const handleAddExam = (e) => {
+        e.preventDefault();
+        if (!newQ.question.trim()) {
+          onToast("問題文を入力してください");
+          return;
+        }
+        const created = {
+          id: "custom-" + Date.now(),
+          year: newQ.year,
+          importance: newQ.importance,
+          category: newQ.category,
+          title: "登録した問題",
+          question: newQ.question.trim(),
+          modelAnswer: newQ.modelAnswer.trim() || "（模範解答未設定：AI採点プロンプトで添削を受けよう）",
+          gradingPoints: newQ.pointsRaw
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          isCustom: true,
+        };
+        setCustomExams([created, ...customExams]);
+        setNewQ({ ...newQ, question: "", modelAnswer: "", pointsRaw: "" });
+        setShowModal(false);
+        onToast("手元の過去問を登録しました！");
+      };
+
+      const handleDeleteCustom = (id) => {
+        setCustomExams(customExams.filter((x) => x.id !== id));
+        onToast("登録問題を削除しました");
+      };
+
+      return (
+        <div className="space-y-4 pb-6">
+          {/* ヘッダーアクション */}
+          <div className="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold text-base tracking-tight text-slate-900">過去問 記述演習</h2>
+              <p className="text-xs text-slate-600">2025年度実過去問＆必出傾向を全問AI添削対応で演習</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="px-3.5 py-2 rounded-2xl bg-indigo-600 text-white text-xs font-bold shadow flex items-center gap-1.5"
+            >
+              <Icons.Plus size={16} />
+              手元の過去問・第8回p.10を登録
+            </button>
+          </div>
+
+          {/* 年代フィルター */}
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {["ALL", "2025年度", "2024年度", "手元の過去問"].map((y) => (
+              <button
+                key={y}
+                type="button"
+                onClick={() => setYearFilter(y)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                  yearFilter === y ? "bg-indigo-600 text-white shadow" : "glass-card text-slate-700"
+                }`}
+              >
+                {y === "ALL" ? "全年代" : y}
+              </button>
+            ))}
+          </div>
+
+          {/* カテゴリーフィルター */}
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {[
+              "ALL",
+              "★★★TCP/IP必須",
+              "★★★第8回IP・階層必須",
+              "★★性能指標",
+              "★★動画配信・CDN",
+              "★★伝送・交換・無線・モバイル",
+            ].map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCatFilter(c)}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
+                  catFilter === c ? "bg-rose-500 text-white shadow" : "bg-white/70 text-slate-600 border border-slate-200"
+                }`}
+              >
+                {c === "ALL" ? "全カテゴリー" : c}
+              </button>
+            ))}
+          </div>
+
+          {/* 問題リスト */}
+          <div className="space-y-4">
+            {filtered.length === 0 ? (
+              <div className="glass-card rounded-3xl p-8 text-center text-sm text-slate-500">
+                該当する問題がありません。フィルターを「すべて」に戻してください。
+              </div>
+            ) : (
+              filtered.map((item) => (
+                <DescriptiveCard
+                  key={item.id}
+                  item={item}
+                  onToast={onToast}
+                  onDelete={item.isCustom ? handleDeleteCustom : null}
+                />
+              ))
+            )}
+          </div>
+
+          {/* 問題登録モーダル */}
+          {showModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+              <form
+                onSubmit={handleAddExam}
+                className="glass-card bg-white/95 rounded-3xl p-5 w-full max-w-lg space-y-3.5 max-h-[90vh] overflow-y-auto animate-slide-down"
+              >
+                <div className="flex justify-between items-center">
+                  <h3 className="font-bold text-base text-slate-900">手元の過去問・第8回p.10問題を登録</h3>
+                  <button type="button" onClick={() => setShowModal(false)} className="p-1 text-slate-500">
+                    <Icons.X size={20} />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <label className="font-bold text-slate-700">重要度</label>
+                    <select
+                      value={newQ.importance}
+                      onChange={(e) => setNewQ({ ...newQ, importance: e.target.value })}
+                      className="w-full mt-1 rounded-xl border border-slate-200 p-2 bg-white"
+                    >
+                      <option value="S">★★★ 単位死守</option>
+                      <option value="A">★★ 頻出記述</option>
+                      <option value="B">★ 補足</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="font-bold text-slate-700">カテゴリー</label>
+                    <select
+                      value={newQ.category}
+                      onChange={(e) => setNewQ({ ...newQ, category: e.target.value })}
+                      className="w-full mt-1 rounded-xl border border-slate-200 p-2 bg-white"
+                    >
+                      <option value="★★★TCP/IP必須">★★★TCP/IP必須</option>
+                      <option value="★★★第8回IP・階層必須">★★★第8回IP・階層必須</option>
+                      <option value="★★性能指標">★★性能指標</option>
+                      <option value="★★動画配信・CDN">★★動画配信・CDN</option>
+                      <option value="★★伝送・交換・無線・モバイル">★★伝送・交換・無線・モバイル</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="text-xs">
+                  <label className="font-bold text-slate-700">問題文（必須）</label>
+                  <textarea
+                    rows="3"
+                    required
+                    value={newQ.question}
+                    onChange={(e) => setNewQ({ ...newQ, question: e.target.value })}
+                    placeholder="例：IPヘッダのTTLとプロトコル番号の役割を説明せよ。"
+                    className="w-full mt-1 rounded-xl border border-slate-200 p-2.5"
+                  />
+                </div>
+
+                <div className="text-xs">
+                  <label className="font-bold text-slate-700">模範解答（任意）</label>
+                  <textarea
+                    rows="2"
+                    value={newQ.modelAnswer}
+                    onChange={(e) => setNewQ({ ...newQ, modelAnswer: e.target.value })}
+                    placeholder="メモや講義スライドの要点など"
+                    className="w-full mt-1 rounded-xl border border-slate-200 p-2.5"
+                  />
+                </div>
+
+                <div className="text-xs">
+                  <label className="font-bold text-slate-700">採点のポイント（改行区切り・任意）</label>
+                  <textarea
+                    rows="2"
+                    value={newQ.pointsRaw}
+                    onChange={(e) => setNewQ({ ...newQ, pointsRaw: e.target.value })}
+                    placeholder="TTLのループ防止機能&#10;TCP=6, UDP=17の具体例"
+                    className="w-full mt-1 rounded-xl border border-slate-200 p-2.5"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow"
+                >
+                  保存して演習リストに追加
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================================
+       10. タブ3：予想問題モード（4択クイズ＆記述予想問題・2年分20問完全収録）
+    ============================================================ */
+    const shuffleArray = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    const PredictionTab = ({ onToast }) => {
+      const [subMode, setSubMode] = useState("quiz"); // 'quiz' | 'desc'
+      const [yearFilter, setYearFilter] = useState("ALL");
+      const [catFilter, setCatFilter] = useState("ALL");
+
+      // クイズ進行状態
+      const [quizList, setQuizList] = useState([]);
+      const [qIdx, setQIdx] = useState(0);
+      const [selectedChoice, setSelectedChoice] = useState(null);
+      const [results, setResults] = useState([]); // { id, category, isCorrect }
+      const [finished, setFinished] = useState(false);
+
+      const baseFiltered = useMemo(() => {
+        return PREDICTION_QUESTIONS.filter((q) => {
+          const mY = yearFilter === "ALL" || q.year === yearFilter;
+          const mC = catFilter === "ALL" || q.category === catFilter;
+          return mY && mC;
+        });
+      }, [yearFilter, catFilter]);
+
+      // 選択肢を毎回ランダムシャッフルしてクイズ開始
+      const startQuiz = (sourceList) => {
+        const prepared = sourceList.map((q) => {
+          const indexed = q.choices.map((text, idx) => ({
+            text,
+            isCorrect: idx === q.answerIndex,
+          }));
+          return { ...q, shuffledChoices: shuffleArray(indexed) };
+        });
+        setQuizList(prepared);
+        setQIdx(0);
+        setSelectedChoice(null);
+        setResults([]);
+        setFinished(false);
+      };
+
+      useEffect(() => {
+        if (subMode === "quiz") {
+          startQuiz(baseFiltered);
+        }
+      }, [baseFiltered, subMode]);
+
+      const currentQ = quizList[qIdx];
+
+      const handleSelect = (choiceIdx) => {
+        if (selectedChoice !== null) return;
+        setSelectedChoice(choiceIdx);
+        const isCorrect = currentQ.shuffledChoices[choiceIdx].isCorrect;
+        setResults((prev) => [...prev, { id: currentQ.id, category: currentQ.category, isCorrect }]);
+      };
+
+      const handleNext = () => {
+        if (qIdx + 1 < quizList.length) {
+          setQIdx(qIdx + 1);
+          setSelectedChoice(null);
+        } else {
+          setFinished(true);
+        }
+      };
+
+      const wrongIds = results.filter((r) => !r.isCorrect).map((r) => r.id);
+
+      return (
+        <div className="space-y-4 pb-6">
+          {/* モード切替トグル */}
+          <div className="glass-card rounded-2xl p-1.5 flex text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setSubMode("quiz")}
+              className={`flex-1 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 ${
+                subMode === "quiz" ? "bg-indigo-600 text-white shadow" : "text-slate-600"
+              }`}
+            >
+              <Icons.Shuffle size={15} />
+              理解度4択クイズ（全20問）
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubMode("desc")}
+              className={`flex-1 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 ${
+                subMode === "desc" ? "bg-rose-500 text-white shadow" : "text-slate-600"
+              }`}
+            >
+              <Icons.FileText size={15} />
+              本番形式 記述予想問題
+            </button>
+          </div>
+
+          {/* 年度・カテゴリーフィルター */}
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {["ALL", "2025年度予想", "2024年度予想"].map((y) => (
+              <button
+                key={y}
+                type="button"
+                onClick={() => setYearFilter(y)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                  yearFilter === y ? "bg-indigo-600 text-white shadow" : "glass-card text-slate-700"
+                }`}
+              >
+                {y === "ALL" ? "2年分すべて(20問)" : y}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {["ALL", "TCP/IP・階層化", "第8回IP・TCP", "性能指標", "動画配信・CDN", "伝送・交換", "無線・モバイル", "補足・参考"].map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCatFilter(c)}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${
+                  catFilter === c ? "bg-emerald-600 text-white shadow" : "bg-white/70 text-slate-600 border border-slate-200"
+                }`}
+              >
+                {c === "ALL" ? "全カテゴリー" : c}
+              </button>
+            ))}
+          </div>
+
+          {/* ===== モードA：4択クイズ ===== */}
+          {subMode === "quiz" && (
+            <>
+              {quizList.length === 0 ? (
+                <div className="glass-card rounded-3xl p-8 text-center text-sm text-slate-500">
+                  該当する問題がありません。
+                </div>
+              ) : finished ? (
+                <div className="glass-card rounded-3xl p-6 text-center space-y-4 animate-slide-down">
+                  <Icons.Award size={44} className="text-amber-500 mx-auto" />
+                  <h3 className="text-xl font-bold text-slate-900">クイズ完了！</h3>
+                  <div className="text-3xl font-bold text-indigo-700">
+                    {results.filter((r) => r.isCorrect).length} / {results.length} 問正解
+                    <span className="text-base ml-2 text-slate-500">
+                      ({Math.round((results.filter((r) => r.isCorrect).length / results.length) * 100)}%)
+                    </span>
+                  </div>
+
+                  {/* 苦手カテゴリー分析 */}
+                  {wrongIds.length > 0 && (
+                    <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs text-rose-800 text-left">
+                      <strong>📌 復習おすすめカテゴリー：</strong>
+                      {[...new Set(results.filter((r) => !r.isCorrect).map((r) => r.category))].join(" ／ ")}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                    {wrongIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => startQuiz(PREDICTION_QUESTIONS.filter((q) => wrongIds.includes(q.id)))}
+                        className="flex-1 py-3 rounded-2xl bg-rose-500 text-white font-bold text-sm shadow flex items-center justify-center gap-1.5"
+                      >
+                        <Icons.RotateCcw size={16} />
+                        間違えた {wrongIds.length} 問だけ再挑戦
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => startQuiz(baseFiltered)}
+                      className="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow flex items-center justify-center gap-1.5"
+                    >
+                      <Icons.Shuffle size={16} />
+                      もう一度シャッフル挑戦
+                    </button>
+                  </div>
+                </div>
+              ) : currentQ && (
+                <div className="glass-card rounded-3xl p-5 space-y-4">
+                  {/* 進捗 */}
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                    <span>第 {qIdx + 1} 問 / {quizList.length} 問</span>
+                    <ImportanceBadge level={currentQ.importance} compact />
+                  </div>
+                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-indigo-600 transition-all duration-300"
+                      style={{ width: `${((qIdx + 1) / quizList.length) * 100}%` }}
+                    />
+                  </div>
+
+                  {/* 問題文 */}
+                  <h3 className="font-bold text-base tracking-tight text-slate-900 leading-relaxed">
+                    {currentQ.question}
+                  </h3>
+
+                  {/* ランダム配置された選択肢 */}
+                  <div className="space-y-2.5">
+                    {currentQ.shuffledChoices.map((ch, idx) => {
+                      let btnStyle = "bg-white/85 border-slate-200 text-slate-800 hover:bg-white";
+                      if (selectedChoice !== null) {
+                        if (ch.isCorrect) {
+                          btnStyle = "bg-emerald-100 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-400";
+                        } else if (idx === selectedChoice) {
+                          btnStyle = "bg-rose-100 border-rose-500 text-rose-950 font-bold ring-2 ring-rose-400";
+                        } else {
+                          btnStyle = "bg-white/50 border-slate-200 text-slate-400";
+                        }
+                      }
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={selectedChoice !== null}
+                          onClick={() => handleSelect(idx)}
+                          className={`w-full text-left p-3.5 rounded-2xl border text-sm transition flex items-start gap-2.5 ${btnStyle}`}
+                        >
+                          <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                            {["A", "B", "C", "D"][idx]}
+                          </span>
+                          <span className="leading-relaxed">{ch.text}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* 解答後の解説展開アニメーション */}
+                  {selectedChoice !== null && (
+                    <div className="space-y-3 pt-2 animate-slide-down">
+                      <div className={`rounded-2xl p-4 border text-sm leading-relaxed ${
+                        currentQ.shuffledChoices[selectedChoice].isCorrect
+                          ? "bg-emerald-50 border-emerald-300 text-emerald-950"
+                          : "bg-rose-50 border-rose-300 text-rose-950"
+                      }`}>
+                        <div className="font-bold mb-1 flex items-center gap-1.5">
+                          {currentQ.shuffledChoices[selectedChoice].isCorrect ? (
+                            <><Icons.Check size={17} className="text-emerald-600" /> 正解！記述でもこの調子！</>
+                          ) : (
+                            <><Icons.X size={17} className="text-rose-600" /> 不正解…ここでしっかり押さえよう</>
+                          )}
+                        </div>
+                        <p>{currentQ.explanation}</p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        className="w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow"
+                      >
+                        {qIdx + 1 < quizList.length ? "次の問題へ →" : "結果を見る"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ===== モードB：本番形式 記述予想問題 ===== */}
+          {subMode === "desc" && (
+            <div className="space-y-4">
+              {baseFiltered.map((item) => (
+                <DescriptiveCard key={item.id} item={item} onToast={onToast} />
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================================
+       11. メインアプリ（スティッキーヘッダー＋3タブボトムナビ＋トースト）
+    ============================================================ */
+    const App = () => {
+      const [activeTab, setActiveTab] = useState("review"); // 'review' | 'past' | 'predict'
+      const [selectedTopic, setSelectedTopic] = useState(null);
+      const [toastMsg, setToastMsg] = useState("");
+
+      const showToast = (msg) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(""), 3400);
+      };
+
+      const headerTitle =
+        activeTab === "review"
+          ? selectedTopic ? "復習詳細" : "情報ネットワーク基礎論"
+          : activeTab === "past"
+          ? "過去問（記述演習）"
+          : "予想問題（2年分・20問）";
+
+      return (
+        <div className="min-h-screen flex flex-col max-w-2xl mx-auto relative">
+          {/* 上部スティッキーヘッダー */}
+          <header className="sticky top-0 z-30 glass-header px-4 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {activeTab === "review" && selectedTopic && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedTopic(null)}
+                  className="p-1.5 -ml-1 rounded-xl bg-white/80 border border-slate-200 text-slate-700 flex items-center gap-0.5 text-xs font-bold"
+                >
+                  <Icons.ChevronLeft size={18} />
+                  戻る
+                </button>
+              )}
+              <h1 className="font-bold text-base sm:text-lg tracking-tight text-slate-900 truncate">
+                {headerTitle}
+              </h1>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
+              全問記述対策
+            </span>
+          </header>
+
+          {/* メインコンテンツ */}
+          <main className="flex-1 px-4 pt-4 pb-24">
+            {activeTab === "review" && (
+              <ReviewTab selectedTopic={selectedTopic} setSelectedTopic={setSelectedTopic} />
+            )}
+            {activeTab === "past" && <PastExamTab onToast={showToast} />}
+            {activeTab === "predict" && <PredictionTab onToast={showToast} />}
+          </main>
+
+          {/* トースト通知 */}
+          {toastMsg && (
+            <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl text-center animate-slide-down">
+              {toastMsg}
+            </div>
+          )}
+
+          {/* 固定3タブボトムナビゲーション（順序厳守：復習 / 過去問 / 予想問題） */}
+          <nav className="fixed bottom-0 left-0 right-0 z-40 glass-nav">
+            <div className="max-w-2xl mx-auto grid grid-cols-3 py-2 px-2">
+              {[
+                { id: "review", label: "復習", icon: Icons.BookOpen },
+                { id: "past", label: "過去問", icon: Icons.FileText },
+                { id: "predict", label: "予想問題", icon: Icons.Sparkles },
+              ].map((tab) => {
+                const Ic = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      if (tab.id !== "review") setSelectedTopic(null);
+                    }}
+                    className={`flex flex-col items-center justify-center py-1.5 rounded-2xl transition ${
+                      active ? "text-indigo-600 bg-indigo-50/80 font-bold" : "text-slate-500"
+                    }`}
+                  >
+                    <Ic size={21} />
+                    <span className="text-[11px] mt-0.5">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
