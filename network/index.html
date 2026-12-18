@@ -2731,12 +2731,24 @@ ${userAnswer && userAnswer.trim() ? userAnswer.trim() : "（未記入）"}`;
 
           {/* トースト通知 */}
           {toast && (
-            <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md">
-              <div className="bg-slate-900/92 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl text-center animate-slide-down">
-                {toast}
-              </div>
-            </div>
-          )}
+  <div
+    className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-sm font-bold shadow-xl pointer-events-none"
+    style={{
+      position: 'fixed',
+      backgroundColor: 'rgba(15, 23, 42, 0.92)',
+      color: '#ffffff',
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      border: '1px solid rgba(255, 255, 255, 0.2)',
+      maxWidth: '90vw',
+      textAlign: 'center',
+      opacity: 1,
+    }}
+  >
+    {toast}
+  </div>
+)}
+
 
           {/* ボトムタブバー（3タブ構成：復習・過去問・予想問題） */}
           <nav className="fixed bottom-0 inset-x-0 z-30 glass-nav">
