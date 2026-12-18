@@ -309,9 +309,228 @@
               <line x1="12" x2="12.01" y1="16" y2="16" />
             </svg>
           );
+        case "pen":
+          return (
+            <svg {...props}>
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          );
+        case "trash":
+          return (
+            <svg {...props}>
+              <path d="M3 6h18" />
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            </svg>
+          );
         default:
           return null;
       }
+    };
+
+    /* =========================================================
+       画面上部固定・開閉式の手書き計算メモパッド
+       （白紙に黒ペン・スクロール無効・全消し・内容保持対応）
+       ========================================================= */
+    const StickyScratchpad = ({ isOpen, onClose }) => {
+      const canvasRef = useRef(null);
+      const containerRef = useRef(null);
+      const isDrawingRef = useRef(false);
+      const lastPtRef = useRef(null);
+      const savedDataRef = useRef(null);
+      const [penWidth, setPenWidth] = useState(2.5);
+
+      // キャンバス初期化・リサイズ時に解像度を合わせつつ描画内容を復元
+      const setupCanvas = () => {
+        const canvas = canvasRef.current;
+        const container = containerRef.current;
+        if (!canvas || !container) return;
+
+        const rect = container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.floor(rect.width * dpr);
+        const targetH = Math.floor(rect.height * dpr);
+
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        // 保存済みのメモがあれば復元
+        if (savedDataRef.current) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          };
+          img.src = savedDataRef.current;
+        }
+      };
+
+      useEffect(() => {
+        if (isOpen) {
+          // DOM表示直後にサイズ計測して初期化
+          const timer = setTimeout(setupCanvas, 20);
+          window.addEventListener("resize", setupCanvas);
+          return () => {
+            clearTimeout(timer);
+            window.removeEventListener("resize", setupCanvas);
+          };
+        }
+      }, [isOpen]);
+
+      const getPos = (e) => {
+        const canvas = canvasRef.current;
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        };
+      };
+
+      const handlePointerDown = (e) => {
+        e.preventDefault();
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        isDrawingRef.current = true;
+        const pos = getPos(e);
+        lastPtRef.current = pos;
+
+        const ctx = canvas.getContext("2d");
+        ctx.beginPath();
+        ctx.fillStyle = "#111827";
+        ctx.arc(pos.x, pos.y, penWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      const handlePointerMove = (e) => {
+        if (!isDrawingRef.current) return;
+        e.preventDefault();
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const pos = getPos(e);
+
+        ctx.beginPath();
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = penWidth;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.moveTo(lastPtRef.current.x, lastPtRef.current.y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+
+        lastPtRef.current = pos;
+      };
+
+      const handlePointerUp = (e) => {
+        if (!isDrawingRef.current) return;
+        e.preventDefault();
+        isDrawingRef.current = false;
+        lastPtRef.current = null;
+        if (canvasRef.current) {
+          try {
+            savedDataRef.current = canvasRef.current.toDataURL("image/png");
+          } catch (_) {}
+        }
+      };
+
+      const handleClear = () => {
+        const canvas = canvasRef.current;
+        const container = containerRef.current;
+        if (!canvas || !container) return;
+        const rect = container.getBoundingClientRect();
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        savedDataRef.current = null;
+      };
+
+      if (!isOpen) return null;
+
+      return (
+        <div className="fixed top-16 inset-x-0 z-30 px-2 sm:px-4 pt-2 pointer-events-none">
+          <div className="max-w-2xl mx-auto rounded-3xl bg-white/95 backdrop-blur-md border-2 border-indigo-300 shadow-2xl shadow-indigo-900/15 overflow-hidden pointer-events-auto animate-fade-slide">
+            {/* メモツールバー */}
+            <div className="px-3 py-2 bg-indigo-50/95 border-b border-indigo-100 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="p-1 rounded-lg bg-indigo-600 text-white shrink-0">
+                  <Icon name="pen" className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-black text-indigo-900 truncate">手書き計算メモ</span>
+                <div className="flex items-center gap-1 ml-1">
+                  {[
+                    { label: "細", w: 2 },
+                    { label: "太", w: 4 },
+                  ].map((p) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() => setPenWidth(p.w)}
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                        penWidth === p.w
+                          ? "bg-slate-800 text-white"
+                          : "bg-white text-slate-600 border border-slate-200"
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-[11px] font-bold hover:bg-rose-200 active:scale-95 transition-all"
+                >
+                  <Icon name="trash" className="w-3.5 h-3.5" />
+                  全消し
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-[11px] font-bold hover:bg-slate-300 active:scale-95 transition-all"
+                >
+                  閉じる
+                </button>
+              </div>
+            </div>
+
+            {/* 白い紙キャンバス領域（スクロール完全無効化） */}
+            <div
+              ref={containerRef}
+              className="relative w-full h-48 sm:h-56 bg-white select-none"
+              style={{ touchAction: "none" }}
+            >
+              <canvas
+                ref={canvasRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                className="block w-full h-full cursor-crosshair"
+                style={{ touchAction: "none" }}
+              />
+              <div className="absolute bottom-1.5 right-2.5 pointer-events-none text-[10px] font-bold text-slate-300">
+                白い紙に指やペンで自由に計算メモできます（スクロール固定）
+              </div>
+            </div>
+          </div>
+        </div>
+      );
     };
 
     /* =========================================================
@@ -350,32 +569,32 @@
     };
 
     /* =========================================================
-       アコーディオン形式のTipBox（先生の授業メモ＆豆知識）
+       アコーディオン形式のTipBox（豆知識・授業メモ）
        ========================================================= */
-    const TipBox = ({ title, children, badge = "先生の授業メモ＆豆知識" }) => {
+    const TipBox = ({ title, children }) => {
       const [open, setOpen] = useState(false);
       return (
-        <div className="my-4 rounded-2xl border border-amber-200/80 bg-amber-50/75 overflow-hidden transition-all">
+        <div className="my-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 overflow-hidden transition-all">
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="w-full px-4 py-3.5 flex items-center justify-between text-left gap-3 hover:bg-amber-100/50 transition-colors"
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-amber-100/50 transition-colors"
           >
-            <div className="flex items-center gap-2.5">
-              <span className="p-1.5 rounded-xl bg-amber-200/80 text-amber-800 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="p-1.5 rounded-xl bg-amber-400 text-white shrink-0">
                 <Icon name="lightbulb" className="w-4 h-4" />
               </span>
-              <div>
-                <span className="block text-[11px] font-bold text-amber-700 uppercase tracking-wider">{badge}</span>
-                <span className="font-bold text-sm text-slate-800">{title}</span>
-              </div>
+              <span className="font-bold text-xs sm:text-sm text-amber-900 leading-snug">
+                {title}
+              </span>
             </div>
-            <span className={`text-amber-700 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
-              <Icon name="chevronDown" className="w-5 h-5" />
-            </span>
+            <Icon
+              name="chevronDown"
+              className={`w-4 h-4 text-amber-700 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            />
           </button>
           {open && (
-            <div className="px-4 pb-4 pt-1 text-sm text-slate-700 border-t border-amber-200/60 animate-fade-slide leading-relaxed">
+            <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-amber-200/60 animate-fade-slide">
               {children}
             </div>
           )}
@@ -384,100 +603,101 @@
     };
 
     /* =========================================================
-       ミニ・シミュレーター①：オクターブ(2^n倍) ＆ dB(10log/20log)
+       ミニ・シミュレーター①：オクターブ(2^n倍) ＆ デシベル(10log vs 20log)
        ========================================================= */
     const SimOctaveAndDb = () => {
-      const [octave, setOctave] = useState(1);
-      const [ratio, setRatio] = useState(10); // 倍率 (1〜100)
-      const baseFreq = 440; // ラの音 (A4)
-      const correctFreq = Math.round(baseFreq * Math.pow(2, octave));
-      const wrongFreq = octave === 0 ? baseFreq : baseFreq * Math.max(1, octave);
+      const [baseFreq, setBaseFreq] = useState(220);
+      const [octaves, setOctaves] = useState(2);
+      const [ratio, setRatio] = useState(10);
 
-      const dbPressure = (20 * Math.log10(ratio)).toFixed(1);
+      const newFreq = baseFreq * Math.pow(2, octaves);
       const dbIntensity = (10 * Math.log10(ratio)).toFixed(1);
-
-      // SVG波形パス生成
-      const wavePath = useMemo(() => {
-        const pts = [];
-        const cycles = Math.pow(2, octave); // 1, 2, 4, 8周期
-        for (let x = 0; x <= 260; x += 2) {
-          const rad = (x / 260) * Math.PI * 2 * cycles;
-          const y = 32 - Math.sin(rad) * 22;
-          pts.push(`${x === 0 ? "M" : "L"}${x},${y.toFixed(1)}`);
-        }
-        return pts.join(" ");
-      }, [octave]);
+      const dbPressure = (20 * Math.log10(ratio)).toFixed(1);
 
       return (
-        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-white/80 border border-indigo-100 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
+        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-white/80 border border-indigo-100 shadow-sm space-y-4">
+          <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-indigo-100 text-indigo-600">
               <Icon name="sliders" className="w-4 h-4" />
             </span>
             <div>
-              <h4 className="font-bold text-sm text-indigo-900 tracking-tight">ミニ・シミュレーター①：オクターブ & デシベル実験室</h4>
-              <p className="text-xs text-slate-500">スライダーを動かして「2のn乗」と「20log vs 10log」を体感！</p>
+              <h4 className="font-bold text-sm text-indigo-900 tracking-tight">
+                ミニ・シミュレーター①：オクターブ ＆ dB計算チェッカー
+              </h4>
+              <p className="text-xs text-slate-500">
+                2のn乗倍と、10log / 20log の違いをリアルタイム比較！
+              </p>
             </div>
           </div>
 
           {/* オクターブ実験 */}
-          <div className="p-3.5 rounded-2xl bg-indigo-50/70 mb-4">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-bold text-indigo-900">基準音 440Hz（ラ）から何オクターブ上？</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">+{octave} オクターブ</span>
+          <div className="p-3.5 rounded-2xl bg-indigo-50/70 space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-bold text-indigo-900">
+              <span>基準音 {baseFreq} Hz を何オクターブ上げる？</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">
+                +{octaves} オクターブ（2^{octaves} = {Math.pow(2, octaves)}倍）
+              </span>
             </div>
             <input
               type="range"
               min="0"
-              max="3"
+              max="4"
               step="1"
-              value={octave}
-              onChange={(e) => setOctave(Number(e.target.value))}
-              className="w-full mb-3"
+              value={octaves}
+              onChange={(e) => setOctaves(Number(e.target.value))}
+              className="w-full"
             />
-            <div className="bg-white rounded-xl p-2 border border-indigo-100 mb-2">
-              <svg viewBox="0 0 260 64" className="w-full h-14">
-                <line x1="0" y1="32" x2="260" y2="32" stroke="#e2e8f0" strokeDasharray="4 4" />
-                <path d={wavePath} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
-                <div className="text-[11px] font-bold text-emerald-700">正解：2<sup>{octave}</sup> 倍</div>
-                <div className="text-base font-black text-emerald-800">{correctFreq} Hz</div>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex gap-1">
+                {[110, 220, 440].map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setBaseFreq(f)}
+                    className={`px-2.5 py-1 rounded-lg font-bold ${
+                      baseFreq === f ? "bg-indigo-600 text-white" : "bg-white text-indigo-700 border border-indigo-200"
+                    }`}
+                  >
+                    {f}Hz
+                  </button>
+                ))}
               </div>
-              <div className="p-2 rounded-xl bg-rose-50 border border-rose-200">
-                <div className="text-[11px] font-bold text-rose-700">よくある誤答（n倍）</div>
-                <div className="text-base font-bold text-rose-400 line-through">{octave >= 2 ? `${wrongFreq} Hz` : "まだ同じ"}</div>
+              <div className="font-black text-base text-indigo-900">
+                → {newFreq.toLocaleString()} Hz
               </div>
             </div>
           </div>
 
-          {/* dB実験 */}
-          <div className="p-3.5 rounded-2xl bg-pink-50/70">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-bold text-pink-900">基準値の何倍になった？（倍率）</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-xs font-bold">{ratio} 倍</span>
+          {/* 10log vs 20log 実験 */}
+          <div className="p-3.5 rounded-2xl bg-pink-50/70 space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-bold text-pink-900">
+              <span>基準値の何倍になった？</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-pink-600 text-white">
+                {ratio.toLocaleString()} 倍
+              </span>
             </div>
-            <input
-              type="range"
-              min="1"
-              max="100"
-              step="1"
-              value={ratio}
-              onChange={(e) => setRatio(Number(e.target.value))}
-              className="w-full mb-3"
-            />
+            <div className="flex gap-1.5 flex-wrap">
+              {[2, 10, 20, 100, 1000].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRatio(r)}
+                  className={`flex-1 min-w-[52px] py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    ratio === r ? "bg-pink-600 text-white shadow" : "bg-white text-pink-800 border border-pink-200"
+                  }`}
+                >
+                  {r}倍
+                </button>
+              ))}
+            </div>
             <div className="grid grid-cols-2 gap-2 text-center">
               <div className="p-2.5 rounded-xl bg-white border border-pink-200">
-                <div className="text-[11px] font-bold text-pink-700">音圧レベル (SPL)</div>
-                <div className="text-[10px] text-slate-500">20 × log₁₀({ratio})</div>
-                <div className="text-lg font-black text-pink-600">+{dbPressure} dB</div>
+                <div className="text-[10px] font-bold text-slate-500">音の強さ / S/N比 (10 log)</div>
+                <div className="text-base font-black text-indigo-700">+{dbIntensity} dB</div>
               </div>
-              <div className="p-2.5 rounded-xl bg-white border border-sky-200">
-                <div className="text-[11px] font-bold text-sky-700">音の強さレベル (IL)</div>
-                <div className="text-[10px] text-slate-500">10 × log₁₀({ratio})</div>
-                <div className="text-lg font-black text-sky-600">+{dbIntensity} dB</div>
+              <div className="p-2.5 rounded-xl bg-white border border-pink-200">
+                <div className="text-[10px] font-bold text-slate-500">音圧 / 振幅 (20 log)</div>
+                <div className="text-base font-black text-pink-600">+{dbPressure} dB</div>
               </div>
             </div>
           </div>
@@ -909,143 +1129,136 @@
       },
     ];
 
-    const HandCalcTrainer = () => {
+    const HandCalcTrainer = ({ onOpenMemo, onBack }) => {
       const [probIdx, setProbIdx] = useState(0);
       const [revealedSteps, setRevealedSteps] = useState(0);
-      const [userInput, setUserInput] = useState("");
-      const [checked, setChecked] = useState(false);
+      const [showFinalAnswer, setShowFinalAnswer] = useState(false);
 
       const prob = HAND_CALC_PROBLEMS[probIdx];
 
       const selectProb = (idx) => {
         setProbIdx(idx);
         setRevealedSteps(0);
-        setUserInput("");
-        setChecked(false);
+        setShowFinalAnswer(false);
       };
 
-      const isUserCorrect =
-        userInput.trim() !== "" &&
-        Math.abs(parseFloat(userInput.trim()) - parseFloat(prob.answerNum)) < 0.02;
-
       return (
-        <div className="my-5 p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-50/90 via-white/90 to-indigo-50/90 border-2 border-amber-200 shadow-sm space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-amber-500 text-white shadow-sm">
+        <div className="space-y-4 animate-fade-slide pb-8">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full glass text-xs font-bold text-slate-700 hover:bg-white transition-all"
+            >
+              <Icon name="chevronLeft" className="w-4 h-4" />
+              授業内問題メニューに戻る
+            </button>
+          )}
+
+          <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-amber-50/90 via-white/90 to-indigo-50/90 border-2 border-amber-200 shadow-sm space-y-4">
+            <div className="flex items-start gap-2.5">
+              <span className="p-2 rounded-xl bg-amber-500 text-white shadow-sm shrink-0">
                 <Icon name="sparkles" className="w-4 h-4" />
               </span>
-              <div>
+              <div className="min-w-0">
                 <h4 className="font-black text-sm sm:text-base text-slate-800 tracking-tight">
                   筆記試験・手計算マスター道場（電卓なし攻略）
                 </h4>
-                <p className="text-[11px] text-slate-600">
-                  紙のテスト本番と同じ流れで、途中式を1ステップずつ確認＆数値入力チェック！
+                <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
+                  画面上部の「手書き計算メモ」を開いて自力で途中式を書きながら解こう！
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* 問題切り替えタブ */}
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            {HAND_CALC_PROBLEMS.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => selectProb(i)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                  probIdx === i
-                    ? "bg-amber-500 text-white shadow"
-                    : "bg-white text-slate-600 border border-amber-200 hover:bg-amber-50"
-                }`}
-              >
-                計算{i + 1}
-              </button>
-            ))}
-          </div>
-
-          {/* 問題文 */}
-          <div className="p-4 rounded-2xl bg-white border border-amber-100 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">
-                {prob.category}
-              </span>
-              <ImportanceBadge level={prob.importance} />
+            {/* 問題切り替えタブ */}
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              {HAND_CALC_PROBLEMS.map((p, i) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => selectProb(i)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                    probIdx === i
+                      ? "bg-amber-500 text-white shadow"
+                      : "bg-white text-slate-600 border border-amber-200 hover:bg-amber-50"
+                  }`}
+                >
+                  計算{i + 1}
+                </button>
+              ))}
             </div>
-            <h5 className="font-bold text-sm text-slate-800">{prob.title}</h5>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              {prob.problem}
-            </p>
-            <p className="text-[11px] text-indigo-600 font-bold">
-              💡 ヒント：{prob.hint}
-            </p>
-          </div>
 
-          {/* 自力数値入力欄（紙の筆記試験対策） */}
-          <div className="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2">
-            <label className="text-xs font-bold text-indigo-900 block">
-              ✍️ まずは紙に計算して、出た数値を半角で入力してみよう！
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                placeholder="例: 3.2 や -0.6"
-                value={userInput}
-                onChange={(e) => {
-                  setUserInput(e.target.value);
-                  setChecked(false);
-                }}
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-              />
-              {prob.unit && <span className="text-xs font-bold text-slate-600">{prob.unit}</span>}
+            {/* 問題文 */}
+            <div className="p-4 rounded-2xl bg-white border border-amber-100 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                  {prob.category}
+                </span>
+                <ImportanceBadge level={prob.importance} />
+              </div>
+              <h5 className="font-bold text-sm text-slate-800">{prob.title}</h5>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                {prob.problem}
+              </p>
+              <p className="text-[11px] text-indigo-600 font-bold">
+                💡 ヒント：{prob.hint}
+              </p>
+            </div>
+
+            {/* 手書き計算メモを開く＆答え合わせボタン（スマホでも崩れない縦横安全設計） */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => setChecked(true)}
-                className="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow hover:bg-indigo-700 active:scale-95 transition-all"
+                onClick={onOpenMemo}
+                className="w-full py-3 px-4 rounded-2xl bg-indigo-600 text-white text-xs font-bold shadow-md shadow-indigo-200 hover:bg-indigo-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
               >
-                判定する
+                <Icon name="pen" className="w-4 h-4 shrink-0" />
+                手書き計算メモを開いて解く
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFinalAnswer(!showFinalAnswer)}
+                className="w-full py-3 px-4 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-md shadow-emerald-200 hover:bg-emerald-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              >
+                <Icon name="check" className="w-4 h-4 shrink-0" />
+                {showFinalAnswer ? "答えを隠す" : "答えを確認する"}
               </button>
             </div>
-            {checked && (
-              <div
-                className={`p-2.5 rounded-xl text-xs font-bold animate-fade-slide ${
-                  isUserCorrect
-                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                    : "bg-rose-100 text-rose-800 border border-rose-300"
-                }`}
-              >
-                {isUserCorrect
-                  ? `🎉 大正解！（答え：${prob.answerNum} ${prob.unit}）手計算バッチリです！`
-                  : `❌ 惜しい！下の「途中式ステップ」を1つずつ開いて計算過程を確認しよう！（正解：${prob.answerNum} ${prob.unit}）`}
+
+            {showFinalAnswer && (
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-center animate-fade-slide">
+                <div className="text-[11px] font-bold text-emerald-700">最終の正解</div>
+                <div className="text-xl font-black text-emerald-900 mt-0.5">
+                  {prob.answerNum} {prob.unit}
+                </div>
               </div>
             )}
-          </div>
 
-          {/* ステップ・バイ・ステップ途中式 */}
-          <div className="space-y-2">
-            {prob.steps.slice(0, revealedSteps).map((st, idx) => (
-              <div
-                key={idx}
-                className="p-3 rounded-xl bg-white border border-indigo-100 text-xs text-slate-700 leading-relaxed animate-fade-slide"
-              >
-                {st}
-              </div>
-            ))}
-            <div className="flex gap-2">
-              {revealedSteps < prob.steps.length ? (
-                <button
-                  type="button"
-                  onClick={() => setRevealedSteps((prev) => prev + 1)}
-                  className="flex-1 py-2.5 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs hover:bg-amber-200 transition-all"
+            {/* ステップ・バイ・ステップ途中式 */}
+            <div className="space-y-2">
+              {prob.steps.slice(0, revealedSteps).map((st, idx) => (
+                <div
+                  key={idx}
+                  className="p-3 rounded-xl bg-white border border-indigo-100 text-xs text-slate-700 leading-relaxed animate-fade-slide"
                 >
-                  ＋ 途中式 Step {revealedSteps + 1} を開く（全{prob.steps.length}段階）
-                </button>
-              ) : (
-                <div className="flex-1 py-2 text-center text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200">
-                  すべての途中式を表示しました（最終答え：{prob.answerNum} {prob.unit}）
+                  {st}
                 </div>
-              )}
+              ))}
+              <div>
+                {revealedSteps < prob.steps.length ? (
+                  <button
+                    type="button"
+                    onClick={() => setRevealedSteps((prev) => prev + 1)}
+                    className="w-full py-2.5 px-3 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs hover:bg-amber-200 transition-all"
+                  >
+                    ＋ 途中式 Step {revealedSteps + 1} を開く（全{prob.steps.length}段階）
+                  </button>
+                ) : (
+                  <div className="w-full py-2.5 px-3 text-center text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200">
+                    すべての途中式を表示しました（答え：{prob.answerNum} {prob.unit}）
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -1327,13 +1540,21 @@
               <>
                 日本語の等間隔リズムの単位を<span className="highlight">モーラ（<Ruby rt="はく">拍</Ruby>）</span>、母音を中心とした音のまとまりを<span className="highlight">シラブル（<Ruby rt="おんせつ">音節</Ruby>）</span>と呼びます。特殊拍（撥音「ん」、促音「っ」、長音「ー」）は<strong>1モーラになりますが、単独ではシラブルになれません</strong>。
                 <br /><br />
-                <strong>【演習課題10 しりとり「なにがダメ？」の完全解答】</strong>
+                <strong>【演習課題10 音節（シラブル）しりとり「なにがダメ？」の完全解答】</strong>
                 <br />
-                通常の日本語しりとりは<strong>1モーラ単位</strong>で繋ぎますが、問題の列では<strong>1シラブル（2モーラ以上のまとまり）</strong>で繋いでいるルール違反の語があります：
-                <div className="mt-2 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs leading-relaxed text-slate-700">
-                  音情報処理(リ) → <span className="highlight-pink">林間</span>(リン・カン) → <span className="highlight-pink">貫通</span>(カン・ツウ) → ウコン(ウ・コン) → <span className="highlight-pink">コンピューター</span>(コン・ピュー・ター) → 暗殺(アン・サ・ツ) → 撮像(サ・ツ・ゾウ) → <span className="highlight-pink">ぞうきん</span>(ゾウ・キン) → <span className="highlight-pink">均等</span>(キン・トウ) → <span className="highlight-pink">陶器</span>(トウ・キ) → <span className="highlight-pink">金時</span>(キン・ト・キ) → ときめき(ト・キ・メ・キ)
-                  <div className="mt-1.5 font-bold text-rose-700">
-                    ※「リン」「カン」「コン」「ゾウ」「キン」「トウ」のように1シラブル（撥音や長音を含むまとまり）で繋いでしまった語がルール違反です！
+                「音節（シラブル）単位」で繋ぐしりとりでは、特殊拍（ん・っ・ー）を含めた1シラブル全体が一致していれば<strong>OK</strong>です。一方、シラブルを勝手にぶった切ってモーラ単位で繋いでしまった箇所が<strong>NG（ルール違反）</strong>になります！
+                <div className="mt-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700 space-y-2">
+                  <div>
+                    <span className="font-bold text-emerald-700">⭕ 音節しりとりとしてOKな繋がり：</span><br />
+                    ・林間(リン・<span className="highlight">カン</span>) → 貫通(<span className="highlight">カン</span>・ツウ)<br />
+                    ・ウコン(ウ・<span className="highlight">コン</span>) → コンピューター(<span className="highlight">コン</span>・ピュー・ター)<br />
+                    ・撮像(サツ・<span className="highlight">ゾウ</span>) → ぞうきん(<span className="highlight">ゾウ</span>・<span className="highlight">キン</span>) → 均等(<span className="highlight">キン</span>・<span className="highlight">トウ</span>) → 陶器(<span className="highlight">トウ</span>・キ)
+                  </div>
+                  <div>
+                    <span className="font-bold text-rose-700">❌ 音節を崩してしまったNG（ダメな箇所）：</span><br />
+                    ・音情報処理(<span className="highlight-pink">リ</span>) → 林間(<span className="highlight-pink">リン</span>・カン)　※「リ」≠「リン」<br />
+                    ・貫通(カン・<span className="highlight-pink">ツウ</span>) → ウコン(<span className="highlight-pink">ウ</span>・コン)　※「ツウ」≠「ウ」<br />
+                    ・陶器(トウ・<span className="highlight-pink">キ</span>) → 金時(<span className="highlight-pink">キン</span>・ト・キ)　※「キ」≠「キン」
                   </div>
                 </div>
               </>
@@ -1723,15 +1944,15 @@
         category: "音声",
         importance: 3,
         isCalc: false,
-        question: "【演習課題10 しりとり】「暗殺(アン・サ・ツ) ー 撮像(サ・ツ・ゾウ) ー ぞうきん(ゾウ・キン) ー 均等(キン・トウ) ー 陶器(トウ・キ) ー 金時(キン・ト・キ) ー ときめき(ト・キ・メ・キ)」の中で、シラブル単位で繋いでしまったルール違反の語だけの組み合わせはどれか？",
+        question: "【演習課題10 音節しりとり】シラブル（音節）単位で繋ぐしりとりにおいて、正しく繋がっている（OKな）ペアと、音節を崩してモーラで繋いでしまった（NGな）ペアの組み合わせとして正しいものはどれか？",
         options: [
-          "ぞうきん・均等・陶器・金時（ゾウ、キン、トウの1シラブルで繋いでいる）",
-          "撮像・暗殺・ときめき（2モーラで繋いでいる）",
-          "ぞうきん だけ（「ん」で終わっているため）",
-          "ときめき だけ（4モーラだから）",
+          "OK：「林間(リン・カン) → 貫通(カン・ツウ)」 ／ NG：「陶器(トウ・キ) → 金時(キン・ト・キ)」",
+          "OK：「貫通(カン・ツウ) → ウコン(ウ・コン)」 ／ NG：「林間(リン・カン) → 貫通(カン・ツウ)」",
+          "OK：「音情報処理(リ) → 林間(リン・カン)」 ／ NG：「ぞうきん(ゾウ・キン) → 均等(キン・トウ)」",
+          "OK：「陶器(トウ・キ) → 金時(キン・ト・キ)」 ／ NG：「ウコン(ウ・コン) → コンピューター(コン・ピュー・ター)」",
         ],
-        correct: "ぞうきん・均等・陶器・金時（ゾウ、キン、トウの1シラブルで繋いでいる）",
-        explanation: "「暗殺(サ・ツ)→撮像(サ・ツ)」や「金時(ト・キ)→ときめき(ト・キ)」は2モーラで繋いでいますが、「撮像(ゾウ)→ぞうきん(ゾウ)」「ぞうきん(キン)→均等(キン)」「均等(トウ)→陶器(トウ)」「陶器(キ)→金時(キン)」は長音や撥音を含む1シラブル（音節）で繋いだルール違反です！",
+        correct: "OK：「林間(リン・カン) → 貫通(カン・ツウ)」 ／ NG：「陶器(トウ・キ) → 金時(キン・ト・キ)」",
+        explanation: "音節（シラブル）しりとりでは、特殊拍（ん・ーなど）を含めた1シラブル全体で繋ぎます。「カン→カン（林間→貫通）」「コン→コン（ウコン→コンピューター）」「ゾウ→ゾウ」「キン→キン」「トウ→トウ」はすべてOK！逆に「リ→リン」「ツウ→ウ」「キ→キン」はシラブルが一致していないためNGです。",
       },
       {
         id: "cw-21",
@@ -2354,7 +2575,7 @@
     /* =========================================================
        汎用クイズ実行コンポーネント（筆記モード＆4択モード両対応）
        ========================================================= */
-    const QuizRunner = ({ title, questions, onBack }) => {
+    const QuizRunner = ({ title, questions, onBack, onOpenMemo }) => {
       // 各問題の選択肢を初回マウント時にランダム配置
       const preparedQuestions = useMemo(() => {
         return questions.map((q) => ({
@@ -2372,8 +2593,6 @@
       // 紙の筆記試験対策：選択肢を隠して自力で考える「筆記モード」
       const [writtenMode, setWrittenMode] = useState(false);
       const [revealChoices, setRevealChoices] = useState(false);
-      const [calcDraft, setCalcDraft] = useState("");
-      const [calcFeedback, setCalcFeedback] = useState(null);
 
       const currentQ = preparedQuestions[currentIdx];
       const isAnswered = selectedOpt !== null;
@@ -2389,25 +2608,11 @@
         }
       };
 
-      const handleCheckNumericDraft = () => {
-        if (!calcDraft.trim() || !currentQ.numericAnswer) return;
-        const val = parseFloat(calcDraft.trim());
-        const target = parseFloat(currentQ.numericAnswer);
-        if (!isNaN(val) && Math.abs(val - target) <= Math.max(0.02, Math.abs(target) * 0.02)) {
-          setCalcFeedback("ok");
-        } else {
-          setCalcFeedback("ng");
-        }
-        setRevealChoices(true);
-      };
-
       const handleNext = () => {
         if (currentIdx + 1 < preparedQuestions.length) {
           setCurrentIdx((prev) => prev + 1);
           setSelectedOpt(null);
           setRevealChoices(false);
-          setCalcDraft("");
-          setCalcFeedback(null);
         } else {
           setIsFinished(true);
         }
@@ -2420,8 +2625,6 @@
         setWrongList([]);
         setIsFinished(false);
         setRevealChoices(false);
-        setCalcDraft("");
-        setCalcFeedback(null);
       };
 
       if (isFinished) {
@@ -2509,52 +2712,56 @@
 
       return (
         <div className="animate-fade-slide space-y-4 pb-8">
-          {/* ヘッダー＆戻るボタン */}
-          <div className="flex items-center justify-between gap-2">
+          {/* ヘッダー＆戻るボタン（スマホ幅でも崩れない折り返し安全設計） */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-full glass text-xs font-bold text-slate-700 hover:bg-white transition-all"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-full glass text-xs font-bold text-slate-700 hover:bg-white transition-all shrink-0"
             >
               <Icon name="chevronLeft" className="w-4 h-4" />
               戻る
             </button>
 
-            {/* 筆記モード切替スイッチ */}
-            <button
-              type="button"
-              onClick={() => {
-                setWrittenMode(!writtenMode);
-                setRevealChoices(false);
-              }}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border ${
-                writtenMode
-                  ? "bg-amber-500 text-white border-amber-600 shadow-sm"
-                  : "glass text-slate-600 border-white hover:bg-white"
-              }`}
-            >
-              {writtenMode ? "✍️ 筆記（自力解答）ON" : "📝 筆記モード切替"}
-            </button>
+            <div className="flex items-center gap-1.5">
+              {/* 筆記モード切替スイッチ */}
+              <button
+                type="button"
+                onClick={() => {
+                  setWrittenMode(!writtenMode);
+                  setRevealChoices(false);
+                }}
+                className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all border shrink-0 ${
+                  writtenMode
+                    ? "bg-amber-500 text-white border-amber-600 shadow-sm"
+                    : "glass text-slate-600 border-white hover:bg-white"
+                }`}
+              >
+                {writtenMode ? "✍️ 筆記ON" : "📝 筆記モード"}
+              </button>
 
-            <div className="text-right">
-              <div className="text-xs font-bold text-indigo-700 truncate max-w-[130px] sm:max-w-none">{title}</div>
-              <div className="text-[11px] font-bold text-slate-500">
-                第 {currentIdx + 1} 問 / 全 {preparedQuestions.length} 問
+              <div className="text-right shrink-0">
+                <div className="text-[11px] font-bold text-slate-600">
+                  {currentIdx + 1} / {preparedQuestions.length} 問
+                </div>
               </div>
             </div>
           </div>
 
-          {/* 進捗バー */}
-          <div className="w-full h-2.5 rounded-full bg-white/70 overflow-hidden border border-white">
-            <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300 rounded-full"
-              style={{ width: `${progressPct}%` }}
-            />
+          {/* タイトル＆進捗バー */}
+          <div className="space-y-1.5">
+            <div className="text-xs font-bold text-indigo-700 truncate">{title}</div>
+            <div className="w-full h-2.5 rounded-full bg-white/70 overflow-hidden border border-white">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300 rounded-full"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
 
           {/* 問題カード */}
-          <div className="glass-strong rounded-3xl p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="glass-strong rounded-3xl p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center gap-1.5">
               {currentQ.tag && (
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
                   {currentQ.tag}
@@ -2580,55 +2787,44 @@
               {currentQ.question}
             </h3>
 
-            {/* 筆記モード中の自力思考・数値入力エリア */}
+            {/* 計算問題のときはいつでもワンタップで上部手書きメモを開ける */}
+            {currentQ.isCalc && !shouldHideOptions && (
+              <button
+                type="button"
+                onClick={onOpenMemo}
+                className="w-full py-2.5 px-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-indigo-100 transition-all"
+              >
+                <Icon name="pen" className="w-3.5 h-3.5" />
+                画面上部の手書き計算メモを開いて計算する
+              </button>
+            )}
+
+            {/* 筆記モード中の自力思考エリア */}
             {shouldHideOptions ? (
               <div className="p-4 rounded-2xl bg-amber-50/90 border-2 border-amber-200 space-y-3 animate-fade-slide">
-                <div className="text-xs font-bold text-amber-900">
-                  ✍️ 【紙の筆記試験トレーニング】選択肢を見る前に、まず自力で答えを出そう！
+                <div className="text-xs font-bold text-amber-900 leading-relaxed">
+                  ✍️ 【紙の筆記試験トレーニング】選択肢を見る前に、手書きメモを使って自力で答えを出してみよう！
                 </div>
-                {currentQ.isCalc && currentQ.numericAnswer && (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="計算した数値を入力（半角）"
-                      value={calcDraft}
-                      onChange={(e) => setCalcDraft(e.target.value)}
-                      className="flex-1 px-3 py-2.5 rounded-xl bg-white border border-amber-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleCheckNumericDraft}
-                      className="px-4 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow hover:bg-amber-700"
-                    >
-                      数値チェック
-                    </button>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setRevealChoices(true)}
-                  className="w-full py-3 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-xs hover:bg-amber-100/60 transition-all"
-                >
-                  👀 選択肢を表示して答え合わせする
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={onOpenMemo}
+                    className="w-full py-3 px-3 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow hover:bg-indigo-700 flex items-center justify-center gap-1.5"
+                  >
+                    <Icon name="pen" className="w-4 h-4" />
+                    手書きメモを開く
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRevealChoices(true)}
+                    className="w-full py-3 px-3 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-xs hover:bg-amber-100/60 transition-all"
+                  >
+                    👀 選択肢を表示して答え合わせ
+                  </button>
+                </div>
               </div>
             ) : (
               <>
-                {calcFeedback && (
-                  <div
-                    className={`p-3 rounded-xl text-xs font-bold ${
-                      calcFeedback === "ok"
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                        : "bg-amber-100 text-amber-900 border border-amber-300"
-                    }`}
-                  >
-                    {calcFeedback === "ok"
-                      ? `🎉 自力計算ドンピシャ正解（${calcDraft}）！下の選択肢を選んで解説も確認しよう！`
-                      : `💡 入力値（${calcDraft}）と少しズレがあるかも！下の選択肢から選んで途中式をチェックしよう！`}
-                  </div>
-                )}
-
                 {/* ランダム配置された選択肢 */}
                 <div className="space-y-2.5 pt-1">
                   {currentQ.shuffledOptions.map((opt, idx) => {
@@ -2719,12 +2915,16 @@
       // タブ状態：'review'（復習） / 'classwork'（授業内問題） / 'exam'（予想問題）
       const [activeTab, setActiveTab] = useState("review");
 
+      // 画面上部固定の手書き計算メモ開閉状態
+      const [memoOpen, setMemoOpen] = useState(false);
+
       // 復習モードの状態
       const [importanceFilter, setImportanceFilter] = useState("all");
       const [selectedUnitId, setSelectedUnitId] = useState(null);
 
       // 授業内問題モードの状態
       const [classworkSession, setClassworkSession] = useState(null);
+      const [showCalcDojo, setShowCalcDojo] = useState(false);
       const [cwSortByImp, setCwSortByImp] = useState(true);
 
       // 予想問題モードの状態
@@ -2808,30 +3008,44 @@
         <div className="min-h-screen pb-28">
           {/* トップアプリバー */}
           <header className="sticky top-0 z-30 glass border-b border-white/80">
-            <div className="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+            <div className="max-w-2xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
                   <Icon name="wave" className="w-5 h-5" />
                 </div>
-                <div>
-                  <h1 className="font-black text-base sm:text-lg text-slate-800 tracking-tight leading-none">
+                <div className="min-w-0">
+                  <h1 className="font-black text-sm sm:text-lg text-slate-800 tracking-tight leading-none truncate">
                     音情報処理 マスター
                   </h1>
-                  <p className="text-[11px] font-bold text-indigo-600 mt-0.5">
-                    筆記試験・手計算・全演習＆授業メモ完全対応
+                  <p className="text-[10px] sm:text-[11px] font-bold text-indigo-600 mt-0.5 truncate">
+                    全{totalQuestionsCount}問・手書き計算メモ対応
                   </p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-white/80 border border-indigo-100 text-[11px] font-bold text-slate-600">
-                全{totalQuestionsCount}問収録
-              </span>
+
+              {/* 画面上部固定の手書きメモ開閉ボタン */}
+              <button
+                type="button"
+                onClick={() => setMemoOpen((prev) => !prev)}
+                className={`px-3 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 active:scale-95 ${
+                  memoOpen
+                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                    : "bg-white/90 text-indigo-700 border border-indigo-200 hover:bg-indigo-50"
+                }`}
+              >
+                <Icon name="pen" className="w-3.5 h-3.5" />
+                {memoOpen ? "メモを閉じる" : "手書きメモ"}
+              </button>
             </div>
           </header>
 
-          {/* メインコンテンツ領域 */}
-          <main className="max-w-2xl mx-auto px-4 pt-5">
+          {/* 画面上部固定の手書き計算メモパッド */}
+          <StickyScratchpad isOpen={memoOpen} onClose={() => setMemoOpen(false)} />
+
+          {/* メインコンテンツ領域（メモが開いているときは上部に余白を確保して重なりを防止） */}
+          <main className={`max-w-2xl mx-auto px-3 sm:px-4 transition-all duration-300 ${memoOpen ? "pt-64 sm:pt-72" : "pt-5"}`}>
             {/* =====================================================
-                TAB 1: 復習モード
+                TAB 1: 復習モード（単元選択のみにスッキリ整理）
                ===================================================== */}
             {activeTab === "review" && (
               <>
@@ -2841,23 +3055,20 @@
                     <div className="glass-strong rounded-3xl p-5 relative overflow-hidden">
                       <div className="relative z-10">
                         <span className="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold mb-2">
-                          紙の筆記試験・手計算まで自力で解ける！
+                          重要度3段階・身近な例えで丸暗記ゼロ！
                         </span>
                         <h2 className="text-xl font-black text-slate-800 tracking-tight">
-                          丸暗記ゼロでわかる復習ノート
+                          単元別 復習ノート
                         </h2>
                         <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                          先生の「授業メモ」「オンデマンドEX」「全13回スライド」を重要度3段階で整理。電卓なし手計算道場で本番の筆記試験もバッチリ！
+                          先生の「授業メモ」「オンデマンドEX」「全13回スライド」を重要度別に整理しました。学びたい単元を選んで復習しましょう！
                         </p>
                       </div>
                     </div>
 
-                    {/* 筆記試験・手計算マスター道場（トップ常設でいつでも練習可能） */}
-                    <HandCalcTrainer />
-
                     {/* 重要度3段階フィルター */}
                     <div className="space-y-2">
-                      <div className="text-xs font-bold text-slate-700 px-1">単元別ノート（重要度で絞り込み）</div>
+                      <div className="text-xs font-bold text-slate-700 px-1">単元選択（重要度で絞り込み）</div>
                       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                         {[
                           { val: "all", label: "すべて表示（全7単元）" },
@@ -2999,11 +3210,16 @@
             )}
 
             {/* =====================================================
-                TAB 2: 授業内問題モード（全28問完全網羅）
+                TAB 2: 授業内問題モード（全28問＋手計算マスター道場）
                ===================================================== */}
             {activeTab === "classwork" && (
               <>
-                {!classworkSession ? (
+                {showCalcDojo ? (
+                  <HandCalcTrainer
+                    onOpenMemo={() => setMemoOpen(true)}
+                    onBack={() => setShowCalcDojo(false)}
+                  />
+                ) : !classworkSession ? (
                   <div className="space-y-5 animate-fade-slide">
                     <div className="glass-strong rounded-3xl p-5">
                       <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold mb-2">
@@ -3013,11 +3229,11 @@
                         授業内問題・演習パーフェクト道場
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                        授業で扱った問題・小テスト・オンデマンドEX（対数手計算・数式ルール）・模擬難聴・しりとり・失読症・コホートモデルまで全28問を網羅！クイズ中の「筆記モード」で自力解答も練習できます。
+                        授業で扱った問題・小テスト・オンデマンドEX・模擬難聴・しりとり・失読症・コホートモデルまで全28問を網羅！右上の「手書きメモ」を開きながら紙のテスト感覚で解けます。
                       </p>
 
                       {/* 重要度順ソート切替 */}
-                      <div className="mt-3 pt-3 border-t border-slate-200/70 flex items-center justify-between">
+                      <div className="mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-bold text-slate-700">出題順の並び替え：</span>
                         <div className="flex gap-1.5">
                           <button
@@ -3041,6 +3257,29 @@
                         </div>
                       </div>
                     </div>
+
+                    {/* 筆記試験・手計算マスター道場バナー */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCalcDojo(true);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="w-full p-4 rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white text-left shadow-lg shadow-amber-200 flex items-center justify-between gap-3 hover:opacity-95 active:scale-[0.99] transition-all"
+                    >
+                      <div className="min-w-0">
+                        <span className="px-2 py-0.5 rounded-full bg-white/25 text-[10px] font-bold">
+                          ✍️ 電卓なし・途中式ステップ演習
+                        </span>
+                        <div className="font-black text-base mt-1 tracking-tight">
+                          筆記試験・手計算マスター道場（全6題）
+                        </div>
+                        <div className="text-[11px] text-amber-50 mt-0.5">
+                          手書きメモを使って常用対数・dB・容量・ITDを自力で完全攻略！
+                        </div>
+                      </div>
+                      <Icon name="chevronRight" className="w-5 h-5 shrink-0" />
+                    </button>
 
                     {/* 全問挑戦＆超重要＆計算特訓 */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3114,6 +3353,7 @@
                     title={classworkSession.title}
                     questions={classworkSession.questions}
                     onBack={() => setClassworkSession(null)}
+                    onOpenMemo={() => setMemoOpen(true)}
                   />
                 )}
               </>
@@ -3285,6 +3525,7 @@
                     title={examSession.title}
                     questions={examSession.questions}
                     onBack={() => setExamSession(null)}
+                    onOpenMemo={() => setMemoOpen(true)}
                   />
                 )}
               </>
