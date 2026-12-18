@@ -333,26 +333,42 @@
        画面上部固定・開閉式の手書き計算メモパッド
        （白紙に黒ペン・スクロール無効・全消し・内容保持対応）
        ========================================================= */
-    const StickyScratchpad = ({ isOpen, onClose }) => {
+const StickyScratchpad = ({ isOpen, onClose, memoSize, onChangeSize }) => {
       const canvasRef = useRef(null);
-      const containerRef = useRef(null);
+      const viewportRef = useRef(null);
       const isDrawingRef = useRef(false);
       const lastPtRef = useRef(null);
       const savedDataRef = useRef(null);
-      const [penWidth, setPenWidth] = useState(2.5);
+
+      // ペンは「細」に固定
+      const penWidth = 2;
+
+      // 2本指スクロール用の管理
+      const activePointersRef = useRef(new Set());
+      const twoFingerLastYRef = useRef(null);
+
+      // 実際の白い紙の高さは「大」に合わせて固定（縮小しても消えない・崩れない）
+      const CANVAS_HEIGHT = 400;
+
+      // 表示ウィンドウの高さ（小・中・大）
+      const heightClassMap = {
+        sm: "h-28", // 小：112px
+        md: "h-56", // 中：224px
+        lg: "h-[400px]", // 大：400px
+      };
 
       // キャンバス初期化・リサイズ時に解像度を合わせつつ描画内容を復元
       const setupCanvas = () => {
         const canvas = canvasRef.current;
-        const container = containerRef.current;
-        if (!canvas || !container) return;
+        const viewport = viewportRef.current;
+        if (!canvas || !viewport) return;
 
-        const rect = container.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
+        const rect = viewport.getBoundingClientRect();
+        if (rect.width === 0) return;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const targetW = Math.floor(rect.width * dpr);
-        const targetH = Math.floor(rect.height * dpr);
+        const targetH = Math.floor(CANVAS_HEIGHT * dpr);
 
         if (canvas.width !== targetW || canvas.height !== targetH) {
           canvas.width = targetW;
@@ -363,13 +379,12 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.scale(dpr, dpr);
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, rect.width, rect.height);
+        ctx.fillRect(0, 0, rect.width, CANVAS_HEIGHT);
 
-        // 保存済みのメモがあれば復元
         if (savedDataRef.current) {
           const img = new Image();
           img.onload = () => {
-            ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            ctx.drawImage(img, 0, 0, rect.width, CANVAS_HEIGHT);
           };
           img.src = savedDataRef.current;
         }
@@ -377,7 +392,6 @@
 
       useEffect(() => {
         if (isOpen) {
-          // DOM表示直後にサイズ計測して初期化
           const timer = setTimeout(setupCanvas, 20);
           window.addEventListener("resize", setupCanvas);
           return () => {
@@ -396,13 +410,19 @@
         };
       };
 
+      // --- 1本指・マウスでの描画（2本指以上のときは描画を中断） ---
       const handlePointerDown = (e) => {
+        activePointersRef.current.add(e.pointerId);
+        // 2本以上触れたら描画を止める
+        if (activePointersRef.current.size >= 2) {
+          isDrawingRef.current = false;
+          lastPtRef.current = null;
+          return;
+        }
+
         e.preventDefault();
         const canvas = canvasRef.current;
         if (!canvas) return;
-        if (canvas.setPointerCapture) {
-          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-        }
         isDrawingRef.current = true;
         const pos = getPos(e);
         lastPtRef.current = pos;
@@ -415,10 +435,12 @@
       };
 
       const handlePointerMove = (e) => {
+        if (activePointersRef.current.size >= 2) return;
         if (!isDrawingRef.current) return;
         e.preventDefault();
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        if (!canvas || !lastPtRef.current) return;
+
         const ctx = canvas.getContext("2d");
         const pos = getPos(e);
 
@@ -435,8 +457,8 @@
       };
 
       const handlePointerUp = (e) => {
+        activePointersRef.current.delete(e.pointerId);
         if (!isDrawingRef.current) return;
-        e.preventDefault();
         isDrawingRef.current = false;
         lastPtRef.current = null;
         if (canvasRef.current) {
@@ -446,15 +468,45 @@
         }
       };
 
+      // --- 2本指での上下スクロール ---
+      const handleTouchStart = (e) => {
+        if (e.touches.length === 2) {
+          isDrawingRef.current = false;
+          lastPtRef.current = null;
+          twoFingerLastYRef.current =
+            (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        }
+      };
+
+      const handleTouchMove = (e) => {
+        if (e.touches.length === 2 && viewportRef.current) {
+          e.preventDefault(); // 画面全体のスクロール・ズームを防止
+          const currentY =
+            (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          if (twoFingerLastYRef.current !== null) {
+            const deltaY = twoFingerLastYRef.current - currentY;
+            viewportRef.current.scrollTop += deltaY; // 上下のみ移動
+          }
+          twoFingerLastYRef.current = currentY;
+        }
+      };
+
+      const handleTouchEnd = (e) => {
+        if (e.touches.length < 2) {
+          twoFingerLastYRef.current = null;
+        }
+      };
+
       const handleClear = () => {
         const canvas = canvasRef.current;
-        const container = containerRef.current;
-        if (!canvas || !container) return;
-        const rect = container.getBoundingClientRect();
+        const viewport = viewportRef.current;
+        if (!canvas || !viewport) return;
+        const rect = viewport.getBoundingClientRect();
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, rect.width, rect.height);
+        ctx.fillRect(0, 0, rect.width, CANVAS_HEIGHT);
         savedDataRef.current = null;
+        viewport.scrollTop = 0;
       };
 
       if (!isOpen) return null;
@@ -462,7 +514,7 @@
       return (
         <div className="fixed top-16 inset-x-0 z-30 px-2 sm:px-4 pt-2 pointer-events-none">
           <div className="max-w-2xl mx-auto rounded-3xl bg-white/95 backdrop-blur-md border-2 border-indigo-300 shadow-2xl shadow-indigo-900/15 overflow-hidden pointer-events-auto animate-fade-slide">
-            {/* メモツールバー */}
+            {/* メモツールバー：小・中・大のサイズ切替ボタン */}
             <div className="px-3 py-2 bg-indigo-50/95 border-b border-indigo-100 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="p-1 rounded-lg bg-indigo-600 text-white shrink-0">
@@ -471,20 +523,21 @@
                 <span className="text-xs font-black text-indigo-900 truncate">手書き計算メモ</span>
                 <div className="flex items-center gap-1 ml-1">
                   {[
-                    { label: "細", w: 2 },
-                    { label: "太", w: 4 },
-                  ].map((p) => (
+                    { key: "sm", label: "小" },
+                    { key: "md", label: "中" },
+                    { key: "lg", label: "大" },
+                  ].map((s) => (
                     <button
-                      key={p.label}
+                      key={s.key}
                       type="button"
-                      onClick={() => setPenWidth(p.w)}
+                      onClick={() => onChangeSize(s.key)}
                       className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
-                        penWidth === p.w
+                        memoSize === s.key
                           ? "bg-slate-800 text-white"
                           : "bg-white text-slate-600 border border-slate-200"
                       }`}
                     >
-                      {p.label}
+                      {s.label}
                     </button>
                   ))}
                 </div>
@@ -509,10 +562,14 @@
               </div>
             </div>
 
-            {/* 白い紙キャンバス領域（スクロール完全無効化） */}
+            {/* 表示ウィンドウ（縦のみスクロール可・横は固定） */}
             <div
-              ref={containerRef}
-              className="relative w-full h-48 sm:h-56 bg-white select-none"
+              ref={viewportRef}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchEnd}
+              className={`relative w-full ${heightClassMap[memoSize]} overflow-y-auto overflow-x-hidden bg-white select-none transition-all duration-200`}
               style={{ touchAction: "none" }}
             >
               <canvas
@@ -521,12 +578,15 @@
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                className="block w-full h-full cursor-crosshair"
-                style={{ touchAction: "none" }}
+                onPointerLeave={handlePointerUp}
+                className="block w-full cursor-crosshair"
+                style={{ height: `${CANVAS_HEIGHT}px`, touchAction: "none" }}
               />
-              <div className="absolute bottom-1.5 right-2.5 pointer-events-none text-[10px] font-bold text-slate-300">
-                白い紙に指やペンで自由に計算メモできます（スクロール固定）
-              </div>
+              {memoSize !== "lg" && (
+                <div className="sticky bottom-1 right-2.5 text-right pointer-events-none px-2 text-[10px] font-bold text-slate-400/80">
+                  2本指で上下にスクロール
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -2917,6 +2977,7 @@
 
       // 画面上部固定の手書き計算メモ開閉状態
       const [memoOpen, setMemoOpen] = useState(false);
+      const [memoSize, setMemoSize] = useState("md"); // 追加：'sm' | 'md' | 'lg'
 
       // 復習モードの状態
       const [importanceFilter, setImportanceFilter] = useState("all");
@@ -3040,10 +3101,25 @@
           </header>
 
           {/* 画面上部固定の手書き計算メモパッド */}
-          <StickyScratchpad isOpen={memoOpen} onClose={() => setMemoOpen(false)} />
+          <StickyScratchpad
+            isOpen={memoOpen}
+            onClose={() => setMemoOpen(false)}
+            memoSize={memoSize}
+            onChangeSize={setMemoSize}
+          />
 
-          {/* メインコンテンツ領域（メモが開いているときは上部に余白を確保して重なりを防止） */}
-          <main className={`max-w-2xl mx-auto px-3 sm:px-4 transition-all duration-300 ${memoOpen ? "pt-64 sm:pt-72" : "pt-5"}`}>
+          {/* メインコンテンツ領域 */}
+          <main
+            className={`max-w-2xl mx-auto px-3 sm:px-4 transition-all duration-300 ${
+              !memoOpen
+                ? "pt-5"
+                : memoSize === "sm"
+                ? "pt-44"
+                : memoSize === "md"
+                ? "pt-72"
+                : "pt-[460px]"
+            }`}
+          >
             {/* =====================================================
                 TAB 1: 復習モード（単元選択のみにスッキリ整理）
                ===================================================== */}
