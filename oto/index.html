@@ -2636,13 +2636,14 @@ const StickyScratchpad = ({ isOpen, onClose, memoSize, onChangeSize }) => {
        汎用クイズ実行コンポーネント（筆記モード＆4択モード両対応）
        ========================================================= */
     const QuizRunner = ({ title, questions, onBack, onOpenMemo }) => {
-      // 各問題の選択肢を初回マウント時にランダム配置
-      const preparedQuestions = useMemo(() => {
-        return questions.map((q) => ({
+      // 出題リストをstateで管理（間違えた問題だけの再出題に対応）
+      const [preparedQuestions, setPreparedQuestions] = useState(() =>
+        questions.map((q) => ({
           ...q,
           shuffledOptions: shuffleArray(q.options),
-        }));
-      }, [questions]);
+        }))
+      );
+      const [isRetryWrong, setIsRetryWrong] = useState(false);
 
       const [currentIdx, setCurrentIdx] = useState(0);
       const [selectedOpt, setSelectedOpt] = useState(null);
@@ -2678,7 +2679,32 @@ const StickyScratchpad = ({ isOpen, onClose, memoSize, onChangeSize }) => {
         }
       };
 
+      // 最初の全問をシャッフルし直して最初から挑戦
       const handleRetry = () => {
+        setPreparedQuestions(
+          questions.map((q) => ({
+            ...q,
+            shuffledOptions: shuffleArray(q.options),
+          }))
+        );
+        setIsRetryWrong(false);
+        setCurrentIdx(0);
+        setSelectedOpt(null);
+        setScore(0);
+        setWrongList([]);
+        setIsFinished(false);
+        setRevealChoices(false);
+      };
+
+      // 間違えた問題だけを出題して苦手克服
+      const handleRetryWrong = () => {
+        setPreparedQuestions(
+          wrongList.map((q) => ({
+            ...q,
+            shuffledOptions: shuffleArray(q.options),
+          }))
+        );
+        setIsRetryWrong(true);
         setCurrentIdx(0);
         setSelectedOpt(null);
         setScore(0);
@@ -2727,22 +2753,36 @@ const StickyScratchpad = ({ isOpen, onClose, memoSize, onChangeSize }) => {
                   : "ナイスチャレンジ！解説を読んで、もう1周解くと一気に定着します！"}
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={handleRetry}
-                  className="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-200 hover:bg-indigo-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                >
-                  <Icon name="refresh" className="w-4 h-4" />
-                  もう一度挑戦する
-                </button>
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="flex-1 py-3.5 px-5 rounded-2xl bg-white text-slate-700 border border-slate-200 font-bold text-sm hover:bg-slate-50 active:scale-[0.98] transition-all"
-                >
-                  一覧へ戻る
-                </button>
+              <div className="flex flex-col gap-3 pt-2">
+                {/* 間違えた問題があるときだけ表示される苦手克服ボタン */}
+                {wrongList.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleRetryWrong}
+                    className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black text-sm shadow-lg shadow-rose-200 hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  >
+                    <Icon name="sparkles" className="w-4 h-4" />
+                    間違えた{wrongList.length}問だけ解き直す（苦手克服）
+                  </button>
+                )}
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={handleRetry}
+                    className="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-200 hover:bg-indigo-700 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  >
+                    <Icon name="refresh" className="w-4 h-4" />
+                    最初から全問挑戦する
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="flex-1 py-3.5 px-5 rounded-2xl bg-white text-slate-700 border border-slate-200 font-bold text-sm hover:bg-slate-50 active:scale-[0.98] transition-all"
+                  >
+                    一覧へ戻る
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -2809,8 +2849,12 @@ const StickyScratchpad = ({ isOpen, onClose, memoSize, onChangeSize }) => {
           </div>
 
           {/* タイトル＆進捗バー */}
+          {/* タイトル＆進捗バー */}
           <div className="space-y-1.5">
-            <div className="text-xs font-bold text-indigo-700 truncate">{title}</div>
+            <div className="text-xs font-bold text-indigo-700 truncate">
+              {isRetryWrong ? "🔥 苦手克服モード：" : ""}
+              {title}
+            </div>
             <div className="w-full h-2.5 rounded-full bg-white/70 overflow-hidden border border-white">
               <div
                 className="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300 rounded-full"
