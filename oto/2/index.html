@@ -1244,6 +1244,7 @@
       onOpenMemo,
       memoOpen,
       onSwitchToList,
+      resetKey,
     }) => {
       const [index, setIndex] = useState(0);
       const [showHint, setShowHint] = useState(false);
@@ -1254,7 +1255,7 @@
         setIndex(0);
         setShowHint(false);
         setShowAnswer(false);
-      }, [questions]);
+      }, [resetKey]);
 
       if (!questions || questions.length === 0) {
         return (
@@ -1290,9 +1291,10 @@
 
       const handleJudge = (result) => {
         onMark(current.id, result);
+        setShowHint(false);
+        setShowAnswer(false);
+        // 最後の問題でなければ次へ進む
         if (index + 1 < questions.length) {
-          setShowHint(false);
-          setShowAnswer(false);
           setIndex(index + 1);
         }
       };
@@ -1887,6 +1889,7 @@
                 onOpenMemo={() => setMemoOpen(true)}
                 memoOpen={memoOpen}
                 onSwitchToList={() => setViewMode("list")}
+                resetKey={`${activeTab}-${unitFilter}-${impFilter}-${statusFilter}-${shuffleSeed}`}
               />
             ) : (
               <QuickListView
