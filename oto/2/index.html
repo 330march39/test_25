@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>音情報処理 最終チェック 一問一答マスター（第2弾）</title>
+
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & Babel CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      font-family: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      color: #1e293b;
+      line-height: 1.75;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 48%, #ecfeff 100%);
+      background-attachment: fixed;
+    }
+
+    /* 背景の浮遊アニメーション円 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(24px, -28px) scale(1.06); }
+      66% { transform: translate(-20px, 18px) scale(0.95); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-28px, -22px) scale(1.08); }
+    }
+    .animate-float-slow { animation: floatSlow 16s ease-in-out infinite; }
+    .animate-float-reverse { animation: floatReverse 20s ease-in-out infinite; }
+
+    /* フェード＆スライド展開アニメーション */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide { animation: fadeSlide 0.25s ease-out forwards; }
+
+    /* グラスモーフィズムカード */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px -10px rgba(79, 70, 229, 0.12);
+    }
+
+    .glass-header {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    /* 蛍光ペン風ハイライト */
+    .highlight {
+      background: linear-gradient(transparent 58%, rgba(253, 224, 71, 0.65) 58%, rgba(253, 224, 71, 0.65) 92%, transparent 92%);
+      padding: 0 2px;
+      font-weight: 700;
+      border-radius: 3px;
+    }
+
+    .highlight-pink {
+      background: linear-gradient(transparent 58%, rgba(251, 207, 232, 0.78) 58%, rgba(251, 207, 232, 0.78) 92%, transparent 92%);
+      padding: 0 2px;
+      font-weight: 700;
+      border-radius: 3px;
+    }
+
+    ruby rt {
+      font-size: 0.62em;
+      color: #6366f1;
+      font-weight: 700;
+    }
+
+    /* 横スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    /* =========================================================================
+       1. インラインSVGアイコン（Lucide風・外部ライブラリ不使用）
+       ========================================================================= */
+    const Icon = ({ name, className = "w-5 h-5" }) => {
+      const props = {
+        className,
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: "2",
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+      };
+
+      switch (name) {
+        case "cards":
+          return (
+            <svg {...props}>
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <path d="M7 9h10M7 13h6" />
+            </svg>
+          );
+        case "calc":
+          return (
+            <svg {...props}>
+              <rect x="4" y="2" width="16" height="20" rx="2.5" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8.01" y2="10" />
+              <line x1="12" y1="10" x2="12.01" y2="10" />
+              <line x1="16" y1="10" x2="16.01" y2="10" />
+              <line x1="8" y1="14" x2="8.01" y2="14" />
+              <line x1="12" y1="14" x2="12.01" y2="14" />
+              <line x1="16" y1="14" x2="16.01" y2="14" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16.01" y2="18" />
+            </svg>
+          );
+        case "sparkles":
+          return (
+            <svg {...props}>
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              <path d="M5 3v4M3 5h4M19 17v4M17 19h4" />
+            </svg>
+          );
+        case "pen":
+          return (
+            <svg {...props}>
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          );
+        case "trash":
+          return (
+            <svg {...props}>
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+          );
+        case "check":
+          return (
+            <svg {...props}>
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          );
+        case "x":
+          return (
+            <svg {...props}>
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          );
+        case "eye":
+          return (
+            <svg {...props}>
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          );
+        case "eyeOff":
+          return (
+            <svg {...props}>
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+          );
+        case "shuffle":
+          return (
+            <svg {...props}>
+              <polyline points="16 3 21 3 21 8" />
+              <line x1="4" y1="20" x2="21" y2="3" />
+              <polyline points="21 16 21 21 16 21" />
+              <line x1="15" y1="15" x2="21" y2="21" />
+              <line x1="4" y1="4" x2="9" y2="9" />
+            </svg>
+          );
+        case "refresh":
+          return (
+            <svg {...props}>
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+          );
+        case "list":
+          return (
+            <svg {...props}>
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+          );
+        case "chevronLeft":
+          return (
+            <svg {...props}>
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          );
+        case "chevronRight":
+          return (
+            <svg {...props}>
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          );
+        case "bulb":
+          return (
+            <svg {...props}>
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+              <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" />
+            </svg>
+          );
+        case "filter":
+          return (
+            <svg {...props}>
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+            </svg>
+          );
+        default:
+          return null;
+      }
+    };
+
+    /* =========================================================================
+       2. ルビ＆蛍光ペン描画ヘルパー
+       ========================================================================= */
+    const RichText = ({ html }) => (
+      <span dangerouslySetInnerHTML={{ __html: html }} />
+    );
+
+    const shuffleArray = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    /* =========================================================================
+       3. 試験範囲・全60問データベース（一問一答＆計算ドリル完全網羅）
+          ※インパルス応答以降・日本語子音表（p56）は試験範囲外のため除外
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // ==================== 1. 音とは・音の物理（用語） ====================
+      {
+        id: "t01",
+        mode: "term",
+        unit: "音の物理",
+        importance: 3,
+        tag: "超頻出・空欄対策",
+        q: "空気中を伝わる音は、空気の濃い部分と薄い部分が交互に伝わる縦波である。この波を何というか？（縦波の文脈での空欄補充）",
+        hint: "「縦波」ではなく、空気の疎（うすい）と密（こい）を使った3文字の専門用語！",
+        a: "<span class='highlight'><ruby>疎密波<rt>そみつは</rt></ruby></span>",
+        exp: "教科書p10の定義：①空気の中を伝わる<strong>疎密波</strong>、②<strong>気圧</strong>の連続的な微小変化、③<strong>振動</strong>。先生の授業メモでも「縦波の文脈の空欄は『疎密波』でないといけない」と強調されています！"
+      },
+      {
+        id: "t02",
+        mode: "term",
+        unit: "音の物理",
+        importance: 3,
+        tag: "教科書p10",
+        q: "波が伝わるとは、何が伝わることか？また、波を作る「音源」と波を伝える「<ruby>媒質<rt>ばいしつ</rt></ruby>」の役割と、媒質の3つの状態を答えよ。",
+        hint: "空気の粒そのものが遠くまで運ばれるわけではありません。",
+        a: "伝わるもの：<span class='highlight'>エネルギー</span><br/>音源：波を作る（エネルギー源・運動＝変位）<br/>媒質：波（エネルギー）を伝える（<span class='highlight'>気体・固体・液体</span>）",
+        exp: "媒質がない真空（宇宙空間など）では音は伝わりません。気体・固体・液体すべてが媒質になります。"
+      },
+      {
+        id: "t03",
+        mode: "term",
+        unit: "音の物理",
+        importance: 3,
+        tag: "超頻出・三角関数",
+        q: "純音（正弦波）の波形を表す基本式 <code class='font-mono bg-indigo-50 px-1.5 rounded'>y(t) = A sin(2πft + φ)</code> の各記号 <code class='font-mono'>A, f, φ</code> はそれぞれ何を表すか？また、周期 <code class='font-mono'>T</code> と周波数 <code class='font-mono'>f</code> の関係式は？",
+        hint: "Aは波の高さ、fは1秒間の揺れの回数、φはスタートのズレ。",
+        a: "A：<span class='highlight'><ruby>振幅<rt>しんぷく</rt></ruby></span>（大きさに関係）<br/>f：<span class='highlight'><ruby>周波数<rt>しゅうはすう</rt></ruby></span> [Hz]（高さに関係）<br/>φ：<span class='highlight'><ruby>初期位相<rt>しょきいそう</rt></ruby></span> [rad]<br/>関係式：<span class='highlight-pink'>T = 1 / f</span>（または f = 1 / T）",
+        exp: "音の基本は三角関数（正弦波）で表せる点が超重要です。波長 λ と音速 c の関係は <strong>λ = c / f</strong> です。"
+      },
+      {
+        id: "t04",
+        mode: "term",
+        unit: "音の物理",
+        importance: 3,
+        tag: "超頻出・引っかけ注意",
+        q: "音の高さが <code class='font-mono'>n</code> <ruby>オクターブ<rt>おくたーぶ</rt></ruby> 高くなると、周波数は元の何倍になるか？",
+        hint: "毎年「n倍」と答えて間違える人が続出する超重要ポイント！",
+        a: "<span class='highlight'>2<sup>n</sup> 倍</span>（1オクターブ＝2倍、2オクターブ＝4倍、3オクターブ＝8倍）",
+        exp: "オクターブは掛け算（指数）で増えます！1オクターブ上がると2倍、下がると 1/2倍（2<sup>-1</sup>倍）です。"
+      },
+      {
+        id: "t05",
+        mode: "term",
+        unit: "音の物理",
+        importance: 3,
+        tag: "10log vs 20log",
+        q: "デシベル（dB）計算において、<ruby>音の強さレベル<rt>おとのつよされべる</rt></ruby>（IL）と<ruby>音圧レベル<rt>おんあつれべる</rt></ruby>（SPL）では、係数に <code class='font-mono'>10 log</code> と <code class='font-mono'>20 log</code> のどちらを使うか？その理由は？",
+        hint: "音の強さ I（エネルギー）は、音圧 p の何乗に比例する？",
+        a: "音の強さレベル（IL）：<span class='highlight'>10 log<sub>10</sub>(I / I<sub>0</sub>)</span><br/>音圧レベル（SPL）：<span class='highlight'>20 log<sub>10</sub>(p / p<sub>0</sub>)</span><br/>理由：音の強さ I は<span class='highlight-pink'>音圧 p の2乗に比例</span>するため（log p<sup>2</sup> = 2 log p）。",
+        exp: "基準値は I<sub>0</sub> = 10<sup>-12</sup> [W/m<sup>2</sup>]、p<sub>0</sub> = 20 μPa（= 2×10<sup>-5</sup> Pa）です。10logと20logの使い分けは先生の最重要チェック項目！"
+      },
+      {
+        id: "t06",
+        mode: "term",
+        unit: "音の物理",
+        importance: 2,
+        tag: "音のデジタル化",
+        q: "アナログ音声をデジタル化する（LPCM）ときの3つのステップ（処理名）を順番に答えよ。",
+        hint: "時間を区切る → 高さを段階に丸める → 0と1の数値にする",
+        a: "① <span class='highlight'><ruby>標本化<rt>ひょうほんか</rt></ruby></span>（サンプリング）<br/>② <span class='highlight'><ruby>量子化<rt>りょうしか</rt></ruby></span><br/>③ <span class='highlight'><ruby>符号化<rt>ふごうか</rt></ruby></span>",
+        exp: "標本化では「サンプリング周波数（Hz）」、量子化では「量子化ビット数（bit）」が品質とデータ容量を決めます。"
+      },
+      {
+        id: "t07",
+        mode: "term",
+        unit: "音の物理",
+        importance: 2,
+        tag: "標本化定理",
+        q: "サンプリング周波数 <code class='font-mono'>f<sub>s</sub></code> で音をデジタル化するとき、正しく再現できる最高周波数（<ruby>ナイキスト周波数<rt>ないきすとしゅうはすう</rt></ruby>）はいくらか？CD（44.1 kHz）の場合は何 kHz まで？",
+        hint: "人間の可聴域の上限（約20 kHz）をカバーするためにCDは44.1 kHzに設定されています。",
+        a: "最高周波数：<span class='highlight'>f<sub>s</sub> / 2</span>（サンプリング周波数の半分）<br/>CDの場合：<span class='highlight-pink'>22.05 kHz</span> まで",
+        exp: "これを「標本化定理（サンプリング定理）」といいます。人間の可聴域（20Hz〜20kHz）の2倍以上あるため44.1kHzが使われます。"
+      },
+      {
+        id: "t08",
+        mode: "term",
+        unit: "音の物理",
+        importance: 2,
+        tag: "体験実験・デジタル化",
+        q: "CD・ハイレゾ・MP3の違い：CD（非圧縮LPCM）の仕様（量子化ビット数・サンプリング周波数・ch数）と、MP3が容量を小さくできる理由を答えよ。",
+        hint: "CDは16bit, 44.1kHz...。MP3は「非可逆圧縮」。",
+        a: "CD：<span class='highlight'>16 bit、44.1 kHz、ステレオ（2ch）</span><br/>MP3：人間の聴覚特性（マスキングなど）を利用して聞こえにくい成分を間引く<span class='highlight-pink'>非可逆圧縮</span>を行うため。",
+        exp: "約5分の曲でMP3(256kbps)は約10MB、CDは約53MB、ハイレゾ(24bit/96kHz)は約174MBになります。"
+      },
+      {
+        id: "t09",
+        mode: "term",
+        unit: "音の物理",
+        importance: 2,
+        tag: "音の3要素",
+        q: "音の3要素（大きさ・高さ・音色）は、物理的には主にそれぞれ何に対応しているか？",
+        hint: "波形で見ると、高さ・細かさ・形の違い。",
+        a: "大きさ：<span class='highlight'>振幅（音圧レベル）</span><br/>高さ：<span class='highlight'>周波数（基本周波数）</span><br/>音色：<span class='highlight'>波形（周波数スペクトル・倍音構成）</span>",
+        exp: "ただし人間の聴覚（心理量）は単純に1対1ではなく、等ラウドネス曲線のように周波数が変わると聞こえる大きさも変化します。"
+      },
+
+      // ==================== 2. 聴覚（用語・記述） ====================
+      {
+        id: "t10",
+        mode: "term",
+        unit: "聴覚",
+        importance: 3,
+        tag: "第8回小テスト・超頻出",
+        q: "外耳道から耳小骨、<ruby>蝸牛<rt>かぎゅう</rt></ruby>、そして中枢（脳）へ、音刺激は「どのような媒体」を介して「どのような信号」として伝わるか説明せよ。",
+        hint: "空気 → 骨 → 液体 → 電気信号 の4ステップを正確に！",
+        a: "① 耳介〜外耳道：<span class='highlight'>空気の疎密波</span>として伝わる<br/>② 鼓膜〜耳小骨：<span class='highlight'>骨の振動</span>として増幅して伝える<br/>③ 蝸牛の中：<span class='highlight'>リンパ液（液体）の波</span>として伝わる<br/>④ 有毛細胞→聴神経：<span class='highlight-pink'>電気信号に変換</span>されて中枢へ送られる",
+        exp: "第8回小テストの模範解答そのままです！4段階の媒体・変換をセットで書けるようにしておきましょう。"
+      },
+      {
+        id: "t11",
+        mode: "term",
+        unit: "聴覚",
+        importance: 3,
+        tag: "第8回小テスト・超頻出",
+        q: "<ruby>気導<rt>きどう</rt></ruby>と<ruby>骨導<rt>こつどう</rt></ruby>の違いを、伝わる経路と使用する機器の例を含めて説明せよ。",
+        hint: "鼓膜を通るか、頭蓋骨から直接蝸牛へ伝わるか。",
+        a: "・<span class='highlight'>気導</span>：空気中を伝わり、<span class='highlight'>鼓膜の振動</span>（→耳小骨）が蝸牛に伝えられて知覚される。（通常のヘッドフォン）<br/>・<span class='highlight'>骨導</span>：<span class='highlight-pink'>骨を伝わり、蝸牛に直接振動として</span>伝えられて知覚される。（骨導フォン）",
+        exp: "自分の録音した声が普段と違って聞こえるのは、普段は気導音と骨導音が混ざって聞こえているためです。"
+      },
+      {
+        id: "t12",
+        mode: "term",
+        unit: "聴覚",
+        importance: 3,
+        tag: "第8回小テスト・超頻出",
+        q: "オージオメータで「気導音」と「骨導音」の両方を測定する理由は何か？それぞれの結果から疑われる難聴の種類を答えよ。",
+        hint: "外耳・中耳の障害か、内耳（蝸牛）以降の障害かを切り分けます。",
+        a: "・気導のみ聴力低下、骨導は正常 → <span class='highlight'><ruby>伝音性難聴<rt>でんおんせいなんちょう</rt></ruby></span>（外耳・中耳の障害）<br/>・気導・骨導ともに聴力低下 → <span class='highlight-pink'><ruby>感音性難聴<rt>かんおんせいなんちょう</rt></ruby></span>（内耳・蝸牛・聴神経の障害）<br/>※この結果により治療方針や補聴の方針が変わるため検査する。",
+        exp: "「両方低下＝感音性」「気導だけ低下＝伝音性」の組み合わせを絶対に逆にしないように！"
+      },
+      {
+        id: "t13",
+        mode: "term",
+        unit: "聴覚",
+        importance: 3,
+        tag: "p17用語・超頻出",
+        q: "音のレベルを表す4つの単位 <code class='font-mono'>SPL, IL, HL, SL</code> の正式名称（意味）と、それぞれ何を 0 dB の基準としているかを答えよ。",
+        hint: "SPL/ILは物理基準、HLは健聴者平均、SLは「個人」が基準！",
+        a: "・<span class='highlight'>SPL（音圧レベル）</span>：物理基準音圧 20 μPa を 0 dB<br/>・<span class='highlight'>IL（音の強さレベル）</span>：物理基準 10<sup>-12</sup> W/m<sup>2</sup> を 0 dB<br/>・<span class='highlight'>HL（聴力レベル）</span>：健聴者の各周波数の最小可聴値を 0 dB<br/>・<span class='highlight-pink'>SL（感覚レベル）</span>：被験者<strong>個人</strong>の最小可聴閾値を 0 dB",
+        exp: "授業メモで「p17の用語説明はきちんと見ておいて」と指定された超重要項目です。HLとSLの違い（平均 vs 個人）を明確に！"
+      },
+      {
+        id: "t14",
+        mode: "term",
+        unit: "聴覚",
+        importance: 3,
+        tag: "p44グラフ・超頻出",
+        q: "<ruby>等ラウドネス曲線<rt>とうらうどねすきょくせん</rt></ruby>（p44）とはどのようなグラフか？また、人間の耳が最も感度が高い（一番小さくても聞こえる）周波数帯域は何 Hz 付近か？",
+        hint: "横軸は周波数、縦軸は音圧レベル（dB SPL）。曲線が一番下に凹んでいる場所は？",
+        a: "定義：<span class='highlight'>1000 Hz の純音と同じ大きさ（ラウドネス）に聞こえる</span>各周波数の音圧レベルを結んだ曲線（単位：phon）。<br/>最も感度が高い帯域：<span class='highlight-pink'>3000〜4000 Hz 付近</span>（外耳道の共鳴による）。",
+        exp: "授業メモ「p44の等ラウドネス曲線はよく試験に出している」！一番下の点線が<strong>最小可聴値</strong>で、低音や超高音になるほど曲線が上に跳ね上がる（＝大きな音圧でないと聞こえない）のが特徴です。"
+      },
+      {
+        id: "t15",
+        mode: "term",
+        unit: "聴覚",
+        importance: 2,
+        tag: "模擬難聴音声",
+        q: "加齢性難聴（感音性難聴）を再現する「模擬難聴音声」では、主にどのような聴覚特性の変化がシミュレートされているか？（代表的な特徴を2つ以上）",
+        hint: "高い音が聞こえにくくなるだけでなく、音の歪みや聞き分けにくさも起きます。",
+        a: "① <span class='highlight'>高音域の聴力低下</span>（高い周波数ほど減衰）<br/>② <span class='highlight'>ダイナミックレンジの狭小化</span>（小さい音は聞こえないのに大きい音は急にうるさく響く＝補充現象・リクルートメント）<br/>③ 周波数分解能・時間分解能の低下（音がこもる・子音が聞き取りにくい）",
+        exp: "感音性難聴は「単に音量を上げれば聞こえる」わけではない点が重要です。"
+      },
+      {
+        id: "t16",
+        mode: "term",
+        unit: "聴覚",
+        importance: 3,
+        tag: "音源定位・ITD/ILD",
+        q: "人間が左右の音源方向を定位する2つの主要手がかり <code class='font-mono'>ITD</code> と <code class='font-mono'>ILD</code> の意味を答えよ。また、それぞれ「低周波数」と「高周波数」のどちらで主に有効か？",
+        hint: "TはTime（時間）、LはLevel（音圧）。高い音は頭に遮られやすい！",
+        a: "・<span class='highlight'>ITD（両耳間時間差）</span>：左右の耳への到達時間の差 → 主に<span class='highlight'>低周波数</span>で有効（約1.5 kHz以下）<br/>・<span class='highlight'>ILD（両耳間レベル差）</span>：頭の影による音圧の差 → 主に<span class='highlight-pink'>高周波数</span>で有効",
+        exp: "これを「二重理論（Duplex Theory）」といいます。高い音は波長が短く頭を回り込めない（回折しにくい）ため大きなレベル差（ILD）が生じます。"
+      },
+      {
+        id: "t17",
+        mode: "term",
+        unit: "聴覚",
+        importance: 2,
+        tag: "立体音響・体験実験",
+        q: "通常のステレオ再生と比べたとき、サラウンドやバイノーラル録音で臨場感・前後上下の定位感が高まる理由に関わる「耳介・頭部・胴体による音の反射・回折特性」を何というか？",
+        hint: "アルファベット4文字で HRTF とも呼ばれます。",
+        a: "<span class='highlight'><ruby>頭部伝達関数<rt>とうぶでんたつかんすう</rt></ruby>（HRTF）</span>",
+        exp: "ITDとILDだけでは前後や上下の区別（混乱の円錐）ができませんが、耳介（耳たぶ）の複雑な形による周波数特性の変化（HRTF）が手がかりになります。"
+      },
+      {
+        id: "t18",
+        mode: "term",
+        unit: "聴覚",
+        importance: 2,
+        tag: "蝸牛の仕組み",
+        q: "蝸牛の中にある<ruby>基底膜<rt>きていまく</rt></ruby>は、周波数によって振動する場所が異なる（トノトピー）。入り口側（鼓膜・アブミ骨に近い側）と奥側（蝸牛頂）は、それぞれ「高い音」と「低い音」のどちらに反応するか？",
+        hint: "入り口側は硬くて狭い、奥側は柔らかくて広い！",
+        a: "入り口側（基底側）：<span class='highlight'>高い音（高周波数）</span><br/>奥側（頂部側）：<span class='highlight-pink'>低い音（低周波数）</span>",
+        exp: "入り口側ほど強い振動を受けやすくダメージが蓄積するため、加齢性難聴は高い音から聞こえにくくなります。"
+      },
+      {
+        id: "t19",
+        mode: "term",
+        unit: "聴覚",
+        importance: 1,
+        tag: "聴覚心理",
+        q: "ある音（妨害音）が存在することで、別の音（信号音）が聞こえにくくなる現象を何というか？MP3などの音声圧縮にも応用されている。",
+        hint: "「覆い隠す」という意味の英語から。",
+        a: "<span class='highlight'>マスキング</span>（聴覚マスキング）",
+        exp: "近い周波数の大きな音があると小さな音が隠れる「同時マスキング」と、時間的に前後の音が隠れる「経時マスキング」があります。"
+      },
+
+      // ==================== 3. 音声と音声言語認知（用語・記述） ====================
+      {
+        id: "t20",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "p50図の名称・超頻出",
+        q: "発声（調音）器官の図（p50）について、以下の位置にある器官の名称を答えよ。<br/>① 声帯がある場所（音源）<br/>② 舌の奥でのどが狭まる付近の空間<br/>③ 口の天井の前側（硬い部分）と後ろ側（柔らかい部分・鼻腔との開閉弁）",
+        hint: "「咽頭」と「喉頭」、「硬口蓋」と「軟口蓋」の漢字と場所を正確に！",
+        a: "① <span class='highlight'><ruby>喉頭<rt>こうとう</rt></ruby></span>（声帯を含む）<br/>② <span class='highlight'><ruby>咽頭<rt>いんとう</rt></ruby></span>（のど）<br/>③ 前側：<span class='highlight'><ruby>硬口蓋<rt>こうこうがい</rt></ruby></span> ／ 後ろ側：<span class='highlight-pink'><ruby>軟口蓋<rt>なんこうがい</rt></ruby></span>",
+        exp: "授業メモ「p50の図にある名称は覚えておいて。舌でのどがふさがる付近（咽頭・軟口蓋など）とか」と名指しで重要指定されています！あわせて歯茎（歯槽）・唇・鼻腔・口腔・舌もチェック。"
+      },
+      {
+        id: "t21",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "p50・調音器官",
+        q: "鼻音（/m/, /n/ など）を発音するときに下がって鼻腔への空気の通り道を開き、それ以外の音（口腔音）では上がって鼻腔への通り道を閉じる器官は何か？",
+        hint: "口の天井の奥の柔らかい部分（のどちんこ＝口蓋垂の先にある部分）。",
+        a: "<span class='highlight'><ruby>軟口蓋<rt>なんこうがい</rt></ruby></span>（<ruby>口蓋帆<rt>こうがいはん</rt></ruby>）",
+        exp: "軟口蓋が下がると空気が鼻腔へ抜けて鼻音になり、上がって咽頭壁に付くと鼻腔が閉じて口腔音になります。"
+      },
+      {
+        id: "t22",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "フォルマント",
+        q: "音声の周波数スペクトル包絡に見られる共鳴のピーク（山）を何というか？また、母音の識別において最も重要なのはどのピークか？",
+        hint: "F1, F2, F3... と低い方から番号が振られます。",
+        a: "名称：<span class='highlight'>フォルマント</span>（共鳴周波数）<br/>母音識別に最重要：<span class='highlight-pink'>第1フォルマント（F1）と第2フォルマント（F2）</span>",
+        exp: "声帯の振動（基本周波数 F0＝声の高さ）が声道という共鳴管を通ることでフォルマントが作られます（ソース・フィルタ理論）。"
+      },
+      {
+        id: "t23",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "p54・F1-F2平面",
+        q: "F1-F2平面（p54）において、スペクトルから <code class='font-mono'>F1 ≒ 250〜300 Hz, F2 ≒ 2700 Hz</code> と読み取れた。これは男女どちらのどの母音の可能性が高いか？理由も答えよ。",
+        hint: "F1が低く（口が狭い）、F2が非常に高い（舌が前寄り）母音は？また女声は声道が短いためフォルマントが高くなります。",
+        a: "<span class='highlight'>女声の /i/（イ）</span><br/>理由：F1が低くF2が最も高い領域は /i/ であり、男声の /i/（F2≒2200Hz付近）より F2 が高いため女声の /i/ の中心に近い。",
+        exp: "演習問題集の例題そのままです！ざっくり覚えるコツ：<strong>/a/ は F1 最大</strong>（口が最大に開く）、<strong>/i/ は F2 最大</strong>（舌が最前）、<strong>/u/, /o/ は F2 が低い</strong>。"
+      },
+      {
+        id: "t24",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "モーラとシラブル",
+        q: "日本語のリズム単位である「<ruby>モーラ<rt>もーら</rt></ruby>（拍）」と、母音を中心に前後の子音や特殊拍をまとめた「<ruby>シラブル<rt>しらぶる</rt></ruby>（音節）」の違いを説明せよ。例として「林間（リンカン）」「コンピューター」はそれぞれ何モーラ・何音節か？",
+        hint: "特殊拍（ん・っ・ー）は、モーラでは1つと数えるが、音節では前の音とくっつきます！",
+        a: "・モーラ：促音(っ)・撥音(ん)・長音(ー)も独立した1拍と数える。<br/>・音節：特殊拍は前の音と一体化して1音節になる。<br/>・林間：<span class='highlight'>4モーラ</span>（リ・ン・カ・ン）／ <span class='highlight-pink'>2音節</span>（リン・カン）<br/>・コンピューター：<span class='highlight'>6モーラ</span>（コ・ン・ピュ・ー・タ・ー）／ <span class='highlight-pink'>3音節</span>（コン・ピュー・ター）",
+        exp: "拗音（ピュ、キャなど）はモーラでも音節でも1単位（ただし長音「ー」が付くと2モーラ・1音節）になる点に注意！"
+      },
+      {
+        id: "t25",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "演習課題10・音節しりとり",
+        q: "「音節しりとり」（前の語の最終音節で始まる語を続ける）で、次のうち<strong>ルール違反（NG）</strong>なのはどれか？<br/>A：林間(リン・カン) → 貫通(カン・ツウ)<br/>B：音情報処理(…リ) → 林間(リン・カン)<br/>C：陶器(トウ・キ) → 金時(キン・ト・キ)<br/>D：撮像(サツ・ゾウ) → ぞうきん(ゾウ・キン)",
+        hint: "音節のカタマリが完全に一致しているか確認！（「リ」と「リン」、「キ」と「キン」は別の音節）",
+        a: "ルール違反は <span class='highlight-pink'>B と C</span>！<br/>・B：最終音節「リ」≠ 先頭音節「リン」<br/>・C：最終音節「キ」≠ 先頭音節「キン」<br/>※A（カン→カン）とD（ゾウ→ゾウ）は音節が一致しているためOK！",
+        exp: "演習課題10の最重要ポイント！同じ列に出てきた「貫通(カン・ツウ)→ウコン(ウ・コン)」も ツウ≠ウ なのでNG、「ウコン(ウ・コン)→コンピューター(コン・ピュー・ター)」は コン＝コン なのでOKです。"
+      },
+      {
+        id: "t26",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "第12回・音声知覚",
+        q: "日本語話者が英語などの子音連続（例：ebzo）を聞いたとき、物理的には存在しない母音（/u/ など）が挿入されて「ebuzo」のように聞こえてしまう現象を何というか？",
+        hint: "英語で Epenthesis と言います。",
+        a: "<span class='highlight'><ruby>音韻挿入<rt>おんいんそうにゅう</rt></ruby></span>（または<span class='highlight'>母音挿入</span> / Epenthesis）",
+        exp: "日本語は基本的に「子音＋母音」の構造（開音節）をとるため、聴く人の母語の音韻体系（体験）に依存して存在しない母音を知覚してしまいます。"
+      },
+      {
+        id: "t27",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "第12回・体験実験",
+        q: "音声は「/ba/（バ）」なのに、口の動きの映像は「/ga/（ガ）」を見せられると、どちらでもない「/da/（ダ）」に聞こえてしまう視聴覚の統合現象を何というか？",
+        hint: "発見者の名前がついたカタカナの現象名！",
+        a: "<span class='highlight'>マガーク効果</span>（McGurk effect）",
+        exp: "人間は音（聴覚）だけで音声を聞いているのではなく、口の動き（視覚）など総合的な情報から音声を知覚している証拠となる現象です。"
+      },
+      {
+        id: "t28",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "第10回・体験実験",
+        q: "日本語の<ruby>促音<rt>そくおん</rt></ruby>（「かっぱ」「きって」などの「っ」）の知覚は、無音区間（空白長）だけで決まるか？それとも他の要素も影響するか？",
+        hint: "話速が速いときと遅いときで、同じ空白長でも聞こえ方が変わります。",
+        a: "無音区間の長さ（時間情報）だけでなく、<span class='highlight'>先行・後続の母音長や話速（相対的な長さ）</span>、さらに聴く人の音韻体系など<span class='highlight-pink'>総合的な特徴</span>から知覚される。",
+        exp: "音声の特徴は時間とともにあるため、絶対的なミリ秒だけでなく周囲の音の長さとのバランスで促音かどうかが判断されます。"
+      },
+      {
+        id: "t29",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "音声言語認知モデル",
+        q: "複数の音が同時に鳴っている環境（雑踏やパーティーなど）から、周波数・時間・空間情報などをもとに、同じ音源の音をグループ化して聞き分ける聴覚の仕組みを何というか？",
+        hint: "英語の略称は ASA（Auditory Scene Analysis）。",
+        a: "<span class='highlight'><ruby>聴覚の情景分析<rt>ちょうかくのじょうけいぶんせき</rt></ruby></span>（ASA）",
+        exp: "カクテルパーティー効果のように、混ざり合った音波から特定の人の声だけを抜き出して聞くための認知メカニズムです。"
+      },
+      {
+        id: "t30",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "音声言語認知モデル",
+        q: "人間は音声を単なる音響特徴として知覚しているのではなく、話し手の「調音運動（口や舌をどう動かして発音したか）」を推定して知覚しているとする理論を何というか？",
+        hint: "「運動」を英語で言うと…？",
+        a: "<span class='highlight'>モーターセオリー</span>（音声知覚の<ruby>運動理論<rt>うんどうりろん</rt></ruby>）",
+        exp: "同じ音素でも前後の音によって音響特徴（フォルマント遷移など）が大きく変化するにもかかわらず、同じ音として聞こえる理由を説明する理論です。"
+      },
+      {
+        id: "t31",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "単語認知モデル",
+        q: "話し言葉を聞くとき、語頭の音から該当する単語候補が一斉に活性化し、続く音によって候補が次々と絞り込まれて1つに特定される（認識点）という単語認知モデルを何というか？",
+        hint: "「同じ特徴を持つ集団・候補群」を意味するカタカナ語。",
+        a: "<span class='highlight'>コホートモデル</span>（Cohort model）",
+        exp: "例えば「か・め・ら」と聞くとき、「か」の時点で「かめ・かめら・かさ…」が候補になり、「め」で絞り込まれ、「ら」で一意に確定します。"
+      },
+      {
+        id: "t32",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "読みの二重経路モデル",
+        q: "読みの二重経路モデルにおける2つの経路と、それぞれが障害されたときの失読症（表層失読・音韻失読）の特徴を答えよ。",
+        hint: "「辞書を引く経路」と「文字→音の変換ルールを使う経路」。",
+        a: "・<span class='highlight'>語彙経路</span>（辞書参照）の障害 → <span class='highlight'>表層失読</span>：規則語や非語は読めるが、例外語（熟字訓など）を規則通りに誤読する。<br/>・<span class='highlight-pink'>非語彙経路</span>（文字→音韻変換）の障害 → <span class='highlight-pink'>音韻失読</span>：知っている単語は読めるが、非語（造語）や未知語が読めない。",
+        exp: "認知モデルの重要な役割の1つが「障がい（失読など）を説明できること」です！"
+      },
+      {
+        id: "t33",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 3,
+        tag: "演習問題・超頻出",
+        q: "単語の<ruby>分散表現<rt>ぶんさんひょうげん</rt></ruby>（ベクトル化）によって、どのようなことが可能になるか？具体例を挙げて説明せよ。",
+        hint: "類似度の指標名と、「王様」「男」「女」「女王」の計算例！",
+        a: "・単語の意味の類似度（<span class='highlight'>cos類似度</span>）を推定できる。<br/>・<span class='highlight'>ベクトルの加減算</span>によって、意味の計算を模擬できる。<br/>具体例：<span class='highlight-pink'>「王様 − 男 ＋ 女 ≒ 女王」</span>となる。",
+        exp: "演習問題の記述解答そのままです！「cos類似度」「ベクトルの加減算」「王様−男＋女≒女王」の3キーワードを必ず入れましょう。"
+      },
+      {
+        id: "t34",
+        mode: "term",
+        unit: "音の物理",
+        importance: 2,
+        tag: "複合音と倍音",
+        q: "楽器の音のように複数の正弦波が重なった音を何というか？また、最も低い周波数（基本周波数 <code class='font-mono'>f<sub>0</sub></code>）の整数倍の周波数成分を何というか？",
+        hint: "純音ではない音＝〇〇音。2倍, 3倍, 4倍...の音＝〇〇音。",
+        a: "複数の正弦波が重なった音：<span class='highlight'><ruby>複合音<rt>ふくごうおん</rt></ruby></span><br/>基本周波数の整数倍の成分：<span class='highlight-pink'><ruby>倍音<rt>ばいおん</rt></ruby></span>（高調波）",
+        exp: "フーリエ変換（周波数分析）を行うと、複合音がどの周波数の正弦波から構成されているか（スペクトル）がわかります。"
+      },
+      {
+        id: "t35",
+        mode: "term",
+        unit: "音の物理",
+        importance: 1,
+        tag: "白色雑音",
+        q: "あらゆる周波数成分を均等なパワー（平坦なパワースペクトル）で含む雑音を何というか？",
+        hint: "光の全波長を混ぜると白になることから名付けられました。",
+        a: "<span class='highlight'><ruby>白色雑音<rt>はくしょくざつおん</rt></ruby></span>（ホワイトノイズ）",
+        exp: "インパルス（瞬間的な衝撃波）もあらゆる周波数成分を均等に含むパワースペクトルを持ちます（※インパルス応答以降は試験範囲外）。"
+      },
+      {
+        id: "t36",
+        mode: "term",
+        unit: "聴覚",
+        importance: 2,
+        tag: "耳の構造",
+        q: "中耳にある3つの耳小骨の名前を、鼓膜側から蝸牛側へ順番に答えよ。また、耳小骨の主な働きは何か？",
+        hint: "大工道具・鍛冶道具・乗馬道具の名前！",
+        a: "名前：<span class='highlight'>ツチ骨 → キヌタ骨 → アブミ骨</span><br/>働き：鼓膜の振動を<span class='highlight-pink'>増幅</span>（インピーダンス整合）して蝸牛の液体へ効率よく伝える。",
+        exp: "空気の振動をそのまま液体に当てると大部分が反射してしまうため、耳小骨のテコの原理と面積比で圧力を増幅しています。"
+      },
+      {
+        id: "t37",
+        mode: "term",
+        unit: "聴覚",
+        importance: 2,
+        tag: "可聴域",
+        q: "健康な若い人間の可聴周波数範囲（聞こえる周波数の範囲）はおおよそ何 Hz から何 Hz までか？",
+        hint: "CDのサンプリング周波数（44.1 kHz）の根拠にもなっています。",
+        a: "約 <span class='highlight'>20 Hz 〜 20,000 Hz（20 kHz）</span>",
+        exp: "加齢とともに高い周波数（15kHz〜20kHz付近）から徐々に聞こえにくくなります（モスキート音など）。"
+      },
+      {
+        id: "t38",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "音素の分類",
+        q: "音声の最小弁別単位を何というか？また、声帯の振動を伴う音と伴わない音をそれぞれ何というか？",
+        hint: "「あ」と「い」を区別する単位。/b/ や /z/ は声帯が震え、/p/ や /s/ は震えません。",
+        a: "最小弁別単位：<span class='highlight'><ruby>音素<rt>おんそ</rt></ruby></span><br/>声帯振動あり：<span class='highlight'><ruby>有声音<rt>ゆうせいおん</rt></ruby></span> ／ なし：<span class='highlight-pink'><ruby>無声音<rt>むせいおん</rt></ruby></span>",
+        exp: "母音は基本的にすべて有声音です。子音には有声音（/b, d, g, z/ など）と無声音（/p, t, k, s/ など）があります。"
+      },
+      {
+        id: "t39",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "子音の分類",
+        q: "子音を分類する2つの大きな軸である「<ruby>調音位置<rt>ちょうおんいち</rt></ruby>」と「<ruby>調音様式<rt>ちょうおんようしき</rt></ruby>（調音法）」はそれぞれ何を表すか？（※p56の表の丸暗記は不要）",
+        hint: "「どこで」狭めるか、「どうやって」空気を出すか。",
+        a: "・<span class='highlight'>調音位置</span>：声道の<strong>どこ</strong>で空気の流れを妨げるか（両唇・歯茎・軟口蓋など）<br/>・<span class='highlight-pink'>調音様式</span>：<strong>どのように</strong>空気を妨げて音を出すか（破裂音・摩擦音・鼻音など）",
+        exp: "授業メモで「p56の日本語の子音の表は覚えなくてよい」と明言されているので、概念の意味だけ押さえればOKです！"
+      },
+      {
+        id: "t40",
+        mode: "term",
+        unit: "音の物理",
+        importance: 2,
+        tag: "音速の目安",
+        q: "常温（約15℃）の空気中における音速 <code class='font-mono'>c</code> は約何 m/s か？また、気温が上がると音速は速くなるか遅くなるか？",
+        hint: "ITD計算でも毎回使われるおなじみの数値！式は c ≒ 331.5 + 0.6t。",
+        a: "音速：<span class='highlight'>約 340 m/s</span><br/>気温が上がると：<span class='highlight-pink'>速くなる</span>（空気分子の熱運動が活発になるため）",
+        exp: "波長計算（λ = c/f）やITD計算（R sinθ / c）では基本的に c = 340 m/s が与えられます。"
+      },
+      {
+        id: "t41",
+        mode: "term",
+        unit: "音声・言語",
+        importance: 2,
+        tag: "母音の調音",
+        q: "母音の音質（F1・F2）を決める3つの主要な調音特徴（口・舌の形）は何か？",
+        hint: "舌の上下（口の開き）、舌の前後、そして唇の形！",
+        a: "① <span class='highlight'>舌の高さ（口の開き）</span>（主にF1に影響）<br/>② <span class='highlight'>舌の前後位置</span>（主にF2に影響）<br/>③ <span class='highlight-pink'>唇の丸め（円唇／非円唇）</span>",
+        exp: "例えば /i/ は「舌が高く（口が狭い）＋前寄り＋非円唇」、/a/ は「舌が低い（口が広い）」ため F1 が最も高くなります。"
+      },
+      {
+        id: "t42",
+        mode: "term",
+        unit: "聴覚",
+        importance: 1,
+        tag: "ラウドネスとピッチ",
+        q: "物理量である「音圧レベル（dB）」と「周波数（Hz）」に対応する、人間の主観的な感覚量（心理量）をそれぞれカタカナで何というか？",
+        hint: "等〇〇曲線、〇〇シフターなどの言葉に使われます。",
+        a: "音圧レベル（大きさ）の感覚量：<span class='highlight'>ラウドネス</span>（単位：sone / phon）<br/>周波数（高さ）の感覚量：<span class='highlight-pink'>ピッチ</span>（単位：mel）",
+        exp: "物理量（客観）と心理量（主観）の区別は音響学の基本です。"
+      },
+
+      // ==================== 4. 計算ドリル（筆記試験・手計算完全対策） ====================
+      {
+        id: "c01",
+        mode: "calc",
+        unit: "数学基礎",
+        importance: 3,
+        tag: "オンデマンドEX・対数概算",
+        q: "<code class='font-mono'>log<sub>10</sub>2 ≒ 0.3</code>、<code class='font-mono'>log<sub>10</sub>3 ≒ 0.5</code> として、次の常用対数の概算値を手計算で求めよ。<br/>① <code class='font-mono'>log<sub>10</sub>4</code>　② <code class='font-mono'>log<sub>10</sub>5</code>　③ <code class='font-mono'>log<sub>10</sub>6</code>　④ <code class='font-mono'>log<sub>10</sub>8</code>",
+        hint: "掛け算は足し算（log ab = log a + log b）、割り算は引き算（log 5 = log(10/2) = 1 - log 2）に分解！",
+        a: "① <span class='highlight'>0.6</span>　② <span class='highlight'>0.7</span>　③ <span class='highlight'>0.8</span>　④ <span class='highlight'>0.9</span>",
+        exp: "① log 2<sup>2</sup> = 2×0.3 = <strong>0.6</strong><br/>② log(10/2) = 1 − 0.3 = <strong>0.7</strong><br/>③ log(2×3) = 0.3 + 0.5 = <strong>0.8</strong><br/>④ log 2<sup>3</sup> = 3×0.3 = <strong>0.9</strong><br/>※「log 5 = 1 − log 2」は超定番テク！"
+      },
+      {
+        id: "c02",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "第7回小テスト・データ容量",
+        q: "CD（非圧縮LPCM：16 bit、44.1 kHz、ステレオ2ch）について：<br/>(1) ビットレート（1秒あたりのデータ量）を <code class='font-mono'>bps</code> で答えよ。<br/>(2) 25秒の曲のデータ容量を <code class='font-mono'>バイト</code> で答えよ。",
+        hint: "ビット→バイトは「÷8」！16 bit ÷ 8 = 2 Byte に先に約分すると暗算レベルで解けます。",
+        a: "(1) <span class='highlight'>1411.2 kbps</span>（1,411,200 bps）<br/>(2) <span class='highlight-pink'>4.41 MB</span>（4.41×10<sup>6</sup> バイト）",
+        exp: "(1) 16 × 44.1k × 2 = 32 × 44.1k = <strong>1411.2 kbps</strong><br/>(2) (16/8) × 44.1k × 2 × 25 = 2 × 44.1k × 50 = 44.1k × 100 = <strong>4.41 Mバイト</strong>"
+      },
+      {
+        id: "c03",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "第7回小テスト・引っかけ注意",
+        q: "MP3（圧縮）<code class='font-mono'>256 kbps</code> のステレオ（2ch）音楽について、25秒間のデータのみの容量を <code class='font-mono'>バイト</code> 数で答えよ。",
+        hint: "「256 kbps」はステレオ2ch込みのビットレートなので、×2 をしてはいけません！先に 256 ÷ 8 = 32 を計算！",
+        a: "<span class='highlight'>0.8 MB</span>（800 kバイト）",
+        exp: "25 × 256k / 8 = 25 × 32k = 25 × 4 × 8k = 100 × 8k = 800k = <strong>0.8 Mバイト</strong>。<br/>※単位（bit と Byte）と「2chを二重掛けしない」のが最大の注意点！"
+      },
+      {
+        id: "c04",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "第7回小テスト・超頻出",
+        q: "音圧レベル <code class='font-mono'>L</code> が <code class='font-mono'>3 dB</code> 上昇した。<br/>(1) 音の強さ <code class='font-mono'>I</code> は何倍になったか？<br/>(2) 音圧 <code class='font-mono'>p</code> は何倍になったか？（ただし <code class='font-mono'>log<sub>10</sub>2 ≒ 0.3</code>）",
+        hint: "強さは 10 log x = 3、音圧は 20 log x = 3 を解きます！",
+        a: "(1) 音の強さ：<span class='highlight'>2倍</span><br/>(2) 音圧：<span class='highlight-pink'>√2 倍</span>（約 1.41倍）",
+        exp: "(1) 10 log<sub>10</sub>x = 3 → log<sub>10</sub>x = 0.3 → <strong>x = 2倍</strong><br/>(2) 20 log<sub>10</sub>x = 3 → 10 log<sub>10</sub>(x<sup>2</sup>) = 3 → x<sup>2</sup> = 2 → <strong>x = √2倍</strong>"
+      },
+      {
+        id: "c05",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "dB計算・定番パターン",
+        q: "音圧 <code class='font-mono'>p</code> が <code class='font-mono'>2倍</code> になったとき、音圧レベルは何 dB 上昇するか？また、音圧が <code class='font-mono'>10倍</code> になったときは何 dB 上昇するか？（<code class='font-mono'>log<sub>10</sub>2 ≒ 0.3</code>）",
+        hint: "音圧なので 20 log を使います！",
+        a: "音圧 2倍：<span class='highlight'>+6 dB</span><br/>音圧 10倍：<span class='highlight-pink'>+20 dB</span>",
+        exp: "・2倍：20 log<sub>10</sub>2 ≒ 20 × 0.3 = <strong>6 dB</strong>（音の強さは 2<sup>2</sup>=4倍）<br/>・10倍：20 log<sub>10</sub>10 = 20 × 1 = <strong>20 dB</strong>（音の強さは 10<sup>2</sup>=100倍）"
+      },
+      {
+        id: "c06",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "dB計算・音の強さ",
+        q: "同じ音量（70 dB SPL）のスピーカーが1台鳴っている。もう1台まったく同じスピーカーを追加して、音の強さ（パワー）が <code class='font-mono'>2倍</code> になったとき、全体の音圧レベルは何 dB になるか？",
+        hint: "70 + 70 = 140 dB にはなりません！音の強さが2倍 ＝ +何dB？",
+        a: "<span class='highlight'>73 dB</span>（+3 dB）",
+        exp: "音の強さが2倍になると 10 log<sub>10</sub>2 ≒ 3 dB だけ増えます。よって 70 + 3 = <strong>73 dB</strong>！（10台なら +10 dB で 80 dB）"
+      },
+      {
+        id: "c07",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "第7回小テスト・証明問題",
+        q: "それぞれデシベル（dB）で表された信号 <code class='font-mono'>S</code> と雑音 <code class='font-mono'>N</code> があるとき、その S/N比 が <code class='font-mono'>S(dB) − N(dB)</code>（差）になることを数式と説明で証明せよ。",
+        hint: "S(dB) = 10 log(I_S / I_r)、N(dB) = 10 log(I_N / I_r) と置いて引き算！対数の引き算は真数の割り算になり、基準 I_r が約分されます。",
+        a: "<span class='highlight'>S(dB) − N(dB)</span><br/>= 10 log<sub>10</sub>(I<sub>S</sub>/I<sub>r</sub>) − 10 log<sub>10</sub>(I<sub>N</sub>/I<sub>r</sub>)<br/>= 10 log<sub>10</sub>{(I<sub>S</sub>/I<sub>r</sub>) ÷ (I<sub>N</sub>/I<sub>r</sub>)}<br/>= <span class='highlight-pink'>10 log<sub>10</sub>(I<sub>S</sub> / I<sub>N</sub>) = S/N [dB]</span>",
+        exp: "※先生メモ「音圧レベル(20 log)でも同じ流れで証明可能。証明として回答する場合は<strong>式だけでなく説明（各記号の定義や対数法則の適用）も書く</strong>こと！」"
+      },
+      {
+        id: "c08",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "第7回小テスト・オクターブ",
+        q: "ある基準周波数 <code class='font-mono'>f<sub>0</sub></code> に対して：<br/>(1) <code class='font-mono'>1/3</code> オクターブ高い音の周波数 <code class='font-mono'>f<sub>1</sub></code> を式で表せ。<br/>(2) さらに <code class='font-mono'>f<sub>1</sub></code> より 2オクターブ高い音 <code class='font-mono'>f<sub>2</sub></code> は <code class='font-mono'>f<sub>0</sub></code> の何倍か？",
+        hint: "nオクターブ高い＝ 2<sup>n</sup> 倍。指数法則 2<sup>a</sup> × 2<sup>b</sup> = 2<sup>a+b</sup> を使います！",
+        a: "(1) <span class='highlight'>f<sub>1</sub> = 2<sup>1/3</sup> × f<sub>0</sub></span><br/>(2) <span class='highlight-pink'>f<sub>2</sub> = 2<sup>7/3</sup> × f<sub>0</sub></span>（2<sup>2</sup> × 2<sup>1/3</sup> = 2<sup>2 + 1/3</sup>）",
+        exp: "小テストの板書そのまま！ちなみに 10 log<sub>10</sub>(2<sup>1/3</sup>) = (10/3) log<sub>10</sub>2 ≒ (10/3)×0.3 = <strong>1 dB</strong> になることも演習で出題されています。"
+      },
+      {
+        id: "c09",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 3,
+        tag: "オクターブ具体値",
+        q: "基準音 A4 の周波数が <code class='font-mono'>440 Hz</code> のとき：<br/>(1) 3オクターブ高い音の周波数は何 Hz か？<br/>(2) 2オクターブ低い音の周波数は何 Hz か？",
+        hint: "3オクターブ高い＝2<sup>3</sup>＝8倍、2オクターブ低い＝1 / 2<sup>2</sup>＝1/4倍！",
+        a: "(1) <span class='highlight'>3520 Hz</span>（440 × 8）<br/>(2) <span class='highlight-pink'>110 Hz</span>（440 ÷ 4）",
+        exp: "440×3 = 1320 Hz とやってしまうのが毎年よくあるミス！必ず「2のn乗」で計算しましょう。"
+      },
+      {
+        id: "c10",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 2,
+        tag: "第6回授業内・音の式",
+        q: "正弦波の式が <code class='font-mono'>y(t) = 5 sin(1000πt)</code> で与えられているとき、この音の ①振幅、②周波数 <code class='font-mono'>f</code>、③周期 <code class='font-mono'>T</code>、④波長 <code class='font-mono'>λ</code>（音速 340 m/s）を求めよ。",
+        hint: "基本式 y(t) = A sin(2πft) と見比べて、2πf = 1000π を解きます！",
+        a: "① 振幅：<span class='highlight'>5</span><br/>② 周波数：<span class='highlight'>500 Hz</span><br/>③ 周期：<span class='highlight'>0.002 秒（2 ms）</span><br/>④ 波長：<span class='highlight-pink'>0.68 m（68 cm）</span>",
+        exp: "・2πf = 1000π → <strong>f = 500 Hz</strong><br/>・T = 1/500 = <strong>0.002 s</strong><br/>・λ = c/f = 340/500 = <strong>0.68 m</strong>"
+      },
+      {
+        id: "c11",
+        mode: "calc",
+        unit: "聴覚",
+        importance: 3,
+        tag: "第9回・ITD簡略モデル（30°）",
+        q: "【簡略モデル（直線）】頭の直径 <code class='font-mono'>R = 17 cm</code>、音速 <code class='font-mono'>c = 340 m/s</code> とする。正面から <code class='font-mono'>θ = 30°</code> の方向から来る音のITDを <code class='font-mono'>μs</code> で求めよ。",
+        hint: "公式：ITD = (R sinθ) / c。17 / 340 = 1 / 20 に約分でき、sin30° = 1/2 です！",
+        a: "<span class='highlight'>250 μs</span>",
+        exp: "ITD = (17×10<sup>-2</sup> × 0.5) / 340 = (1/40)×10<sup>-2</sup> = 0.00025 s = <strong>250 μs</strong>。<br/>※1 s = 10<sup>6</sup> μs（100万マイクロ秒）の単位換算に注意！"
+      },
+      {
+        id: "c12",
+        mode: "calc",
+        unit: "聴覚",
+        importance: 3,
+        tag: "第9回・ITD簡略モデル（90°）",
+        q: "【簡略モデル（直線）】頭の直径 <code class='font-mono'>R = 17 cm</code>、音速 <code class='font-mono'>c = 340 m/s</code> とする。音源が真横（<code class='font-mono'>θ = 90°</code>）にあるときの最大ITDを <code class='font-mono'>μs</code> で求めよ。",
+        hint: "sin 90° = 1。30°のときのちょうど2倍になります！",
+        a: "<span class='highlight'>500 μs</span>",
+        exp: "ITD = (17×10<sup>-2</sup> × 1) / 340 = (1/20)×10<sup>-2</sup> = 0.0005 s = <strong>500 μs</strong>。"
+      },
+      {
+        id: "c13",
+        mode: "calc",
+        unit: "聴覚",
+        importance: 3,
+        tag: "p19円周率・ITD精密モデル（30°）",
+        q: "【精密モデル（外周に沿う）】頭の直径 <code class='font-mono'>R = 17 cm</code>（半径 <code class='font-mono'>r = 8.5 cm</code>）、音速 <code class='font-mono'>c = 340 m/s</code>、円周率 <code class='font-mono'>π = 3.14</code> とする。<code class='font-mono'>x = π/6 rad</code>（30°）のときのITDを小数第2位四捨五入で求めよ。",
+        hint: "公式：ITD = r(sin x + x) / c。まず r/c = 250 μs を出してから (0.5 + 3.14/6) を掛ける！",
+        a: "<span class='highlight'>255.8 μs</span>",
+        exp: "r/c = (8.5×10<sup>-2</sup>)/340 = 250 μs。<br/>ITD = 250 × (0.5 + 3.14/6) = 125 + 785/6 = 125 + 130.833... ≒ <strong>255.8 μs</strong>。<br/>※授業メモ「試験の時には円周率をどうするか指定する＝p19が出るかも！」の超本命問題！"
+      },
+      {
+        id: "c14",
+        mode: "calc",
+        unit: "聴覚",
+        importance: 3,
+        tag: "p19円周率・ITD精密モデル（90°）",
+        q: "【精密モデル（外周に沿う）】頭の直径 <code class='font-mono'>R = 17 cm</code>（半径 <code class='font-mono'>r = 8.5 cm</code>）、音速 <code class='font-mono'>c = 340 m/s</code>、円周率 <code class='font-mono'>π = 3.14</code> とする。真横（<code class='font-mono'>x = π/2 rad</code>＝90°）のときの最大ITDを求めよ。",
+        hint: "r/c = 250 μs、sin(π/2) = 1、x = 3.14 / 2 = 1.57 を代入！",
+        a: "<span class='highlight'>642.5 μs</span>",
+        exp: "ITD = 250 × (1 + 1.57) = 250 × 2.57 = <strong>642.5 μs</strong>。<br/>※実際の人間の最大ITD（約600〜700 μs）に非常に近い値になります。"
+      },
+      {
+        id: "c15",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 2,
+        tag: "データ容量・ハイレゾ応用",
+        q: "ハイレゾ音源（<code class='font-mono'>24 bit</code>、<code class='font-mono'>96 kHz</code>、ステレオ2ch、非圧縮）について、10秒間のデータ容量は何 MB か？",
+        hint: "24 bit ÷ 8 = 3 Byte に先に約分！ 3 × 96k × 2 × 10 を計算。",
+        a: "<span class='highlight'>5.76 MB</span>（5,760 kバイト）",
+        exp: "(24/8) × 96k × 2 × 10 = 3 × 96k × 20 = 60 × 96k = 5760k = <strong>5.76 MB</strong>。"
+      },
+      {
+        id: "c16",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 2,
+        tag: "振幅とdBの減少",
+        q: "第8回の最小可聴値測定実験のように、音の振幅（音圧）を <code class='font-mono'>0.1倍</code>、<code class='font-mono'>0.01倍</code> にすると、音圧レベルは何 dB 変化するか？また、<code class='font-mono'>-10 dB</code> のとき振幅は何倍か？",
+        hint: "20 log(0.1) = 20 × (-1)。-10 dB は 1/√10 ≒ 0.316倍！",
+        a: "0.1倍：<span class='highlight'>-20 dB</span><br/>0.01倍：<span class='highlight'>-40 dB</span><br/>-10 dBの振幅：<span class='highlight-pink'>約 0.316倍（1/√10倍）</span>",
+        exp: "体験実験スライドの図に出ている超重要数値！振幅が1/10になるごとに -20 dB 下がります。"
+      },
+      {
+        id: "c17",
+        mode: "calc",
+        unit: "聴覚",
+        importance: 2,
+        tag: "HLとSLの計算",
+        q: "ある周波数（最小可聴値＝10 dB SPL）において、被験者Aさんの最小可聴閾値が <code class='font-mono'>30 dB SPL</code>（＝20 dB HL）だった。このAさんに <code class='font-mono'>70 dB SPL</code> の音を提示したとき、この音は Aさんにとって何 <code class='font-mono'>dB SL</code>（感覚レベル）か？",
+        hint: "SL（感覚レベル）は「被験者個人の閾値（30 dB SPL）」を 0 dB とした差！",
+        a: "<span class='highlight'>40 dB SL</span>（70 − 30）",
+        exp: "・SPL（物理基準）：70 dB SPL<br/>・HL（健聴者基準10 dB SPLからの差）：70 − 10 = 60 dB HL<br/>・SL（個人基準30 dB SPLからの差）：70 − 30 = <strong>40 dB SL</strong>"
+      },
+      {
+        id: "c18",
+        mode: "calc",
+        unit: "音の物理",
+        importance: 2,
+        tag: "S/N比の具体計算",
+        q: "信号音の音圧レベルが <code class='font-mono'>75 dB SPL</code>、背景雑音の音圧レベルが <code class='font-mono'>55 dB SPL</code> のとき、S/N比は何 dB か？また、信号音の強さは雑音の何倍か？",
+        hint: "S/N(dB) = S(dB) − N(dB)。音の強さ比は 10 log(I_S / I_N) = 20 から逆算！",
+        a: "S/N比：<span class='highlight'>20 dB</span><br/>音の強さの比：<span class='highlight-pink'>100倍</span>（音圧なら10倍）",
+        exp: "75 − 55 = <strong>20 dB</strong>。10 log<sub>10</sub>(I<sub>S</sub>/I<sub>N</sub>) = 20 → log<sub>10</sub>(I<sub>S</sub>/I<sub>N</sub>) = 2 → <strong>100倍</strong>！"
+      },
+    ];
+
+    /* =========================================================================
+       4. 画面上部固定の手書き計算メモ（第1弾・最新改良版を完全移植）
+          ・細ペン固定 / CANVAS_HEIGHT=400固定（縮めても消えない）
+          ・小・中・大サイズ切替 / 2本指上下スクロール / 全消し
+       ========================================================================= */
+    const StickyScratchpad = ({ isOpen, onClose, memoSize, onChangeSize }) => {
+      const canvasRef = useRef(null);
+      const viewportRef = useRef(null);
+      const isDrawingRef = useRef(false);
+      const lastPtRef = useRef(null);
+      const savedDataRef = useRef(null);
+
+      // ペンは「細」に固定
+      const penWidth = 2;
+
+      // 2本指スクロール用の管理
+      const activePointersRef = useRef(new Set());
+      const twoFingerLastYRef = useRef(null);
+
+      // 白い紙の高さは「大」に合わせて固定
+      const CANVAS_HEIGHT = 400;
+
+      // 表示ウィンドウの高さ（小・中・大）
+      const heightClassMap = {
+        sm: "h-28",
+        md: "h-56",
+        lg: "h-[400px]",
+      };
+
+      const setupCanvas = () => {
+        const canvas = canvasRef.current;
+        const viewport = viewportRef.current;
+        if (!canvas || !viewport) return;
+
+        const rect = viewport.getBoundingClientRect();
+        if (rect.width === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.floor(rect.width * dpr);
+        const targetH = Math.floor(CANVAS_HEIGHT * dpr);
+
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, rect.width, CANVAS_HEIGHT);
+
+        if (savedDataRef.current) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, rect.width, CANVAS_HEIGHT);
+          };
+          img.src = savedDataRef.current;
+        }
+      };
+
+      useEffect(() => {
+        if (isOpen) {
+          const timer = setTimeout(setupCanvas, 20);
+          window.addEventListener("resize", setupCanvas);
+          return () => {
+            clearTimeout(timer);
+            window.removeEventListener("resize", setupCanvas);
+          };
+        }
+      }, [isOpen]);
+
+      const getPos = (e) => {
+        const canvas = canvasRef.current;
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+        };
+      };
+
+      // 1本指・マウスでの描画（2本指以上のときは描画中断）
+      const handlePointerDown = (e) => {
+        activePointersRef.current.add(e.pointerId);
+        if (activePointersRef.current.size >= 2) {
+          isDrawingRef.current = false;
+          lastPtRef.current = null;
+          return;
+        }
+
+        e.preventDefault();
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        isDrawingRef.current = true;
+        const pos = getPos(e);
+        lastPtRef.current = pos;
+
+        const ctx = canvas.getContext("2d");
+        ctx.beginPath();
+        ctx.fillStyle = "#111827";
+        ctx.arc(pos.x, pos.y, penWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      const handlePointerMove = (e) => {
+        if (activePointersRef.current.size >= 2) return;
+        if (!isDrawingRef.current) return;
+        e.preventDefault();
+        const canvas = canvasRef.current;
+        if (!canvas || !lastPtRef.current) return;
+
+        const ctx = canvas.getContext("2d");
+        const pos = getPos(e);
+
+        ctx.beginPath();
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = penWidth;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.moveTo(lastPtRef.current.x, lastPtRef.current.y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+
+        lastPtRef.current = pos;
+      };
+
+      const handlePointerUp = (e) => {
+        activePointersRef.current.delete(e.pointerId);
+        if (!isDrawingRef.current) return;
+        isDrawingRef.current = false;
+        lastPtRef.current = null;
+        if (canvasRef.current) {
+          try {
+            savedDataRef.current = canvasRef.current.toDataURL("image/png");
+          } catch (_) {}
+        }
+      };
+
+      // 2本指での上下スクロール
+      const handleTouchStart = (e) => {
+        if (e.touches.length === 2) {
+          isDrawingRef.current = false;
+          lastPtRef.current = null;
+          twoFingerLastYRef.current =
+            (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        }
+      };
+
+      const handleTouchMove = (e) => {
+        if (e.touches.length === 2 && viewportRef.current) {
+          e.preventDefault();
+          const currentY =
+            (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          if (twoFingerLastYRef.current !== null) {
+            const deltaY = twoFingerLastYRef.current - currentY;
+            viewportRef.current.scrollTop += deltaY;
+          }
+          twoFingerLastYRef.current = currentY;
+        }
+      };
+
+      const handleTouchEnd = (e) => {
+        if (e.touches.length < 2) {
+          twoFingerLastYRef.current = null;
+        }
+      };
+
+      const handleClear = () => {
+        const canvas = canvasRef.current;
+        const viewport = viewportRef.current;
+        if (!canvas || !viewport) return;
+        const rect = viewport.getBoundingClientRect();
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, rect.width, CANVAS_HEIGHT);
+        savedDataRef.current = null;
+        viewport.scrollTop = 0;
+      };
+
+      if (!isOpen) return null;
+
+      return (
+        <div className="fixed top-16 inset-x-0 z-30 px-2 sm:px-4 pt-2 pointer-events-none">
+          <div className="max-w-2xl mx-auto rounded-3xl bg-white/95 backdrop-blur-md border-2 border-indigo-300 shadow-2xl shadow-indigo-900/15 overflow-hidden pointer-events-auto animate-fade-slide">
+            {/* メモツールバー */}
+            <div className="px-3 py-2 bg-indigo-50/95 border-b border-indigo-100 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="p-1 rounded-lg bg-indigo-600 text-white shrink-0">
+                  <Icon name="pen" className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-black text-indigo-900 truncate">手書きメモ</span>
+                <div className="flex items-center gap-1 ml-1">
+                  {[
+                    { key: "sm", label: "小" },
+                    { key: "md", label: "中" },
+                    { key: "lg", label: "大" },
+                  ].map((s) => (
+                    <button
+                      key={s.key}
+                      type="button"
+                      onClick={() => onChangeSize(s.key)}
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all ${
+                        memoSize === s.key
+                          ? "bg-slate-800 text-white"
+                          : "bg-white text-slate-600 border border-slate-200"
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-[11px] font-bold hover:bg-rose-200 active:scale-95 transition-all"
+                >
+                  <Icon name="trash" className="w-3.5 h-3.5" />
+                  全消し
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-[11px] font-bold hover:bg-slate-300 active:scale-95 transition-all"
+                >
+                  閉じる
+                </button>
+              </div>
+            </div>
+
+            {/* 表示ウィンドウ（縦のみ2本指スクロール可・横固定） */}
+            <div
+              ref={viewportRef}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchEnd}
+              className={`relative w-full ${heightClassMap[memoSize]} overflow-y-auto overflow-x-hidden bg-white select-none transition-all duration-200`}
+              style={{ touchAction: "none" }}
+            >
+              <canvas
+                ref={canvasRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                onPointerLeave={handlePointerUp}
+                className="block w-full cursor-crosshair"
+                style={{ height: `${CANVAS_HEIGHT}px`, touchAction: "none" }}
+              />
+              {memoSize !== "lg" && (
+                <div className="sticky bottom-1 right-2.5 text-right pointer-events-none px-2 text-[10px] font-bold text-slate-400/80">
+                  2本指で上下にスクロール
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================================
+       5. 重要度バッジ＆単元バッジ
+       ========================================================================= */
+    const ImportanceBadge = ({ level }) => {
+      if (level === 3) {
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200">
+            ★★★ 超重要
+          </span>
+        );
+      }
+      if (level === 2) {
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+            ★★☆ 重要
+          </span>
+        );
+      }
+      return (
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">
+          ★☆☆ 基礎
+        </span>
+      );
+    };
+
+    /* =========================================================================
+       6. 一問一答カードランナー（1問ずつ集中モード）
+       ========================================================================= */
+    const FlashcardRunner = ({
+      questions,
+      statusMap,
+      onMark,
+      onOpenMemo,
+      memoOpen,
+      onSwitchToList,
+    }) => {
+      const [index, setIndex] = useState(0);
+      const [showHint, setShowHint] = useState(false);
+      const [showAnswer, setShowAnswer] = useState(false);
+
+      // 絞り込み変更時にインデックスを安全範囲にリセット
+      useEffect(() => {
+        setIndex(0);
+        setShowHint(false);
+        setShowAnswer(false);
+      }, [questions]);
+
+      if (!questions || questions.length === 0) {
+        return (
+          <div className="glass-card rounded-3xl p-8 text-center space-y-3 animate-fade-slide">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+              <Icon name="check" className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-black tracking-tight text-slate-800">
+              該当する問題はありません！
+            </h3>
+            <p className="text-xs text-slate-500">
+              絞り込み条件（「未習得・要復習のみ」など）を変更して、さらに復習を続けましょう。
+            </p>
+          </div>
+        );
+      }
+
+      const current = questions[Math.min(index, questions.length - 1)];
+      const currentStatus = statusMap[current.id]; // 'ok' | 'ng' | undefined
+      const progressPct = Math.round(((index + 1) / questions.length) * 100);
+
+      const goNext = () => {
+        setShowHint(false);
+        setShowAnswer(false);
+        setIndex((prev) => (prev + 1 < questions.length ? prev + 1 : 0));
+      };
+
+      const goPrev = () => {
+        setShowHint(false);
+        setShowAnswer(false);
+        setIndex((prev) => (prev - 1 >= 0 ? prev - 1 : questions.length - 1));
+      };
+
+      const handleJudge = (result) => {
+        onMark(current.id, result);
+        if (index + 1 < questions.length) {
+          setShowHint(false);
+          setShowAnswer(false);
+          setIndex(index + 1);
+        }
+      };
+
+      return (
+        <div className="space-y-3.5 animate-fade-slide">
+          {/* 進捗バー＆表示切替 */}
+          <div className="glass-card rounded-2xl px-4 py-3 space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 font-black text-indigo-700">
+                <span>Q. {index + 1} / {questions.length}</span>
+                {currentStatus === "ok" && (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">
+                    習得済
+                  </span>
+                )}
+                {currentStatus === "ng" && (
+                  <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px]">
+                    要復習
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onSwitchToList}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 border border-indigo-100 text-slate-600 text-[11px] font-bold hover:bg-indigo-50 active:scale-95 transition-all"
+              >
+                <Icon name="list" className="w-3.5 h-3.5" />
+                一覧で見る
+              </button>
+            </div>
+            <div className="w-full h-2 bg-indigo-100/80 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+
+          {/* 問題カード本体 */}
+          <div className="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            {/* メタ情報バッジ */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <ImportanceBadge level={current.importance} />
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">
+                {current.unit}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                {current.mode === "calc" ? "🧮 計算" : "📖 用語・記述"}
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-100">
+                {current.tag}
+              </span>
+            </div>
+
+            {/* 問題文 */}
+            <div className="text-[15px] sm:text-base font-bold text-slate-800 leading-relaxed">
+              <RichText html={current.q} />
+            </div>
+
+            {/* 計算問題なら手書きメモへのショートカット案内 */}
+            {current.mode === "calc" && !memoOpen && (
+              <button
+                type="button"
+                onClick={onOpenMemo}
+                className="w-full py-2 px-3 rounded-2xl bg-indigo-50/90 border border-indigo-200/80 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-indigo-100 active:scale-[0.99] transition-all"
+              >
+                <Icon name="pen" className="w-3.5 h-3.5" />
+                手書き計算メモを開いて途中式を書く
+              </button>
+            )}
+
+            {/* ヒント（任意展開） */}
+            {current.hint && !showAnswer && (
+              <div>
+                {!showHint ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowHint(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50/90 border border-amber-200/70 px-3 py-1.5 rounded-xl hover:bg-amber-100 transition-all"
+                  >
+                    <Icon name="bulb" className="w-3.5 h-3.5" />
+                    ヒントを見る
+                  </button>
+                ) : (
+                  <div className="p-3 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs text-amber-900 leading-relaxed animate-fade-slide">
+                    <span className="font-black mr-1">💡 ヒント：</span>
+                    <RichText html={current.hint} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 答えを見るボタン or 解答＆解説エリア */}
+            {!showAnswer ? (
+              <button
+                type="button"
+                onClick={() => setShowAnswer(true)}
+                className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-sm shadow-lg shadow-indigo-200/80 hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+              >
+                <Icon name="eye" className="w-4 h-4" />
+                答え・解説を確認する
+              </button>
+            ) : (
+              <div className="space-y-3.5 pt-2 border-t border-indigo-100 animate-fade-slide">
+                {/* 正解ボックス */}
+                <div className="p-4 rounded-2xl bg-emerald-50/90 border-2 border-emerald-200 space-y-1">
+                  <div className="text-[11px] font-black text-emerald-700 tracking-wide">
+                    ✓ 正解・模範解答
+                  </div>
+                  <div className="text-sm sm:text-[15px] font-bold text-slate-900 leading-relaxed">
+                    <RichText html={current.a} />
+                  </div>
+                </div>
+
+                {/* 解説ボックス */}
+                <div className="p-4 rounded-2xl bg-white/85 border border-indigo-100 space-y-1">
+                  <div className="text-[11px] font-black text-indigo-600">
+                    📝 ワンポイント解説・途中式
+                  </div>
+                  <div className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                    <RichText html={current.exp} />
+                  </div>
+                </div>
+
+                {/* 自己判定ボタン（覚えた / 要復習） */}
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleJudge("ng")}
+                    className="py-3.5 px-3 rounded-2xl bg-rose-500 text-white font-black text-xs sm:text-sm shadow-md shadow-rose-200 hover:bg-rose-600 active:scale-[0.97] transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Icon name="x" className="w-4 h-4" />
+                    要復習（もう一度）
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleJudge("ok")}
+                    className="py-3.5 px-3 rounded-2xl bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-200 hover:bg-emerald-600 active:scale-[0.97] transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Icon name="check" className="w-4 h-4" />
+                    バッチリ覚えた！
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 前へ・次へナビ */}
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={goPrev}
+              className="flex-1 py-3 px-4 rounded-2xl glass-card text-slate-700 font-bold text-xs flex items-center justify-center gap-1 hover:bg-white/90 active:scale-[0.98] transition-all"
+            >
+              <Icon name="chevronLeft" className="w-4 h-4" />
+              前の問題
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              className="flex-1 py-3 px-4 rounded-2xl glass-card text-indigo-700 font-bold text-xs flex items-center justify-center gap-1 hover:bg-white/90 active:scale-[0.98] transition-all"
+            >
+              次の問題
+              <Icon name="chevronRight" className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================================
+       7. 赤シート風・一問一答一覧リスト表示（直前の高速流し見用）
+       ========================================================================= */
+    const QuickListView = ({ questions, statusMap, onMark, onSwitchToCard }) => {
+      const [openIds, setOpenIds] = useState({});
+      const [allOpen, setAllOpen] = useState(false);
+
+      const toggleOne = (id) => {
+        setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+      };
+
+      const toggleAll = () => {
+        if (allOpen) {
+          setOpenIds({});
+          setAllOpen(false);
+        } else {
+          const next = {};
+          questions.forEach((q) => { next[q.id] = true; });
+          setOpenIds(next);
+          setAllOpen(true);
+        }
+      };
+
+      if (!questions || questions.length === 0) {
+        return (
+          <div className="glass-card rounded-3xl p-8 text-center space-y-2">
+            <p className="text-sm font-bold text-slate-700">該当する問題はありません。</p>
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-3 animate-fade-slide">
+          {/* 操作バー */}
+          <div className="glass-card rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+            <span className="text-xs font-black text-indigo-700">
+              全 {questions.length} 問（赤シート流し見）
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleAll}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100 active:scale-95 transition-all"
+              >
+                <Icon name={allOpen ? "eyeOff" : "eye"} className="w-3.5 h-3.5" />
+                {allOpen ? "全て隠す" : "全て開く"}
+              </button>
+              <button
+                type="button"
+                onClick={onSwitchToCard}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 text-white text-[11px] font-bold active:scale-95 transition-all"
+              >
+                <Icon name="cards" className="w-3.5 h-3.5" />
+                1問ずつ
+              </button>
+            </div>
+          </div>
+
+          {/* リストアイテム */}
+          <div className="space-y-2.5">
+            {questions.map((item, idx) => {
+              const isOpen = !!openIds[item.id];
+              const st = statusMap[item.id];
+              return (
+                <div
+                  key={item.id}
+                  className={`glass-card rounded-2xl p-4 space-y-2.5 transition-all ${
+                    st === "ok"
+                      ? "border-emerald-200/90"
+                      : st === "ng"
+                      ? "border-rose-300/90"
+                      : ""
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-black text-indigo-600">#{idx + 1}</span>
+                      <ImportanceBadge level={item.importance} />
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">
+                        {item.unit}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onMark(item.id, st === "ok" ? undefined : "ok")}
+                        className={`p-1.5 rounded-lg border text-xs transition-all ${
+                          st === "ok"
+                            ? "bg-emerald-500 text-white border-emerald-500"
+                            : "bg-white text-slate-400 border-slate-200 hover:text-emerald-600"
+                        }`}
+                        title="覚えた"
+                      >
+                        <Icon name="check" className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onMark(item.id, st === "ng" ? undefined : "ng")}
+                        className={`p-1.5 rounded-lg border text-xs transition-all ${
+                          st === "ng"
+                            ? "bg-rose-500 text-white border-rose-500"
+                            : "bg-white text-slate-400 border-slate-200 hover:text-rose-600"
+                        }`}
+                        title="要復習"
+                      >
+                        <Icon name="x" className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 問題文（タップで答え開閉） */}
+                  <div
+                    onClick={() => toggleOne(item.id)}
+                    className="cursor-pointer select-none space-y-2"
+                  >
+                    <div className="text-sm font-bold text-slate-800 leading-relaxed">
+                      <RichText html={item.q} />
+                    </div>
+                    {!isOpen ? (
+                      <div className="py-2 px-3 rounded-xl bg-indigo-50/75 border border-dashed border-indigo-200 text-center text-[11px] font-bold text-indigo-600">
+                        タップして答えを表示
+                      </div>
+                    ) : (
+                      <div className="space-y-2 animate-fade-slide">
+                        <div className="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">
+                          <RichText html={item.a} />
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/80 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                          <RichText html={item.exp} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    };
+
+    /* =========================================================================
+       8. メインAppコンポーネント
+       ========================================================================= */
+    const App = () => {
+      // タブ：'term'（一問一答・用語） | 'calc'（計算ドリル） | 'all'（全範囲ミックス）
+      const [activeTab, setActiveTab] = useState("term");
+
+      // 表示モード：'card'（1問ずつ） | 'list'（赤シート一覧）
+      const [viewMode, setViewMode] = useState("card");
+
+      // フィルター＆ソート
+      const [unitFilter, setUnitFilter] = useState("ALL");
+      const [impFilter, setImpFilter] = useState("ALL"); // 'ALL' | '3' | '2'
+      const [statusFilter, setStatusFilter] = useState("ALL"); // 'ALL' | 'UNMASTERED' | 'NG'
+      const [shuffleSeed, setShuffleSeed] = useState(0); // 0なら重要度順、1以上でシャッフル
+
+      // 手書きメモ状態（第1弾と完全同一のUX）
+      const [memoOpen, setMemoOpen] = useState(false);
+      const [memoSize, setMemoSize] = useState("md"); // 'sm' | 'md' | 'lg'
+
+      // 習得ステータス（localStorageに自動保存）
+      const [statusMap, setStatusMap] = useState(() => {
+        try {
+          const saved = localStorage.getItem("sound_info_v2_status");
+          return saved ? JSON.parse(saved) : {};
+        } catch (_) {
+          return {};
+        }
+      });
+
+      // リセット確認モーダル（alert/confirm不使用）
+      const [showResetModal, setShowResetModal] = useState(false);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem("sound_info_v2_status", JSON.stringify(statusMap));
+        } catch (_) {}
+      }, [statusMap]);
+
+      const handleMark = (id, value) => {
+        setStatusMap((prev) => {
+          const next = { ...prev };
+          if (value === undefined) {
+            delete next[id];
+          } else {
+            next[id] = value;
+          }
+          return next;
+        });
+      };
+
+      const handleResetProgress = () => {
+        setStatusMap({});
+        setShowResetModal(false);
+      };
+
+      // タブ切替時に単元フィルターをリセット
+      const handleTabChange = (tab) => {
+        setActiveTab(tab);
+        setUnitFilter("ALL");
+      };
+
+      // 全体統計
+      const totalCount = QUESTION_BANK.length;
+      const masteredCount = useMemo(
+        () => QUESTION_BANK.filter((q) => statusMap[q.id] === "ok").length,
+        [statusMap]
+      );
+      const ngCount = useMemo(
+        () => QUESTION_BANK.filter((q) => statusMap[q.id] === "ng").length,
+        [statusMap]
+      );
+
+      // 現在のタブ・フィルターに合う問題リストを生成
+      const filteredQuestions = useMemo(() => {
+        let list = QUESTION_BANK.filter((q) => {
+          if (activeTab === "term" && q.mode !== "term") return false;
+          if (activeTab === "calc" && q.mode !== "calc") return false;
+          if (unitFilter !== "ALL" && q.unit !== unitFilter) return false;
+          if (impFilter === "3" && q.importance !== 3) return false;
+          if (impFilter === "2" && q.importance < 2) return false;
+          if (statusFilter === "UNMASTERED" && statusMap[q.id] === "ok") return false;
+          if (statusFilter === "NG" && statusMap[q.id] !== "ng") return false;
+          return true;
+        });
+
+        if (shuffleSeed > 0) {
+          return shuffleArray(list);
+        }
+        // デフォルトは重要度が高い順（★★★ → ★★☆ → ★☆☆）
+        return [...list].sort((a, b) => b.importance - a.importance);
+      }, [activeTab, unitFilter, impFilter, statusFilter, shuffleSeed, statusMap]);
+
+      // 利用可能な単元リスト
+      const unitOptions = useMemo(() => {
+        if (activeTab === "term") return ["ALL", "音の物理", "聴覚", "音声・言語"];
+        if (activeTab === "calc") return ["ALL", "数学基礎", "音の物理", "聴覚"];
+        return ["ALL", "数学基礎", "音の物理", "聴覚", "音声・言語"];
+      }, [activeTab]);
+
+      return (
+        <div className="min-h-screen relative pb-24">
+          {/* 背景の浮遊パステル円（第1弾と統一） */}
+          <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+            <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-indigo-300/35 blur-3xl animate-float-slow" />
+            <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-pink-300/35 blur-3xl animate-float-reverse" />
+            <div className="absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-cyan-300/35 blur-3xl animate-float-slow" />
+          </div>
+
+          {/* 固定トップヘッダー */}
+          <header className="fixed top-0 inset-x-0 z-40 h-16 glass-header px-3 sm:px-4">
+            <div className="max-w-2xl mx-auto h-full flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-indigo-600 to-pink-500 text-white text-[10px] font-black shrink-0">
+                    第2弾
+                  </span>
+                  <h1 className="text-sm sm:text-base font-black tracking-tight text-slate-800 truncate">
+                    音情報処理 一問一答マスター
+                  </h1>
+                </div>
+                <p className="text-[10px] font-bold text-slate-500 truncate">
+                  習得 {masteredCount}/{totalCount} 問 ・ 要復習 {ngCount} 問
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {/* 手書きメモ開閉ボタン */}
+                <button
+                  type="button"
+                  onClick={() => setMemoOpen((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-black shadow-sm active:scale-95 transition-all ${
+                    memoOpen
+                      ? "bg-indigo-600 text-white shadow-indigo-200"
+                      : "bg-white/90 text-indigo-700 border border-indigo-200 hover:bg-indigo-50"
+                  }`}
+                >
+                  <Icon name="pen" className="w-3.5 h-3.5" />
+                  <span>手書きメモ</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* 画面上部固定の手書き計算メモパッド */}
+          <StickyScratchpad
+            isOpen={memoOpen}
+            onClose={() => setMemoOpen(false)}
+            memoSize={memoSize}
+            onChangeSize={setMemoSize}
+          />
+
+          {/* メインコンテンツ領域（メモサイズに応じて上部余白を自動調整） */}
+          <main
+            className={`max-w-2xl mx-auto px-3 sm:px-4 transition-all duration-300 ${
+              !memoOpen
+                ? "pt-20"
+                : memoSize === "sm"
+                ? "pt-48"
+                : memoSize === "md"
+                ? "pt-76"
+                : "pt-[476px]"
+            }`}
+            style={{
+              paddingTop: !memoOpen
+                ? "5rem"
+                : memoSize === "sm"
+                ? "12.5rem"
+                : memoSize === "md"
+                ? "19.5rem"
+                : "30.5rem",
+            }}
+          >
+            {/* 絞り込み＆シャッフルバー */}
+            <section className="glass-card rounded-3xl p-3.5 mb-4 space-y-2.5">
+              {/* 単元フィルター（横スクロール可） */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {unitOptions.map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => setUnitFilter(u)}
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all ${
+                      unitFilter === u
+                        ? "bg-indigo-600 text-white shadow-sm"
+                        : "bg-white/80 text-slate-600 border border-slate-200/80 hover:bg-indigo-50"
+                    }`}
+                  >
+                    {u === "ALL" ? "全単元" : u}
+                  </button>
+                ))}
+              </div>
+
+              {/* 重要度・状態・シャッフル */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setImpFilter((prev) =>
+                        prev === "ALL" ? "3" : prev === "3" ? "2" : "ALL"
+                      )
+                    }
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${
+                      impFilter !== "ALL"
+                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                        : "bg-white/80 text-slate-600 border-slate-200"
+                    }`}
+                  >
+                    {impFilter === "ALL"
+                      ? "重要度：全て"
+                      : impFilter === "3"
+                      ? "★★★超重要のみ"
+                      : "★★以上"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setStatusFilter((prev) =>
+                        prev === "ALL"
+                          ? "UNMASTERED"
+                          : prev === "UNMASTERED"
+                          ? "NG"
+                          : "ALL"
+                      )
+                    }
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${
+                      statusFilter === "NG"
+                        ? "bg-rose-500 text-white border-rose-500"
+                        : statusFilter === "UNMASTERED"
+                        ? "bg-amber-50 text-amber-800 border-amber-200"
+                        : "bg-white/80 text-slate-600 border-slate-200"
+                    }`}
+                  >
+                    {statusFilter === "ALL"
+                      ? "状態：全て"
+                      : statusFilter === "UNMASTERED"
+                      ? "未習得のみ"
+                      : `要復習のみ (${ngCount})`}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setShuffleSeed((s) => s + 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold hover:bg-purple-100 active:scale-95 transition-all"
+                  >
+                    <Icon name="shuffle" className="w-3 h-3" />
+                    シャッフル
+                  </button>
+                  {shuffleSeed > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShuffleSeed(0)}
+                      className="px-2 py-1 rounded-xl bg-white text-slate-500 border border-slate-200 text-[10px] font-bold"
+                    >
+                      重要度順
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(true)}
+                    className="p-1.5 rounded-xl bg-white/80 text-slate-400 border border-slate-200 hover:text-rose-600 transition-all"
+                    title="習得記録をリセット"
+                  >
+                    <Icon name="refresh" className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* 問題ランナー or 一覧リスト */}
+            {viewMode === "card" ? (
+              <FlashcardRunner
+                questions={filteredQuestions}
+                statusMap={statusMap}
+                onMark={handleMark}
+                onOpenMemo={() => setMemoOpen(true)}
+                memoOpen={memoOpen}
+                onSwitchToList={() => setViewMode("list")}
+              />
+            ) : (
+              <QuickListView
+                questions={filteredQuestions}
+                statusMap={statusMap}
+                onMark={handleMark}
+                onSwitchToCard={() => setViewMode("card")}
+              />
+            )}
+          </main>
+
+          {/* 固定ボトムタブバー（問題だけの3タブ構成） */}
+          <nav className="fixed bottom-0 inset-x-0 z-40 glass-nav px-2 py-2">
+            <div className="max-w-2xl mx-auto grid grid-cols-3 gap-1.5">
+              {[
+                { key: "term", label: "一問一答", sub: "用語・記述42問", icon: "cards" },
+                { key: "calc", label: "計算ドリル", sub: "筆記計算18問", icon: "calc" },
+                { key: "all", label: "全範囲総復習", sub: "全60問ミックス", icon: "sparkles" },
+              ].map((tab) => {
+                const isActive = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => handleTabChange(tab.key)}
+                    className={`py-2 px-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 ${
+                      isActive
+                        ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-200"
+                        : "text-slate-600 hover:bg-indigo-50/70"
+                    }`}
+                  >
+                    <Icon name={tab.icon} className="w-4 h-4" />
+                    <span className="text-[11px] font-black leading-tight">{tab.label}</span>
+                    <span
+                      className={`text-[9px] font-bold leading-tight ${
+                        isActive ? "text-indigo-100" : "text-slate-400"
+                      }`}
+                    >
+                      {tab.sub}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          {/* リセット確認モーダル（confirm()不使用） */}
+          {showResetModal && (
+            <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="glass-card bg-white/95 rounded-3xl p-6 max-w-sm w-full space-y-4 animate-fade-slide">
+                <h3 className="text-base font-black text-slate-800 tracking-tight">
+                  習得記録をリセットしますか？
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  「バッチリ覚えた」「要復習」のチェックをすべてクリアして、最初からやり直します。
+                </p>
+                <div className="flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(false)}
+                    className="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200"
+                  >
+                    キャンセル
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetProgress}
+                    className="flex-1 py-2.5 rounded-2xl bg-rose-500 text-white font-black text-xs hover:bg-rose-600"
+                  >
+                    リセットする
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
