@@ -1,0 +1,3453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>オブジェクト指向設計論 期末テスト完全攻略</title>
+
+  <!-- Google Fonts: Zen Maru Gothic & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & Babel Standalone CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --font-main: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      color: #1e293b;
+      line-height: 1.85;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 45%, #fce7f3 100%);
+      background-attachment: fixed;
+    }
+
+    code, pre {
+      font-family: var(--font-code);
+    }
+
+    /* 固定パステルグラデーション背景＋ゆっくり漂う浮遊円 */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(140deg, #ede9fe 0%, #e0f2fe 48%, #fce7f3 100%);
+    }
+
+    @keyframes floatOrb1 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(36px, -28px) scale(1.07); }
+      66% { transform: translate(-24px, 32px) scale(0.95); }
+    }
+
+    @keyframes floatOrb2 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      40% { transform: translate(-40px, 26px) scale(1.08); }
+      75% { transform: translate(28px, -22px) scale(0.96); }
+    }
+
+    @keyframes floatOrb3 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(26px, 34px) scale(1.05); }
+    }
+
+    .orb-1 { animation: floatOrb1 18s ease-in-out infinite; }
+    .orb-2 { animation: floatOrb2 22s ease-in-out infinite; }
+    .orb-3 { animation: floatOrb3 25s ease-in-out infinite; }
+
+    /* グラスモーフィズム */
+    .glass {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+    }
+
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 32px -12px rgba(79, 70, 229, 0.18);
+    }
+
+    /* 蛍光ペン風ハイライト */
+    .highlight {
+      background: linear-gradient(transparent 56%, rgba(253, 224, 71, 0.72) 56%, rgba(253, 224, 71, 0.72) 92%, transparent 92%);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .highlight-pink {
+      background: linear-gradient(transparent 56%, rgba(249, 168, 212, 0.62) 56%, rgba(249, 168, 212, 0.62) 92%, transparent 92%);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* フリガナ（ruby）装飾 */
+    ruby {
+      ruby-position: over;
+      font-weight: 600;
+    }
+    rt {
+      font-size: 0.6em;
+      font-weight: 700;
+      color: #6366f1;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    /* アニメーション */
+    @keyframes slideDownFade {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-expand {
+      animation: slideDownFade 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-enter {
+      animation: pageEnter 0.25s ease-out forwards;
+    }
+
+    /* コードブロック用スクロールバー */
+    .code-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+
+    /* スライダー調整 */
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+  </style>
+</head>
+<body>
+  <!-- 固定パステル背景＆浮遊するblur-3xl円 -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb-1 absolute -top-24 -left-24 w-80 h-80 rounded-full bg-purple-300/45 blur-3xl"></div>
+    <div class="orb-2 absolute top-1/3 -right-28 w-96 h-96 rounded-full bg-sky-300/45 blur-3xl"></div>
+    <div class="orb-3 absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-pink-300/45 blur-3xl"></div>
+  </div>
+
+  <div id="root" class="relative z-10"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    /* ============================================================
+       1. 自作 Lucide-react 風 インラインSVGアイコン群（外部ライブラリ不使用）
+       ============================================================ */
+    const Icon = ({ children, className = "w-5 h-5", strokeWidth = 2 }) => (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+      >
+        {children}
+      </svg>
+    );
+
+    const Icons = {
+      BookOpen: (p) => (
+        <Icon {...p}>
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </Icon>
+      ),
+      FileText: (p) => (
+        <Icon {...p}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+          <line x1="10" y1="9" x2="8" y2="9" />
+        </Icon>
+      ),
+      Sparkles: (p) => (
+        <Icon {...p}>
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
+          <path d="M5 3v4" /><path d="M3 5h4" />
+          <path d="M19 17v4" /><path d="M17 19h4" />
+        </Icon>
+      ),
+      ChevronLeft: (p) => (
+        <Icon {...p}><polyline points="15 18 9 12 15 6" /></Icon>
+      ),
+      ChevronRight: (p) => (
+        <Icon {...p}><polyline points="9 18 15 12 9 6" /></Icon>
+      ),
+      ChevronDown: (p) => (
+        <Icon {...p}><polyline points="6 9 12 15 18 9" /></Icon>
+      ),
+      Lightbulb: (p) => (
+        <Icon {...p}>
+          <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+          <path d="M9 18h6" /><path d="M10 22h4" />
+        </Icon>
+      ),
+      CheckCircle: (p) => (
+        <Icon {...p}>
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </Icon>
+      ),
+      XCircle: (p) => (
+        <Icon {...p}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="15" y1="9" x2="9" y2="15" />
+          <line x1="9" y1="9" x2="15" y2="15" />
+        </Icon>
+      ),
+      Play: (p) => (
+        <Icon {...p}><polygon points="6 3 20 12 6 21 6 3" /></Icon>
+      ),
+      RotateCcw: (p) => (
+        <Icon {...p}>
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </Icon>
+      ),
+      Cpu: (p) => (
+        <Icon {...p}>
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <rect x="9" y="9" width="6" height="6" />
+          <line x1="9" y1="1" x2="9" y2="4" /><line x1="15" y1="1" x2="15" y2="4" />
+          <line x1="9" y1="20" x2="9" y2="23" /><line x1="15" y1="20" x2="15" y2="23" />
+          <line x1="20" y1="9" x2="23" y2="9" /><line x1="20" y1="14" x2="23" y2="14" />
+          <line x1="1" y1="9" x2="4" y2="9" /><line x1="1" y1="14" x2="4" y2="14" />
+        </Icon>
+      ),
+      Layers: (p) => (
+        <Icon {...p}>
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </Icon>
+      ),
+      GitBranch: (p) => (
+        <Icon {...p}>
+          <line x1="6" y1="3" x2="6" y2="15" />
+          <circle cx="18" cy="6" r="3" />
+          <circle cx="6" cy="18" r="3" />
+          <path d="M18 9a9 9 0 0 1-9 9" />
+        </Icon>
+      ),
+      Monitor: (p) => (
+        <Icon {...p}>
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </Icon>
+      ),
+      Award: (p) => (
+        <Icon {...p}>
+          <circle cx="12" cy="8" r="6" />
+          <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+        </Icon>
+      ),
+      Flame: (p) => (
+        <Icon {...p}>
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+        </Icon>
+      ),
+      Zap: (p) => (
+        <Icon {...p}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></Icon>
+      ),
+      Link2: (p) => (
+        <Icon {...p}>
+          <path d="M9 17H7A5 5 0 0 1 7 7h2" />
+          <path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </Icon>
+      ),
+      Database: (p) => (
+        <Icon {...p}>
+          <ellipse cx="12" cy="5" rx="9" ry="3" />
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+        </Icon>
+      ),
+      Sliders: (p) => (
+        <Icon {...p}>
+          <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </Icon>
+      ),
+      AlertTriangle: (p) => (
+        <Icon {...p}>
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </Icon>
+      ),
+      Shuffle: (p) => (
+        <Icon {...p}>
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </Icon>
+      ),
+      Check: (p) => (
+        <Icon {...p}><polyline points="20 6 9 17 4 12" /></Icon>
+      ),
+    };
+
+    /* ============================================================
+       2. リッチテキスト描画（<ruby>フリガナ / .highlight / インラインコード）
+       書式: 【専門用語|ふりがな】 / ==重要語句== / `コード`
+       ============================================================ */
+    const RichText = ({ text }) => {
+      if (!text) return null;
+      const tokens = [];
+      const regex = /(【[^|】]+\|[^】]+】|==[^=]+==|`[^`]+`)/g;
+      let lastIndex = 0;
+      let match;
+      let key = 0;
+
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          tokens.push(<span key={key++}>{text.slice(lastIndex, match.index)}</span>);
+        }
+        const token = match[0];
+        if (token.startsWith("【")) {
+          const [word, ruby] = token.slice(1, -1).split("|");
+          tokens.push(
+            <ruby key={key++}>
+              {word}
+              <rt>{ruby}</rt>
+            </ruby>
+          );
+        } else if (token.startsWith("==")) {
+          tokens.push(
+            <span key={key++} className="highlight">
+              {token.slice(2, -2)}
+            </span>
+          );
+        } else if (token.startsWith("`")) {
+          tokens.push(
+            <code
+              key={key++}
+              className="px-1.5 py-0.5 mx-0.5 rounded-md bg-indigo-50/90 text-indigo-700 border border-indigo-100 text-[0.86em] font-semibold"
+            >
+              {token.slice(1, -1)}
+            </code>
+          );
+        }
+        lastIndex = regex.lastIndex;
+      }
+
+      if (lastIndex < text.length) {
+        tokens.push(<span key={key++}>{text.slice(lastIndex)}</span>);
+      }
+      return <>{tokens}</>;
+    };
+
+    /* ============================================================
+       3. UML矢印 SVGコンポーネント（試験用紙と同じ記号を鮮明に表示）
+       ============================================================ */
+    const UmlArrowSvg = ({ type, vertical = false }) => {
+      // type: 'dependency' | 'generalization' | 'solidTriangle' | 'composition' | 'aggregation' | 'realization'
+      const w = vertical ? 36 : 92;
+      const h = vertical ? 64 : 26;
+
+      if (vertical) {
+        return (
+          <svg width={w} height={h} viewBox="0 0 36 64" className="inline-block align-middle">
+            {type === "dependency" && (
+              <>
+                <line x1="18" y1="58" x2="18" y2="10" stroke="#1e293b" strokeWidth="2" strokeDasharray="5,4" />
+                <polyline points="11,18 18,7 25,18" fill="none" stroke="#1e293b" strokeWidth="2" />
+              </>
+            )}
+            {type === "generalization" && (
+              <>
+                <line x1="18" y1="58" x2="18" y2="19" stroke="#1e293b" strokeWidth="2" />
+                <polygon points="18,6 10,19 26,19" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+              </>
+            )}
+            {type === "realization" && (
+              <>
+                <line x1="18" y1="58" x2="18" y2="19" stroke="#1e293b" strokeWidth="2" strokeDasharray="5,4" />
+                <polygon points="18,6 10,19 26,19" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+              </>
+            )}
+            {type === "solidTriangle" && (
+              <>
+                <line x1="18" y1="58" x2="18" y2="19" stroke="#1e293b" strokeWidth="2" />
+                <polygon points="18,6 10,19 26,19" fill="#1e293b" stroke="#1e293b" strokeWidth="2" />
+              </>
+            )}
+            {type === "composition" && (
+              <>
+                <line x1="18" y1="42" x2="18" y2="10" stroke="#1e293b" strokeWidth="2" />
+                <polygon points="18,59 12,50 18,41 24,50" fill="#1e293b" stroke="#1e293b" strokeWidth="2" />
+                <polyline points="12,17 18,7 24,17" fill="none" stroke="#1e293b" strokeWidth="2" />
+              </>
+            )}
+            {type === "aggregation" && (
+              <>
+                <line x1="18" y1="42" x2="18" y2="10" stroke="#1e293b" strokeWidth="2" />
+                <polygon points="18,59 12,50 18,41 24,50" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+                <polyline points="12,17 18,7 24,17" fill="none" stroke="#1e293b" strokeWidth="2" />
+              </>
+            )}
+          </svg>
+        );
+      }
+
+      return (
+        <svg width={w} height={h} viewBox="0 0 92 26" className="inline-block align-middle">
+          {type === "dependency" && (
+            <>
+              <line x1="6" y1="13" x2="80" y2="13" stroke="#1e293b" strokeWidth="2" strokeDasharray="5,4" />
+              <polyline points="72,6 84,13 72,20" fill="none" stroke="#1e293b" strokeWidth="2" />
+            </>
+          )}
+          {type === "generalization" && (
+            <>
+              <line x1="6" y1="13" x2="72" y2="13" stroke="#1e293b" strokeWidth="2" />
+              <polygon points="86,13 72,6 72,20" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+            </>
+          )}
+          {type === "realization" && (
+            <>
+              <line x1="6" y1="13" x2="72" y2="13" stroke="#1e293b" strokeWidth="2" strokeDasharray="5,4" />
+              <polygon points="86,13 72,6 72,20" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+            </>
+          )}
+          {type === "solidTriangle" && (
+            <>
+              <line x1="6" y1="13" x2="72" y2="13" stroke="#1e293b" strokeWidth="2" />
+              <polygon points="86,13 72,6 72,20" fill="#1e293b" stroke="#1e293b" strokeWidth="2" />
+            </>
+          )}
+          {type === "composition" && (
+            <>
+              <polygon points="6,13 16,7 26,13 16,19" fill="#1e293b" stroke="#1e293b" strokeWidth="2" />
+              <line x1="26" y1="13" x2="81" y2="13" stroke="#1e293b" strokeWidth="2" />
+              <polyline points="73,7 84,13 73,19" fill="none" stroke="#1e293b" strokeWidth="2" />
+            </>
+          )}
+          {type === "aggregation" && (
+            <>
+              <polygon points="6,13 16,7 26,13 16,19" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+              <line x1="26" y1="13" x2="81" y2="13" stroke="#1e293b" strokeWidth="2" />
+              <polyline points="73,7 84,13 73,19" fill="none" stroke="#1e293b" strokeWidth="2" />
+            </>
+          )}
+        </svg>
+      );
+    };
+
+    /* 2024年度 問題4 クラス図ビジュアル */
+    const Exam2024UmlDiagram = () => (
+      <div className="my-3 p-3 rounded-2xl bg-white/90 border border-indigo-100 overflow-x-auto">
+        <svg viewBox="0 0 360 225" className="w-full max-w-sm mx-auto block">
+          {/* DogHolder */}
+          <rect x="10" y="15" width="120" height="24" fill="#eef2ff" stroke="#475569" strokeWidth="1.5" />
+          <text x="70" y="31" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">DogHolder</text>
+          <rect x="10" y="39" width="120" height="30" fill="#ffffff" stroke="#475569" strokeWidth="1.5" />
+          <text x="70" y="59" textAnchor="middle" fontSize="14" fontWeight="900" fill="#4f46e5">a</text>
+          <rect x="10" y="69" width="120" height="30" fill="#ffffff" stroke="#475569" strokeWidth="1.5" />
+          <text x="70" y="89" textAnchor="middle" fontSize="14" fontWeight="900" fill="#4f46e5">b</text>
+
+          {/* g red dashed box */}
+          <rect x="134" y="45" width="72" height="28" fill="#fff1f2" stroke="#e11d48" strokeWidth="1.5" strokeDasharray="4,3" rx="4" />
+          <text x="170" y="64" textAnchor="middle" fontSize="14" fontWeight="900" fill="#e11d48">g</text>
+
+          {/* Dog */}
+          <rect x="210" y="15" width="136" height="24" fill="#eef2ff" stroke="#475569" strokeWidth="1.5" />
+          <text x="278" y="31" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">Dog</text>
+          <rect x="210" y="39" width="136" height="30" fill="#ffffff" stroke="#475569" strokeWidth="1.5" />
+          <text x="278" y="59" textAnchor="middle" fontSize="14" fontWeight="900" fill="#4f46e5">c</text>
+          <rect x="210" y="69" width="136" height="30" fill="#ffffff" stroke="#475569" strokeWidth="1.5" />
+          <text x="278" y="89" textAnchor="middle" fontSize="14" fontWeight="900" fill="#4f46e5">d</text>
+
+          {/* h red dashed box */}
+          <rect x="256" y="103" width="44" height="34" fill="#fff1f2" stroke="#e11d48" strokeWidth="1.5" strokeDasharray="4,3" rx="4" />
+          <text x="278" y="125" textAnchor="middle" fontSize="14" fontWeight="900" fill="#e11d48">h</text>
+
+          {/* Poodle */}
+          <rect x="210" y="141" width="136" height="24" fill="#eef2ff" stroke="#475569" strokeWidth="1.5" />
+          <text x="278" y="157" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e293b">Poodle</text>
+          <rect x="210" y="165" width="136" height="26" fill="#ffffff" stroke="#475569" strokeWidth="1.5" />
+          <text x="278" y="183" textAnchor="middle" fontSize="14" fontWeight="900" fill="#4f46e5">e</text>
+          <rect x="210" y="191" width="136" height="26" fill="#ffffff" stroke="#475569" strokeWidth="1.5" />
+          <text x="278" y="209" textAnchor="middle" fontSize="14" fontWeight="900" fill="#4f46e5">f</text>
+        </svg>
+      </div>
+    );
+
+    /* ============================================================
+       4. アコーディオン式 TipBox（豆知識・テストの罠）
+       ============================================================ */
+    const TipBox = ({ title, content, badge = "テストのワナ＆豆知識" }) => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div className="my-4 rounded-2xl border border-amber-200/90 bg-amber-50/75 backdrop-blur-md overflow-hidden transition-all shadow-sm">
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex-shrink-0 w-8 h-8 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center">
+                <Icons.Lightbulb className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-700/80">
+                  {badge}
+                </span>
+                <span className="block text-sm font-bold text-slate-800 leading-snug">
+                  <RichText text={title} />
+                </span>
+              </div>
+            </div>
+            <span className={`flex-shrink-0 text-amber-700 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+              <Icons.ChevronDown className="w-5 h-5" />
+            </span>
+          </button>
+          {open && (
+            <div className="px-4 pb-4 pt-1 text-sm text-slate-700 border-t border-amber-200/60 animate-expand">
+              <RichText text={content} />
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================================
+       5. ミニ・シミュレーター①：マルチスレッド実行レース（過去問1(3)完全再現！）
+       ============================================================ */
+    const ThreadSimulator = () => {
+      const [timeC, setTimeC] = useState(15);
+      const [timeD, setTimeD] = useState(8);
+      const [useJoin, setUseJoin] = useState(true);
+      const [currentTime, setCurrentTime] = useState(0);
+      const [running, setRunning] = useState(false);
+      const timerRef = useRef(null);
+
+      // タイムライン計算
+      const events = useMemo(() => {
+        const list = [{ ms: 0, char: "A", actor: "main", label: 'main: print("A")' }];
+        for (let i = 1; i <= 3; i++) {
+          list.push({ ms: timeC * i, char: "C", actor: "m1", label: `m1: ${i}回目 "C"` });
+          list.push({ ms: timeD * i, char: "D", actor: "m2", label: `m2: ${i}回目 "D"` });
+        }
+        const maxThreadEnd = Math.max(timeC * 3, timeD * 3);
+        const bTime = useJoin ? maxThreadEnd + 2 : 1;
+        list.push({
+          ms: bTime,
+          char: "B",
+          actor: "main",
+          label: useJoin ? 'join完了後 → print("B")' : 'join無し → 即print("B")!',
+        });
+        list.sort((a, b) => a.ms - b.ms || (a.actor === "main" ? -1 : 1));
+        return { list, maxMs: Math.max(maxThreadEnd + 4, 20) };
+      }, [timeC, timeD, useJoin]);
+
+      const startSim = () => {
+        if (timerRef.current) clearInterval(timerRef.current);
+        setCurrentTime(0);
+        setRunning(true);
+        let t = 0;
+        timerRef.current = setInterval(() => {
+          t += 1;
+          setCurrentTime(t);
+          if (t >= events.maxMs) {
+            clearInterval(timerRef.current);
+            setRunning(false);
+          }
+        }, 45);
+      };
+
+      const reset2024 = () => {
+        if (timerRef.current) clearInterval(timerRef.current);
+        setRunning(false);
+        setTimeC(15);
+        setTimeD(8);
+        setUseJoin(true);
+        setCurrentTime(0);
+      };
+
+      useEffect(() => {
+        return () => {
+          if (timerRef.current) clearInterval(timerRef.current);
+        };
+      }, []);
+
+      const visibleEvents = currentTime === 0 && !running
+        ? events.list
+        : events.list.filter((e) => e.ms <= currentTime);
+
+      const outputString = visibleEvents.map((e) => e.char).join("");
+
+      return (
+        <div className="my-5 p-4 rounded-3xl bg-white/80 border border-indigo-200/80 shadow-sm">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-indigo-500 text-white flex items-center justify-center">
+                <Icons.Cpu className="w-4 h-4" />
+              </span>
+              <div>
+                <div className="text-[11px] font-bold text-indigo-600">ミニ・シミュレーター①</div>
+                <h4 className="text-sm font-black tracking-tight text-slate-800">
+                  マルチスレッド実行タイムライン
+                </h4>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={reset2024}
+              className="text-xs px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 active:scale-95 transition"
+            >
+              2024過去問設定
+            </button>
+          </div>
+
+          <p className="text-xs text-slate-600 mb-3">
+            スリープ時間と`join()`をいじって、出力文字列がどう変わるか体感しよう！
+          </p>
+
+          {/* コントロール */}
+          <div className="space-y-3 mb-4 bg-slate-50/90 p-3 rounded-2xl border border-slate-200/60">
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1">
+                <span className="text-indigo-700">m1 ("C"を3回) sleep時間</span>
+                <span className="font-mono bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-lg">{timeC} ms</span>
+              </div>
+              <input
+                type="range" min="4" max="25" value={timeC}
+                onChange={(e) => { setTimeC(Number(e.target.value)); setCurrentTime(0); setRunning(false); }}
+                className="w-full"
+              />
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-bold mb-1">
+                <span className="text-pink-600">m2 ("D"を3回) sleep時間</span>
+                <span className="font-mono bg-pink-100 text-pink-800 px-2 py-0.5 rounded-lg">{timeD} ms</span>
+              </div>
+              <input
+                type="range" min="4" max="25" value={timeD}
+                onChange={(e) => { setTimeD(Number(e.target.value)); setCurrentTime(0); setRunning(false); }}
+                className="w-full"
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-xs font-bold text-slate-700">
+                `m1.join(); m2.join();`（合流待ち）
+              </span>
+              <button
+                type="button"
+                onClick={() => { setUseJoin(!useJoin); setCurrentTime(0); setRunning(false); }}
+                className={`px-3 py-1 rounded-full text-xs font-bold transition ${
+                  useJoin ? "bg-emerald-500 text-white shadow-sm" : "bg-rose-500 text-white shadow-sm"
+                }`}
+              >
+                {useJoin ? "ON（終了を待つ）" : "OFF（待たずにB）"}
+              </button>
+            </div>
+          </div>
+
+          {/* タイムライン可視化 */}
+          <div className="space-y-2 mb-3">
+            {[
+              { id: "main", label: "main", color: "bg-slate-700", track: "bg-slate-200/70" },
+              { id: "m1", label: 'm1("C")', color: "bg-indigo-500", track: "bg-indigo-100/80" },
+              { id: "m2", label: 'm2("D")', color: "bg-pink-500", track: "bg-pink-100/80" },
+            ].map((lane) => (
+              <div key={lane.id} className="flex items-center gap-2">
+                <span className="w-14 text-[11px] font-mono font-bold text-slate-600 flex-shrink-0">{lane.label}</span>
+                <div className={`relative flex-1 h-7 rounded-xl ${lane.track} overflow-hidden`}>
+                  {running && (
+                    <div
+                      className="absolute top-0 bottom-0 w-0.5 bg-amber-500 z-10 transition-all"
+                      style={{ left: `${Math.min((currentTime / events.maxMs) * 100, 100)}%` }}
+                    />
+                  )}
+                  {events.list
+                    .filter((e) => e.actor === lane.id)
+                    .map((ev, i) => {
+                      const pct = Math.min((ev.ms / events.maxMs) * 90 + 4, 94);
+                      const reached = currentTime === 0 && !running ? true : ev.ms <= currentTime;
+                      return (
+                        <div
+                          key={i}
+                          style={{ left: `${pct}%` }}
+                          className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full text-[10px] font-black text-white flex items-center justify-center shadow transition-all ${
+                            lane.color
+                          } ${reached ? "scale-100 opacity-100" : "scale-50 opacity-25"}`}
+                          title={`${ev.ms}ms: ${ev.char}`}
+                        >
+                          {ev.char}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 出力結果コンソール */}
+          <div className="p-3 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-sm flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span className="text-[10px] text-slate-400 block">実行結果（System.out.print）</span>
+              <span className="text-lg font-bold tracking-widest">{outputString || "..."}</span>
+            </div>
+            <button
+              type="button"
+              onClick={startSim}
+              className="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-sans font-bold flex items-center gap-1.5 active:scale-95 transition"
+            >
+              <Icons.Play className="w-3.5 h-3.5" />
+              {running ? "再生中..." : "アニメーション再生"}
+            </button>
+          </div>
+          <div className="text-[11px] text-slate-600 leading-relaxed">
+            発生順：{events.list.map((e, i) => (
+              <span key={i} className="inline-block mr-1.5 font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
+                {e.ms}ms:{e.char}
+              </span>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    /* ============================================================
+       6. ミニ・シミュレーター②：メモリ参照 & equals() vs == ビジュアライザー
+       ============================================================ */
+    const ReferenceSimulator = () => {
+      const [step, setStep] = useState(0);
+
+      const states = [
+        {
+          code: "Car car1 = new Car(1234);\nCar car2 = new Car(); // this(1234)",
+          desc: "ロッカーA(番地#01)とロッカーB(番地#02)を別々に作成！中身は同じ1234だけど、実体は別の2台。",
+          objA: { id: "#01", num: 1234 },
+          objB: { id: "#02", num: 1234 },
+          car1To: "A",
+          car2To: "B",
+          car3To: null,
+        },
+        {
+          code: "Car car3 = car1; // 鍵の合鍵を作る！",
+          desc: "car3にcar1を代入すると、新しい車は作られず、car1と全く同じロッカー#01の合鍵を受け取る！",
+          objA: { id: "#01", num: 1234 },
+          objB: { id: "#02", num: 1234 },
+          car1To: "A",
+          car2To: "B",
+          car3To: "A",
+        },
+        {
+          code: "car3.setNum(5678); // 合鍵から中身を変更！",
+          desc: "car3で番号を5678に変えると、同じ#01を指しているcar1の番号も自動的に5678に変わる！",
+          objA: { id: "#01", num: 5678 },
+          objB: { id: "#02", num: 1234 },
+          car1To: "A",
+          car2To: "B",
+          car3To: "A",
+        },
+      ];
+
+      const s = states[step];
+      const eq12 = s.car1To === s.car2To;
+      const val12 = (s.car1To === "A" ? s.objA.num : s.objB.num) === (s.car2To === "A" ? s.objA.num : s.objB.num);
+      const eq13 = s.car3To ? s.car1To === s.car3To : null;
+      const val13 = s.car3To
+        ? (s.car1To === "A" ? s.objA.num : s.objB.num) === (s.car3To === "A" ? s.objA.num : s.objB.num)
+        : null;
+
+      return (
+        <div className="my-5 p-4 rounded-3xl bg-white/80 border border-sky-200/80 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center">
+              <Icons.Link2 className="w-4 h-4" />
+            </span>
+            <div>
+              <div className="text-[11px] font-bold text-sky-600">ミニ・シミュレーター②</div>
+              <h4 className="text-sm font-black tracking-tight text-slate-800">
+                参照型メモリ＆equals()比較ラボ
+              </h4>
+            </div>
+          </div>
+
+          {/* ステップ切替ボタン */}
+          <div className="grid grid-cols-3 gap-1.5 mb-3">
+            {["① 2台生成", "② car3=car1", "③ setNum(5678)"].map((label, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setStep(idx)}
+                className={`py-2 px-2 rounded-xl text-xs font-bold transition active:scale-95 ${
+                  step === idx
+                    ? "bg-sky-500 text-white shadow"
+                    : "bg-sky-50 text-sky-700 hover:bg-sky-100"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <pre className="p-2.5 rounded-xl bg-slate-900 text-sky-200 text-xs overflow-x-auto mb-3">{s.code}</pre>
+
+          {/* メモリ図SVG */}
+          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 mb-3">
+            <div className="grid grid-cols-2 gap-3 items-center">
+              <div className="space-y-2">
+                <div className="text-[10px] font-bold text-slate-400 uppercase">変数（ロッカーの鍵）</div>
+                <div className="px-2.5 py-1.5 rounded-xl bg-indigo-100 text-indigo-800 text-xs font-mono font-bold flex justify-between">
+                  <span>car1</span><span>→ #01</span>
+                </div>
+                <div className="px-2.5 py-1.5 rounded-xl bg-purple-100 text-purple-800 text-xs font-mono font-bold flex justify-between">
+                  <span>car2</span><span>→ #02</span>
+                </div>
+                <div className={`px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold flex justify-between transition ${
+                  s.car3To ? "bg-amber-100 text-amber-900 ring-2 ring-amber-400" : "bg-slate-200/60 text-slate-400"
+                }`}>
+                  <span>car3</span><span>{s.car3To ? "→ #01 (合鍵!)" : "未作成"}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[10px] font-bold text-slate-400 uppercase">ヒープ（実体オブジェクト）</div>
+                <div className={`p-2.5 rounded-xl border-2 transition ${
+                  step === 2 ? "bg-amber-50 border-amber-400" : "bg-white border-indigo-300"
+                }`}>
+                  <div className="text-[10px] font-mono text-indigo-600 font-bold">番地 #01 (Car)</div>
+                  <div className="text-sm font-mono font-black text-slate-800">num = {s.objA.num}</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-white border-2 border-purple-300">
+                  <div className="text-[10px] font-mono text-purple-600 font-bold">番地 #02 (Car)</div>
+                  <div className="text-sm font-mono font-black text-slate-800">num = {s.objB.num}</div>
+                </div>
+              </div>
+            </div>
+            <p className="mt-2.5 text-xs text-slate-700 font-medium">{s.desc}</p>
+          </div>
+
+          {/* リアルタイム判定表 */}
+          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div className="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+              <span className="truncate mr-1">car1.equals(car2)</span>
+              <span className={`px-2 py-0.5 rounded-lg font-bold ${eq12 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                {String(eq12)}
+              </span>
+            </div>
+            <div className="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+              <span className="truncate mr-1">num1 == num2</span>
+              <span className={`px-2 py-0.5 rounded-lg font-bold ${val12 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                {String(val12)}
+              </span>
+            </div>
+            <div className="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+              <span className="truncate mr-1">car1.equals(car3)</span>
+              <span className={`px-2 py-0.5 rounded-lg font-bold ${
+                eq13 === null ? "bg-slate-100 text-slate-400" : eq13 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+              }`}>
+                {eq13 === null ? "-" : String(eq13)}
+              </span>
+            </div>
+            <div className="p-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between">
+              <span className="truncate mr-1">num1 == num3</span>
+              <span className={`px-2 py-0.5 rounded-lg font-bold ${
+                val13 === null ? "bg-slate-100 text-slate-400" : val13 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+              }`}>
+                {val13 === null ? "-" : String(val13)}
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* ============================================================
+       7. ミニ・シミュレーター③：UML関係線＆可視性ビルダー
+       ============================================================ */
+    const UmlSimulator = () => {
+      const [relation, setRelation] = useState("generalization");
+      const [vis, setVis] = useState("private");
+
+      const visMap = {
+        public: { sym: "+", desc: "どのクラスからもアクセスOK（公開）" },
+        private: { sym: "-", desc: "自分のクラス内だけアクセスOK（非公開）" },
+        protected: { sym: "#", desc: "同じパッケージ＆サブクラスからOK" },
+        package: { sym: "~", desc: "修飾子なし（同じパッケージ内だけOK）" },
+      };
+
+      const relMap = {
+        generalization: {
+          title: "汎化（継承）",
+          arrow: "generalization",
+          left: "Poodle",
+          right: "Dog",
+          multL: "",
+          multR: "",
+          code: "class Poodle extends Dog { ... }",
+          note: "白抜きの三角矢印！子クラスから親クラスに向けて引くのが鉄則。",
+        },
+        realization: {
+          title: "実現（実装）",
+          arrow: "realization",
+          left: "MyListener",
+          right: "«interface»\nActionListener",
+          multL: "",
+          multR: "",
+          code: "class MyListener implements ActionListener { ... }",
+          note: "破線＋白抜き三角！インターフェースを実装する関係。",
+        },
+        aggregation: {
+          title: "集約（持つ）",
+          arrow: "aggregation",
+          left: "DogHolder",
+          right: "Dog",
+          multL: "1",
+          multR: "1",
+          code: "class DogHolder {\n  private Dog dog;\n}",
+          note: "白抜きひし形◇！フィールドとして別クラスのオブジェクトを持つ関係（2024過去問出題！）。",
+        },
+        multiplicity: {
+          title: "集約＋多重度",
+          arrow: "aggregation",
+          left: "Club",
+          right: "Member",
+          multL: "1",
+          multR: "0..*",
+          code: "class Club {\n  ArrayList<Member> list = new ArrayList<>();\n}",
+          note: "ArrayListは0個以上追加できるので多重度は「0..*」！配列 new X[3] なら「3」。",
+        },
+        composition: {
+          title: "コンポジション",
+          arrow: "composition",
+          left: "Human",
+          right: "Heart",
+          multL: "1",
+          multR: "1",
+          code: "// 親が消えると部品も同時に消滅する強い所有",
+          note: "黒塗りひし形◆！全体と部品の運命が完全に一体（強い集約）。",
+        },
+      };
+
+      const r = relMap[relation];
+      const v = visMap[vis];
+
+      return (
+        <div className="my-5 p-4 rounded-3xl bg-white/80 border border-purple-200/80 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="w-8 h-8 rounded-xl bg-purple-500 text-white flex items-center justify-center">
+              <Icons.GitBranch className="w-4 h-4" />
+            </span>
+            <div>
+              <div className="text-[11px] font-bold text-purple-600">ミニ・シミュレーター③</div>
+              <h4 className="text-sm font-black tracking-tight text-slate-800">
+                UML矢印＆可視性リアルタイム変換
+              </h4>
+            </div>
+          </div>
+
+          {/* 関係選択 */}
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            {Object.entries(relMap).map(([key, item]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setRelation(key)}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 ${
+                  relation === key
+                    ? "bg-purple-600 text-white shadow"
+                    : "bg-purple-50 text-purple-700 hover:bg-purple-100"
+                }`}
+              >
+                {item.title}
+              </button>
+            ))}
+          </div>
+
+          {/* UMLプレビュー */}
+          <div className="p-3 rounded-2xl bg-white border border-purple-100 flex items-center justify-center gap-2 mb-3 overflow-x-auto">
+            <div className="border-2 border-slate-700 rounded-lg min-w-[92px] text-center bg-indigo-50/40">
+              <div className="px-2 py-1 text-xs font-black border-b border-slate-700">{r.left}</div>
+              <div className="px-2 py-1 text-[10px] font-mono text-slate-600">{v.sym} field : int</div>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="flex justify-between w-full text-[10px] font-mono font-bold text-purple-700 px-1">
+                <span>{r.multL}</span>
+                <span>{r.multR}</span>
+              </div>
+              <UmlArrowSvg type={r.arrow} />
+            </div>
+            <div className="border-2 border-slate-700 rounded-lg min-w-[92px] text-center bg-sky-50/40">
+              <div className="px-2 py-1 text-[11px] font-black border-b border-slate-700 whitespace-pre-line leading-tight">
+                {r.right}
+              </div>
+              <div className="px-2 py-1 text-[10px] font-mono text-slate-600">+ run() : void</div>
+            </div>
+          </div>
+
+          <pre className="p-2.5 rounded-xl bg-slate-900 text-purple-200 text-xs overflow-x-auto mb-2">{r.code}</pre>
+          <p className="text-xs text-slate-700 mb-3">{r.note}</p>
+
+          {/* 可視性シミュレーター */}
+          <div className="pt-3 border-t border-purple-100">
+            <div className="text-[11px] font-bold text-slate-500 mb-1.5">可視性（アクセス修飾子）をタップして記号を確認：</div>
+            <div className="grid grid-cols-4 gap-1.5 mb-2">
+              {Object.entries(visMap).map(([k, info]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setVis(k)}
+                  className={`py-1.5 rounded-xl text-xs font-mono font-bold transition ${
+                    vis === k ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  {info.sym} {k === "package" ? "なし" : k}
+                </button>
+              ))}
+            </div>
+            <div className="text-xs font-bold text-indigo-700 bg-indigo-50/80 px-3 py-2 rounded-xl">
+              記号「<span className="font-mono text-base mx-1">{v.sym}</span>」→ {v.desc}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    /* ============================================================
+       8. 復習モード用コンテンツ（全頻出分野＋身近な例え＋TipBox＋シミュレーター）
+       ============================================================ */
+    const REVIEW_CHAPTERS = [
+      {
+        id: "inheritance",
+        title: "継承・super・多態性",
+        subtitle: "2024過去問 問題1(1)(2)・問題2(1)で大量出題！",
+        badge: "超頻出 ★5",
+        badgeColor: "bg-rose-100 text-rose-700",
+        icon: "Layers",
+        analogyTitle: "文化祭の「基本の屋台」をパワーアップさせる！",
+        analogyText:
+          "文化祭で【継承|けいしょう】（`extends`）を使うのは、先輩から受け継いだ==基本の屋台セット（親クラス `Car`）==に、自分たちのクラスだけの==タピオカ製造機（`boost`）==を後から載せて『特製屋台（子クラス `RacingCar`）』を作るのと同じ！ゼロから机や看板を作り直さなくて済むんだよ。",
+        points: [
+          {
+            heading: "コンストラクタの自動呼び出しと super()",
+            body: "子クラスを`new`すると、まず最初に==親クラスのコンストラクタが必ず実行==される！明示的に`super(n, g);`と書けば引数ありの親コンストラクタを、何も書かなければ引数なしの`super();`が自動実行されるよ。",
+          },
+          {
+            heading: "オーバーロード vs オーバーライド",
+            body: "【オーバーロード|おーばーろーど】は同じクラス内で==引数の数や型が違う同名メソッド==を作ること（例：`newShow()`と`newShow(double b)`）。【オーバーライド|おーばーらいど】は子クラスで==親と全く同じ名前・引数のメソッドを上書き==すること！",
+          },
+          {
+            heading: "多態性（ポリモーフィズム）の魔法",
+            body: "`Car car2 = new RacingCar(...);`のように、==親クラス型の変数に子クラスのインスタンスを入れる==のが【多態性|たたいせい】！この状態で`car2.newShow()`を呼ぶと、実行時は==中身（`RacingCar`）のメソッドが動く==よ。",
+          },
+        ],
+        tips: [
+          {
+            title: "2024過去問1(1)の罠！Sample1のフィールドに騙されるな",
+            content:
+              "`public class Sample1`の中に`int num = 456; double gas = 40.0;`と書いてあっても、それは`Sample1`の持ち物！`new RacingCar()`は`Car`のコンストラクタで`num = 123, gas = 20.0`に初期化されるから、==456は一切使われないフェイク==だよ！",
+          },
+          {
+            title: "System.out.println(rcar) でなぜ文字列が出るの？",
+            content:
+              "オブジェクトをそのまま`println`に渡すと、Javaが自動的に`toString()`メソッドを呼び出すルールがあるんだ。だから`RacingCar`で`toString()`を【オーバーライド|おーばーらいど】しておくと、見やすい文字が出力されるよ！",
+          },
+        ],
+        simulator: null,
+      },
+      {
+        id: "reference",
+        title: "参照型・equals・instanceof",
+        subtitle: "2024過去問 問題3(1)(2)の定番ひっかけゾーン",
+        badge: "超頻出 ★5",
+        badgeColor: "bg-rose-100 text-rose-700",
+        icon: "Link2",
+        analogyTitle: "部活の「ロッカーの鍵」と「大会出場ライセンス」",
+        analogyText:
+          "`Car car1`という変数は車そのものではなく、==部室のロッカーを開ける『鍵（住所メモ）』==なんだ！`car3 = car1`は『合鍵をコピーしただけ』だから、`car3`から中身を書き換えると`car1`で開けた時も中身が変わっているよ。また、`interface`は==「大会出場資格（ライセンス）」==。親が持ってなくても、子が取得していれば孫（`class C extends B`）もその資格を引き継ぐんだ！",
+        points: [
+          {
+            heading: "自作クラスの equals() は「同じロッカーか？」を見る",
+            body: "`String`クラスは特別に『文字の中身』を比べるよう改造されているけど、==自分で作った`Car`クラスの`equals()`（未オーバーライド）は`==`と同じで「参照先（同じ実体か）」を比較==する！だから別々に`new`した`car1`と`car2`は、中身が同じ1234でも`car1.equals(car2)`は==`false`==になるよ！",
+          },
+          {
+            heading: "プリミティブ型（int等）の == は「値そのもの」を比較",
+            body: "`car1.getNum() == car2.getNum()`は`int`同士の比較だから、ロッカーが別でも数字が同じ1234なら==`true`==！",
+          },
+          {
+            heading: "instanceof は「変数の型」ではなく「newした実体」を見る",
+            body: "`A queen = new C(...);`のとき、見た目の型は`A`でも、==中身の実体は`C`（`HINA`を実装した`B`の子クラス）==だから、`queen instanceof HINA`は==`true`==になる！",
+          },
+        ],
+        tips: [
+          {
+            title: "this(1234); って何をしているの？",
+            content:
+              "2024過去問3(1)の`public Car() { this(1234); }`は、==同じクラス内の別コンストラクタ `Car(int n)` を呼び出す==書き方！`super()`は親、`this()`は自分のクラスの別コンストラクタと覚えよう。",
+          },
+        ],
+        simulator: "reference",
+      },
+      {
+        id: "thread",
+        title: "マルチスレッド＆排他制御",
+        subtitle: "2024過去問 問題1(3)＋第10回synchronized完全対策",
+        badge: "超頻出 ★5",
+        badgeColor: "bg-indigo-100 text-indigo-700",
+        icon: "Cpu",
+        analogyTitle: "文化祭キッチンの同時調理と、1台だけのレジ争奪戦",
+        analogyText:
+          "【マルチスレッド|まるちすれっど】は、文化祭で『焼きそば担当（m1）』と『フランクフルト担当（m2）』が==同時に別々の作業を進める==こと！`start()`で調理開始、`sleep()`は焼き待ち時間、`join()`は「2人が終わるまで店じまい（B）を待つ」合図だよ。そして2人が同時に1つの売上ノートに書き込むと計算がグチャグチャになるのを防ぐカギ掛けが==`synchronized`（【排他制御|はいたせいぎょ】）==なんだ！",
+        points: [
+          {
+            heading: "start() と run() の決定的な違い",
+            body: "新しいスレッドを立ち上げて並行実行するには必ず==`start()`==を呼ぶ！直接`run()`を呼んでしまうと、ただの普通のメソッド呼び出しになり同時実行されないよ。",
+          },
+          {
+            heading: "タイムラインを数直線で描けば100%解ける！",
+            body: "2024過去問1(3)では`m1(15ms, C)`と`m2(8ms, D)`が同時スタート。`main`はすぐ`A`を出し、あとは8ms(D)→15ms(C)→16ms(D)→24ms(D)→30ms(C)→45ms(C)の順に並び、両方`join()`で終わった後に`B`！つまり==`ADCDDCCB`==になるよ。",
+          },
+          {
+            heading: "予想問題で狙われる synchronized（排他制御）",
+            body: "複数スレッドが同じ変数を更新すると矛盾が起きる。メソッド宣言に`public synchronized void add(...)`または`synchronized(this){ ... }`を付けると、==1つのスレッドが処理中は他のスレッドを待機==させられる！",
+          },
+        ],
+        tips: [
+          {
+            title: "sleep() や join() にはなぜ try-catch が必須なの？",
+            content:
+              "待機中に別のスレッドから割り込み（`InterruptedException`）が起きる可能性がある【チェック例外|ちぇっくれいがい】だから、`try { ... } catch (InterruptedException e) {}`で囲まないとコンパイルエラーになるよ！",
+          },
+        ],
+        simulator: "thread",
+      },
+      {
+        id: "gui",
+        title: "Swing GUIとイベント処理",
+        subtitle: "2024過去問 問題2(2)＋第12回GUI復習",
+        badge: "頻出 ★4",
+        badgeColor: "bg-sky-100 text-sky-700",
+        icon: "Monitor",
+        analogyTitle: "教室の黒板（JFrame）、模造紙（JPanel）、受付係（Listener）",
+        analogyText:
+          "JavaのSwing画面作りは文化祭の掲示板と同じ！土台となる窓枠が==`JFrame`（黒板）==、その上に貼る部品まとめシートが==`JPanel`（模造紙）==、文字やボタンが`JLabel`・`JButton`だよ。そして「ボタンが押された瞬間に反応する受付係」が==`ActionListener`（【インターフェース|いんたーふぇーす】）==なんだ。",
+        points: [
+          {
+            heading: "黄金の4点セットをそのまま覚えよう",
+            body: "①パネルは`extends JPanel`、②ウィンドウは`extends JFrame`、③イベント受付係は`implements ActionListener`、④ボタンへの登録は`button.addActionListener(new MyListener());`！2024過去問2(2)の空欄4つはまさにこの4点だったよ！",
+          },
+          {
+            heading: "ウィンドウ表示のお決まり手順",
+            body: "`setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)`で×ボタン終了設定 → `setContentPane(new RandPanel())`でパネルを貼る → `pack()`でサイズ自動調整 → `setVisible(true)`で画面に表示！",
+          },
+          {
+            heading: "イベント処理のメソッド名",
+            body: "`ActionListener`を【実装|じっそう】するとき、必ず書くメソッドは==`public void actionPerformed(ActionEvent e)`==！ここで`label.setText(...)`を使って表示文字を書き換えるよ。",
+          },
+        ],
+        tips: [
+          {
+            title: "import java.awt.event.*; を忘れない！",
+            content:
+              "`JFrame`や`JButton`は`javax.swing.*`に入っているけど、`ActionListener`や`ActionEvent`などのイベント関係は==`java.awt.event.*`==に入っているよ。両方インポートが必要な点に注意！",
+          },
+        ],
+        simulator: null,
+      },
+      {
+        id: "uml",
+        title: "UMLクラス図・多重度・シーケンス図",
+        subtitle: "2024過去問 問題4＋第12回UML徹底攻略",
+        badge: "超頻出 ★5",
+        badgeColor: "bg-purple-100 text-purple-700",
+        icon: "GitBranch",
+        analogyTitle: "部活の「組織図（クラス図）」と「当日の進行表（シーケンス図）」",
+        analogyText:
+          "【UML|ゆーえむえる】はプログラムの設計図！クラス図は『どんな部員（属性）がいて、何ができるか（操作）、誰が誰の上下関係か』を表す==部活の組織図==。一方、シーケンス図は『本番で誰から誰へ順番に連絡が飛ぶか』を上から下に描いた==文化祭のタイムスケジュール==だよ。",
+        points: [
+          {
+            heading: "クラス図の書き方ルール（3段ボックス）",
+            body: "上段＝クラス名、中段＝【属性|ぞくせい】（フィールド：`可視性 名前 : 型`）、下段＝【操作|そうさ】（メソッド：`可視性 名前(引数) : 戻り値の型`）。Javaとは==名前と型の順番が逆==（`String name` → `name : String`）なので要注意！",
+          },
+          {
+            heading: "矢印の決定的な見分け方",
+            body: "①`extends`（継承／【汎化|はんか】）は==実線＋白抜き三角 `──▷`==、②`implements`（【実現|じつげん】）は==破線＋白抜き三角 `---▷`==、③フィールドに他クラスを持つ（【集約|しゅうやく】）は==白抜きひし形 `◇──>`==！",
+          },
+          {
+            heading: "多重度とシーケンス図の重要ポイント",
+            body: "配列`X[3]`なら【多重度|たじゅうど】は==`3`==、`ArrayList<X>`なら要素数0以上なので==`0..*`==、`1..*`は1以上、`0..1`は0または1。また、==【抽象クラス|ちゅうしょうくらす】はインスタンス化できないため、シーケンス図やコミュニケーション図には登場しない==！",
+          },
+        ],
+        tips: [
+          {
+            title: "可視性記号 4つを1秒で言えるように！",
+            content:
+              "`+` ＝ `public`（誰でもOK）、`-` ＝ `private`（自分だけ）、`#` ＝ `protected`（子クラスOK）、`~` ＝ パッケージプライベート（修飾子なし）。2024過去問4の`DogHolder`の`private Dog dog;`は `- dog : Dog` になるよ！",
+          },
+        ],
+        simulator: "uml",
+      },
+      {
+        id: "extra",
+        title: "未出題ジャンル：static・I/O・ネットワーク",
+        subtitle: "変化球対策！第6回・第12回の講義範囲を総まとめ",
+        badge: "変化球対策",
+        badgeColor: "bg-emerald-100 text-emerald-700",
+        icon: "Database",
+        analogyTitle: "部室の共用ホワイトボード（static）と図書貸出ノート（I/O）",
+        analogyText:
+          "`static`の付いた【クラス変数|くらすへんすう】は、部員個人のメモ帳（インスタンス変数）ではなく、==部室の壁に貼られた全員共用のホワイトボード==！誰でも`Car.sum`で見られるよ。ファイルの読み書きは『ノートを開いたら（`new FileReader`）使い終わったら必ず閉じる（`close()`）』のがマナー！",
+        points: [
+          {
+            heading: "staticメソッドからインスタンス変数は直接使えない！",
+            body: "`static`メソッド（【クラスメソッド|くらすめそっど】）はインスタンスを1個も作らなくても呼べるため、==個別のインスタンス変数や非staticメソッドに直接アクセスするとコンパイルエラー==になる！第6回の練習問題で出た超重要トラップだよ。",
+          },
+          {
+            heading: "ファイル入出力のストリーム組み合わせ",
+            body: "読み込み：`new BufferedReader(new FileReader(\"file.txt\"))`、書き込み：`new PrintWriter(new BufferedWriter(new FileWriter(\"file.txt\")))`。処理後は==メモリリーク防止のため必ず `close()` で解放==し、`throws IOException`等で例外処理を行う！",
+          },
+          {
+            heading: "ネットワーク通信（クライアント＆サーバー）",
+            body: "サーバー側は`ServerSocket`でポート番号を指定して`accept()`で接続待機、クライアント側は`Socket`でIPアドレス（自PCなら`localhost` / `127.0.0.1`）とポート番号を指定して接続するよ。",
+          },
+        ],
+        tips: [
+          {
+            title: "abstractクラスとinterfaceの違いが出たら？",
+            content:
+              "【抽象クラス|ちゅうしょうくらす】（`abstract class`）は普通のフィールドや実装済みメソッドも持てるが==単一継承（1つだけ`extends`）==。【インターフェース|いんたーふぇーす】（`interface`）は==複数同時実装（`implements A, B`）==ができるのが最大の強みだよ！",
+          },
+        ],
+        simulator: null,
+      },
+    ];
+
+    /* ============================================================
+       9. 過去問データ（2セット計22問：2024年度全問完全収録 ＋ 講義・定番過去問形式セット）
+       ============================================================ */
+    const PAST_EXAM_QUESTIONS = [
+      /* ---------- 2024年度 本試験 全問完全収録（12問） ---------- */
+      {
+        id: "p2024-1-1",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題1 (1)",
+        category: "継承・多態性",
+        question: "次のソースコードを実行した時の出力結果を解答せよ。",
+        code: `class Car {
+    int num;
+    double gas;
+    public Car() {
+        num = 123;
+        gas = 20.0;
+    }
+}
+class RacingCar extends Car {
+    public String toString() {
+        return "num = " + this.num + ", gas = " + this.gas;
+    }
+}
+public class Sample1 {
+    int num = 456;
+    double gas = 40.0;
+    public static void main(String[] args) {
+        RacingCar rcar = new RacingCar();
+        System.out.println(rcar);
+    }
+}`,
+        choices: [
+          { id: "a", text: "num = 123, gas = 20.0" },
+          { id: "b", text: "num = 456, gas = 40.0" },
+          { id: "c", text: "num = 0, gas = 0.0" },
+          { id: "d", text: "コンパイルエラーになる" },
+        ],
+        correctId: "a",
+        explanation:
+          "`new RacingCar()`を実行すると、暗黙的に親クラス`Car`の引数なしコンストラクタ`Car()`が呼ばれ、`num = 123`, `gas = 20.0`がセットされるよ！`Sample1`の`456, 40.0`は全く無関係な引っかけトラップ。そして`println(rcar)`は自動で==`toString()`を呼び出す==ため、`num = 123, gas = 20.0`が出力されるんだ！",
+      },
+      {
+        id: "p2024-1-2",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題1 (2)",
+        category: "継承・多態性",
+        question: "次のソースコードを実行した時の出力結果を解答せよ。",
+        code: `class Car {
+    int num = 789;
+    double gas = 40.0;
+    public Car() {
+        num = 123;
+        gas = 20.0;
+    }
+    public Car(int n, double g) {
+        num = n;
+        gas = g;
+    }
+}
+class RacingCar extends Car {
+    double boost;
+    public RacingCar(int n, double g, double b) {
+        super(n, g);
+        boost = b;
+    }
+    public String toString() {
+        return "num = " + this.num + ", gas = "
+             + this.gas + ", boost = " + this.boost;
+    }
+}
+public class Sample2 {
+    public static void main(String[] args) {
+        RacingCar rcar = new RacingCar(456, 10.0, 1.5);
+        System.out.println(rcar);
+    }
+}`,
+        choices: [
+          { id: "a", text: "num = 456, gas = 10.0, boost = 1.5" },
+          { id: "b", text: "num = 123, gas = 20.0, boost = 1.5" },
+          { id: "c", text: "num = 789, gas = 40.0, boost = 1.5" },
+          { id: "d", text: "num = 456, gas = 40.0, boost = 1.5" },
+        ],
+        correctId: "a",
+        explanation:
+          "`RacingCar(456, 10.0, 1.5)`の先頭で==`super(n, g);`==を呼んでいるので、親クラスの`Car(int n, double g)`が実行され、初期値の`789, 40.0`は`456, 10.0`に上書きされるよ！その後`boost = 1.5`が入り、`toString()`で`num = 456, gas = 10.0, boost = 1.5`が出力されるんだ。",
+      },
+      {
+        id: "p2024-1-3",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題1 (3)",
+        category: "スレッド",
+        question: "次のマルチスレッドのソースコードを実行した時の出力結果を解答せよ。",
+        code: `class MyThread extends Thread {
+    private int time;
+    private String message;
+    public MyThread(int i, String s) { time = i; message = s; }
+    public void run() {
+        for (int i = 0; i < 3; i++) {
+            try {
+                sleep(time);
+                System.out.print(message); // 改行なし
+            } catch (InterruptedException e) {}
+        }
+    }
+}
+public class Sample3 {
+    public static void main(String[] args) {
+        MyThread m1 = new MyThread(15, "C");
+        MyThread m2 = new MyThread(8, "D");
+        m1.start();
+        m2.start();
+        System.out.print("A"); // 改行なし
+        try { m1.join(); m2.join(); } catch (InterruptedException e) {}
+        System.out.print("B"); // 改行なし
+    }
+}`,
+        choices: [
+          { id: "a", text: "ADCDDCCB" },
+          { id: "b", text: "ACDDCCDB" },
+          { id: "c", text: "ABCCCDDD" },
+          { id: "d", text: "ADDDCCCB" },
+        ],
+        correctId: "a",
+        explanation:
+          "数直線で解こう！①0msで`main`が即`A`を出力。②`m2(D)`は8ms・16ms・24msに出力。③`m1(C)`は15ms・30ms・45msに出力。④時間順に並べると 0(A)→8(D)→15(C)→16(D)→24(D)→30(C)→45(C)！⑤最後に`join()`で両方終わるのを待ってから`B`を出すので、答えは==`ADCDDCCB`==！復習モードのシミュレーターでも試してみよう！",
+      },
+      {
+        id: "p2024-2-1a",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題2 (1) 空欄(a)(b)",
+        category: "継承・多態性",
+        question: "実行結果を得るために、空欄 (a) と (b) に入る適切な記述の組み合わせを選べ。",
+        code: `class Car {
+    int num; double gas;
+    public Car() { num = 123; gas = 20.0; }
+    public Car(int n, double g) { num = n; gas = g; }
+    public void newShow() {
+        System.out.println("ナンバーは" + num + ", ガソリンの量は" + gas);
+    }
+    public void newShow(double b) {
+        System.out.println("ナンバーは" + num + ", ガソリンの量は" + gas + ", ブースト能力は" + b);
+    }
+}
+class RacingCar [ (a) ] Car {
+    double boost;
+    public RacingCar(int n, double g, double b) { super(n, g); boost = b; }
+    public void newShow() {
+        [ (b) ].newShow(boost);
+    }
+}`,
+        choices: [
+          { id: "a", text: "(a) extends   (b) super" },
+          { id: "b", text: "(a) implements   (b) super" },
+          { id: "c", text: "(a) extends   (b) Car" },
+          { id: "d", text: "(a) extends   (b) this" },
+        ],
+        correctId: "a",
+        explanation:
+          "クラスを【継承|けいしょう】するので (a) は==`extends`==。また、`RacingCar`の`newShow()`の中から親クラス`Car`の`newShow(double b)`を呼び出すには、親を指すキーワード==`super`==を使って`super.newShow(boost);`と書くよ！（`Car.newShow`は`static`じゃないのでNG！）",
+      },
+      {
+        id: "p2024-2-1b",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題2 (1) 空欄(c)(d)(e)",
+        category: "継承・多態性",
+        question: "下の実行結果を得るために、main内の空欄 (c)(d)(e) に入る適切な組み合わせを選べ。",
+        code: `public class Sample4 {
+    public static void main(String[] args) {
+        Car car1 = new [ (c) ];
+        Car car2 = new [ (d) ];
+        Car car3 = new [ (e) ];
+        car1.newShow();
+        car2.newShow();
+        car3.newShow();
+    }
+}
+/* 《実行結果》
+ナンバーは456, ガソリンの量は10.0
+ナンバーは123, ガソリンの量は20.0, ブースト能力は2.0
+ナンバーは123, ガソリンの量は20.0
+*/`,
+        choices: [
+          { id: "a", text: "(c) Car(456, 10.0)  (d) RacingCar(123, 20.0, 2.0)  (e) Car()" },
+          { id: "b", text: "(c) Car(456, 10.0)  (d) Car(123, 20.0, 2.0)  (e) Car()" },
+          { id: "c", text: "(c) RacingCar(456, 10.0)  (d) RacingCar(123, 20.0, 2.0)  (e) Car()" },
+          { id: "d", text: "(c) Car()  (d) RacingCar(123, 20.0, 2.0)  (e) Car(456, 10.0)" },
+        ],
+        correctId: "a",
+        explanation:
+          "1行目は456と10.0なので`Car(456, 10.0)`。2行目はブースト能力2.0が出ているので、==【多態性|たたいせい】を使って `Car` 型変数に `new RacingCar(123, 20.0, 2.0)` を代入==する！3行目はデフォルト値123と20.0なので引数なしの`Car()`だよ！",
+      },
+      {
+        id: "p2024-2-2",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題2 (2)",
+        category: "GUI(Swing)",
+        question: "ボタンを押すと乱数が表示されるSwingアプリについて、空欄 (a)〜(d) に入る正しい組み合わせを選べ。",
+        code: `import java.awt.event.*;
+import javax.swing.*;
+
+class RandPanel [ (a) ] JPanel {
+    private JLabel label = new JLabel("ここに乱数が表示されます");
+    private JButton button = new JButton("乱数生成");
+    public RandPanel() {
+        setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
+        add(button); add(label);
+        button.addActionListener([ (b) ]);
+    }
+    class MyListener [ (c) ] ActionListener {
+        public void actionPerformed(ActionEvent e) {
+            label.setText(Double.toString(Math.random()));
+        }
+    }
+}
+public class RandPanelApp extends [ (d) ] {
+    public RandPanelApp() {
+        super("RandPanelFrame");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setContentPane(new RandPanel());
+        pack(); setVisible(true);
+    }
+}`,
+        choices: [
+          { id: "a", text: "(a) extends  (b) new MyListener()  (c) implements  (d) JFrame" },
+          { id: "b", text: "(a) implements  (b) MyListener  (c) extends  (d) JFrame" },
+          { id: "c", text: "(a) extends  (b) new ActionListener()  (c) implements  (d) JPanel" },
+          { id: "d", text: "(a) extends  (b) new MyListener()  (c) extends  (d) JWindow" },
+        ],
+        correctId: "a",
+        explanation:
+          "Swingの超鉄板パターン！①`JPanel`クラスを継承するので`(a) extends`、②ボタンにリスナーのインスタンスを登録するので`(b) new MyListener()`、③`ActionListener`は【インターフェース|いんたーふぇーす】なので`(c) implements`、④`setContentPane`や`pack()`を使うウィンドウ本体は`(d) JFrame`だよ！",
+      },
+      {
+        id: "p2024-3-1",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題3 (1)",
+        category: "参照・instanceof",
+        question: "次のコードを実行した時の1行目〜4行目の出力結果（true / false）の組み合わせを選べ。",
+        code: `class Car {
+    private int num;
+    public Car(int n) { num = n; }
+    public Car() { this(1234); }
+    public void setNum(int n) { num = n; }
+    public int getNum() { return num; }
+}
+class Sample5 {
+    public static void main(String[] args) {
+        Car car1 = new Car(1234);
+        Car car2 = new Car();
+        System.out.println(car1.equals(car2));             // 1行目
+        System.out.println(car1.getNum() == car2.getNum());// 2行目
+        Car car3 = car1;
+        car3 = car1;
+        car3.setNum(5678);
+        System.out.println(car1.equals(car3));             // 3行目
+        System.out.println(car1.getNum() == car3.getNum());// 4行目
+    }
+}`,
+        choices: [
+          { id: "a", text: "1: false,  2: true,  3: true,  4: true" },
+          { id: "b", text: "1: true,  2: true,  3: true,  4: true" },
+          { id: "c", text: "1: false,  2: true,  3: false,  4: false" },
+          { id: "d", text: "1: false,  2: false,  3: true,  4: true" },
+        ],
+        correctId: "a",
+        explanation:
+          "1行目：`Car`で`equals()`をオーバーライドしていないので==「同じオブジェクト（参照先）か」を比較==し、別々に`new`した`car1`と`car2`は==`false`==！\n2行目：`int`値1234同士の比較なので`true`。\n3・4行目：`car3 = car1`で同じオブジェクトの合鍵になったので、`car3.setNum(5678)`は`car1`も変える！よって両方とも==`true`==！",
+      },
+      {
+        id: "p2024-3-2",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題3 (2)",
+        category: "参照・instanceof",
+        question: "次のコードを実行した時の1行目〜3行目の出力結果（true / false）の組み合わせを選べ。",
+        code: `interface HINA { void write(String str, int age); }
+class A {
+    String name; int age;
+    public void write(String str, int age) { System.out.println(str + "\\t" + age); }
+    A(String name, int age) { this.name = name; this.age = age; }
+}
+class B extends A implements HINA {
+    public void write(String str, int age) { System.out.println(str + "\\t" + age); }
+    B(String str, int age) { super(str, age); }
+}
+class C extends B {
+    public void write(String str, int age) { System.out.println(str + "\\t" + age); }
+    C(String str, int age) { super(str, age); }
+}
+class Sample6 {
+    public static void main(String[] args) {
+        A tarou = new A("工学院太郎", 17);
+        B koga  = new B("コーガくん", 13);
+        A queen = new C("クイーンちゃん", 15);
+        System.out.println(tarou instanceof HINA); // 1行目
+        System.out.println(koga  instanceof HINA); // 2行目
+        System.out.println(queen instanceof HINA); // 3行目
+    }
+}`,
+        choices: [
+          { id: "a", text: "1: false,  2: true,  3: true" },
+          { id: "b", text: "1: false,  2: true,  3: false" },
+          { id: "c", text: "1: true,  2: true,  3: true" },
+          { id: "d", text: "1: false,  2: false,  3: true" },
+        ],
+        correctId: "a",
+        explanation:
+          "1行目：`tarou`の実体は`A`で、`HINA`を実装していないので`false`。\n2行目：`koga`は`B`で`implements HINA`しているので`true`。\n3行目（最大のワナ！）：変数`queen`の型は`A`だけど、`instanceof`は==実際に`new`された中身（`C`）を判定==する！`C`は`B`の子孫なので`HINA`も引き継いでおり、答えは==`true`==だよ！",
+      },
+      {
+        id: "p2024-4-1ab",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題4 (1) a・b",
+        category: "UML図",
+        question: "ソースコードを見て、UMLクラス図の DogHolder 内の空欄 a（属性）と b（操作）に入る記述を選べ（無い場合は「なし」）。",
+        show2024Uml: true,
+        code: `class DogHolder {
+    private Dog dog;
+}`,
+        choices: [
+          { id: "a", text: "a: - dog : Dog    /    b: なし" },
+          { id: "b", text: "a: + dog : Dog    /    b: なし" },
+          { id: "c", text: "a: - Dog : dog    /    b: + DogHolder()" },
+          { id: "d", text: "a: # dog : Dog    /    b: なし" },
+        ],
+        correctId: "a",
+        explanation:
+          "UMLの属性は==「可視性 変数名 : 型名」==の順！`private`はマイナス記号`-`なので、`- dog : Dog`になるよ。また`DogHolder`にはメソッドが定義されていないので b は==`なし`==！",
+      },
+      {
+        id: "p2024-4-1cd",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題4 (1) c〜f",
+        category: "UML図",
+        question: "ソースコードを見て、UMLクラス図の Dog（c, d）と Poodle（e, f）の属性・操作の記述として正しいものを選べ。",
+        show2024Uml: true,
+        code: `class Dog {
+    public String name;
+    public double weight;
+    public Dog() { name = "ポチ"; weight = 10.0; }
+    void bark() { System.out.println(name + "「ワン」"); }
+}
+class Poodle extends Dog {
+    private String name = "ribon";
+    public Poodle() { weight = 8.0; }
+    void bark() { System.out.println(name + "「キャン」"); }
+}`,
+        choices: [
+          { id: "a", text: "c: + name : String, + weight : double / e: - name : String / d,f: bark() : void" },
+          { id: "b", text: "c: - name : String, - weight : double / e: + name : String / d,f: + bark() : void" },
+          { id: "c", text: "c: + String : name, + double : weight / e: - String : name / d,f: void : bark()" },
+          { id: "d", text: "c: + name : String, + weight : double / e: なし / d,f: bark() : void" },
+        ],
+        correctId: "a",
+        explanation:
+          "`Dog`のフィールドはどちらも`public`なので`+ name : String`と`+ weight : double`。`Poodle`には`private String name`が再定義されているので e は`- name : String`！メソッド`bark()`は戻り値`void`なので`bark() : void`（修飾子なしのパッケージプライベートは`~`または省略）と書くよ！",
+      },
+      {
+        id: "p2024-4-2g",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題4 (2) 記号 g",
+        category: "UML図",
+        question: "DogHolder と Dog の間の赤い点線 g に入る適切なUML記号を選択しなさい。",
+        show2024Uml: true,
+        code: `class DogHolder {
+    private Dog dog;
+}`,
+        choices: [
+          { id: "a", text: "集約（白抜きひし形＋矢印）", uml: "aggregation" },
+          { id: "b", text: "コンポジション（黒塗りひし形＋矢印）", uml: "composition" },
+          { id: "c", text: "汎化（白抜き三角矢印）", uml: "generalization" },
+          { id: "d", text: "依存（破線矢印）", uml: "dependency" },
+        ],
+        correctId: "a",
+        explanation:
+          "`DogHolder`がフィールドとして`Dog`型のオブジェクトを持っている関係は==【集約|しゅうやく】（Aggregation）==！講義資料の`Car ◇──> Tire`と同じく、持つ側（全体）に==白抜きのひし形 `◇`==が付く記号を選べば正解だよ！",
+      },
+      {
+        id: "p2024-4-2h",
+        set: "2024",
+        setName: "2024年度 本試験",
+        qNum: "問題4 (2) 記号 h",
+        category: "UML図",
+        question: "Poodle から Dog へ向かう赤い点線 h に入る適切なUML記号を選択しなさい。",
+        show2024Uml: true,
+        code: `class Poodle extends Dog { ... }`,
+        choices: [
+          { id: "a", text: "汎化・継承（実線＋白抜き三角）", uml: "generalization", vertical: true },
+          { id: "b", text: "依存（破線矢印）", uml: "dependency", vertical: true },
+          { id: "c", text: "同期メッセージ（黒塗り三角）", uml: "solidTriangle", vertical: true },
+          { id: "d", text: "集約（白抜きひし形）", uml: "aggregation", vertical: true },
+        ],
+        correctId: "a",
+        explanation:
+          "`Poodle extends Dog`は【継承|けいしょう】関係！UMLでは==【汎化|はんか】と呼び、子クラスから親クラスに向けて実線＋白抜き三角 `──▷`==を引くよ！",
+      },
+
+      /* ---------- 過去問トレーニング②（講義スライド・定番過去問形式 10問） ---------- */
+      {
+        id: "pt-1",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 1",
+        category: "static・I/O・設計",
+        question: "第6回講義の練習問題より：次のプログラムでコンパイルエラーになる箇所とその理由として正しいものを選べ。",
+        code: `class A {
+    int a, b;
+    static int sum;
+    public static void calc() {
+        sum = a + b; // ★
+    }
+}`,
+        choices: [
+          { id: "a", text: "★の行。staticメソッド内からインスタンス変数 a, b を直接参照できないため" },
+          { id: "b", text: "★の行。static変数 sum はコンストラクタ以外で代入できないため" },
+          { id: "c", text: "int a, b; の行。private を付けないとエラーになるため" },
+          { id: "d", text: "エラーにはならず正常にコンパイルできる" },
+        ],
+        correctId: "a",
+        explanation:
+          "超重要ルール！`static`な【クラスメソッド|くらすめそっど】は、インスタンスを1個も作らずに`A.calc()`と呼べるんだ。だから==各インスタンスごとに存在する `a, b`（インスタンス変数）を直接使うことはできない==よ！",
+      },
+      {
+        id: "pt-2",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 2",
+        category: "static・I/O・設計",
+        question: "クラス変数 sum とクラスメソッド getSum() の呼び出し方として最も適切な記述はどれか。",
+        code: `class Car {
+    public static int sum = 0;
+    public static int getSum() { return sum; }
+}`,
+        choices: [
+          { id: "a", text: "Car.sum や Car.getSum() のように「クラス名.メンバー名」で呼び出す" },
+          { id: "b", text: "必ず new Car().getSum() のように毎回 new しないと使えない" },
+          { id: "c", text: "static.Car.sum のように先頭に static を付ける" },
+          { id: "d", text: "this.sum と書けば main メソッド内からも直接呼べる" },
+        ],
+        correctId: "a",
+        explanation:
+          "`static`は「部室共用のホワイトボード」だから、特定のオブジェクトではなく==クラス自体に紐づいている==よ！だから`Car.sum`や`Car.getSum()`のように`クラス名.変数名 / メソッド名`で呼び出すのが基本！",
+      },
+      {
+        id: "pt-3",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 3",
+        category: "スレッド",
+        question: "第10回講義より：複数スレッドが同じCompanyオブジェクトのadd()を同時実行した時、合計金額の計算矛盾を防ぐために最も適切なキーワードはどれか。",
+        code: `class Company {
+    private int sum = 0;
+    public [ 空欄 ] void add(int a) {
+        int tmp = sum;
+        tmp = tmp + a;
+        sum = tmp;
+    }
+}`,
+        choices: [
+          { id: "a", text: "synchronized" },
+          { id: "b", text: "static" },
+          { id: "c", text: "volatile" },
+          { id: "d", text: "abstract" },
+        ],
+        correctId: "a",
+        explanation:
+          "複数スレッドによる同時アクセスで値が壊れるのを防ぐ【排他制御|はいたせいぎょ】には==`synchronized`==を付ける！これにより、あるスレッドが`add()`を実行している間、他のスレッドは鍵が開くまで待機するようになるよ。",
+      },
+      {
+        id: "pt-4",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 4",
+        category: "UML図",
+        question: "第12回講義のUML多重度より：次のクラス Y と Z からクラス X へ向かう矢印に付ける【多重度|たじゅうど】の組み合わせとして正しいものを選べ。",
+        code: `class Y {
+    X[] arrayOfX = new X[3];
+}
+class Z {
+    ArrayList<X> arrayOfX = new ArrayList<X>();
+}`,
+        choices: [
+          { id: "a", text: "Y→X は「3」、Z→X は「0..*」" },
+          { id: "b", text: "Y→X は「0..3」、Z→X は「1..*」" },
+          { id: "c", text: "Y→X は「1」、Z→X は「0..1」" },
+          { id: "d", text: "Y→X は「3」、Z→X は「1」" },
+        ],
+        correctId: "a",
+        explanation:
+          "第12回スライドそのままの重要ポイント！固定長配列`new X[3]`は要素が3つなので多重度は==`3`==。可変長の`ArrayList<X>`は作成直後は0個で後から何個でも追加できるため、0以上を表す==`0..*`==になるよ！",
+      },
+      {
+        id: "pt-5",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 5",
+        category: "UML図",
+        question: "講義スライドの補足より：UMLのシーケンス図やコミュニケーション図において、【抽象クラス|ちゅうしょうくらす】はどのように扱われるか。",
+        code: `abstract class S { ... }
+class Sub extends S { ... }`,
+        choices: [
+          { id: "a", text: "具体化されたオブジェクト同士のやりとりを表す図なので、抽象クラスは登場しない" },
+          { id: "b", text: "必ず先頭のライフラインに斜体で配置しなければならない" },
+          { id: "c", text: "インターフェースと同じく破線の四角で必ず描く" },
+          { id: "d", text: "new S() のメッセージを受け取る側として描く" },
+        ],
+        correctId: "a",
+        explanation:
+          "講義スライドで赤字強調されていた重要知識！シーケンス図やコミュニケーション図は「実行時に生きているオブジェクト同士のやりとり」を描くもの。==抽象クラスは`new`で実体化できないため、図には登場しない==んだよ！",
+      },
+      {
+        id: "pt-6",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 6",
+        category: "static・I/O・設計",
+        question: "第6回講義のファイル入力より：次のコードで `br.close();` を必ず呼び出す主な理由として講義資料に記されているものはどれか。",
+        code: `BufferedReader br = new BufferedReader(new FileReader("dataFile.txt"));
+// 読み込み処理
+br.close();`,
+        choices: [
+          { id: "a", text: "メモリリークの可能性があるため、読み込み完了後にファイルを解放する" },
+          { id: "b", text: "close() を呼ばないとファイルの内容が消去されてしまうため" },
+          { id: "c", text: "Javaの文法上、close() が無いとコンパイルエラーになるため" },
+          { id: "d", text: "文字列を数値に変換するために必要なため" },
+        ],
+        correctId: "a",
+        explanation:
+          "第6回スライドの赤字ポイント！開いたファイル資源を閉じずに放置すると==メモリリーク（資源漏れ）==の原因になるため、使い終わったら必ず`br.close();`でファイルを解放するんだ！",
+      },
+      {
+        id: "pt-7",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 7",
+        category: "GUI(Swing)",
+        question: "第12回講義のSwing復習より：JFrameとJPanelの関係について正しい記述はどれか。",
+        code: null,
+        choices: [
+          { id: "a", text: "JFrameの中にJPanelを配置でき、JFrameに直接JLabelを配置することもできる" },
+          { id: "b", text: "JPanelの中にJFrameを複数入れて画面を分割する" },
+          { id: "c", text: "JFrameにはボタンやラベルは一切配置できない" },
+          { id: "d", text: "JPanelだけで独立したOSのウィンドウ枠を表示できる" },
+        ],
+        correctId: "a",
+        explanation:
+          "第12回の図解そのまま！`JFrame`（ウィンドウ枠＝黒板）の中に`JPanel`（模造紙）を`setContentPane`や`add`で配置でき、もちろん`JFrame`に直接`JLabel`を貼ることもできるよ！",
+      },
+      {
+        id: "pt-8",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 8",
+        category: "継承・多態性",
+        question: "次のコードで、サブクラス Sub のインスタンスを生成した時の出力結果を選べ。",
+        code: `class Super {
+    Super() { System.out.print("S1 "); }
+}
+class Sub extends Super {
+    Sub() { System.out.print("S2 "); }
+}
+public class Test {
+    public static void main(String[] args) {
+        new Sub();
+    }
+}`,
+        choices: [
+          { id: "a", text: "S1 S2" },
+          { id: "b", text: "S2 S1" },
+          { id: "c", text: "S2 のみ" },
+          { id: "d", text: "S1 のみ" },
+        ],
+        correctId: "a",
+        explanation:
+          "親が先、子が後！`Sub()`の先頭に`super();`が自動挿入されるため、まず親の`Super()`が動いて`S1 `を出し、そのあと子の`Sub()`が動いて`S2 `を出すよ！文化祭で『まず基本屋台を組み立ててから装飾を載せる』順番と同じだね。",
+      },
+      {
+        id: "pt-9",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 9",
+        category: "参照・instanceof",
+        question: "次のコードを実行した時の出力結果として正しいものを選べ。",
+        code: `String s1 = new String("Java");
+String s2 = new String("Java");
+System.out.println(s1 == s2);
+System.out.println(s1.equals(s2));`,
+        choices: [
+          { id: "a", text: "false と true" },
+          { id: "b", text: "true と true" },
+          { id: "c", text: "true と false" },
+          { id: "d", text: "false と false" },
+        ],
+        correctId: "a",
+        explanation:
+          "2024過去問3(1)の`Car`との対比で絶対覚えるべき問題！`String`クラスは==文字列の中身を比べるように `equals()` がオーバーライドされている==！だから別々に`new`しても、`s1 == s2`（参照比較）は`false`、`s1.equals(s2)`（中身比較）は==`true`==になるよ！",
+      },
+      {
+        id: "pt-10",
+        set: "training",
+        setName: "過去問トレーニング②",
+        qNum: "演習 10",
+        category: "GUI(Swing)",
+        question: "Swingでボタンのクリックイベントを処理するために実装するインターフェースと、インポートするパッケージの組み合わせはどれか。",
+        code: null,
+        choices: [
+          { id: "a", text: "ActionListener / java.awt.event.*" },
+          { id: "b", text: "ClickListener / javax.swing.event.*" },
+          { id: "c", text: "ActionEvent / java.util.*" },
+          { id: "d", text: "ButtonListener / java.awt.*" },
+        ],
+        correctId: "a",
+        explanation:
+          "ボタン操作を受け取るのは==`ActionListener`==、そしてパッケージは`javax.swing.*`ではなく==`java.awt.event.*`==！ここを混同させようとする選択肢に気をつけよう。",
+      },
+    ];
+
+    /* ============================================================
+       10. 予想問題データ（王道・例年通り 12問 ＋ 変化球・未出題ジャンル 12問 ＝ 計24問）
+       ============================================================ */
+    const PREDICTION_QUESTIONS = [
+      /* ========== A. 例年通り・王道傾向パターン（12問） ========== */
+      {
+        id: "pred-c1",
+        mode: "classic",
+        category: "継承・多態性",
+        qNum: "王道予想 1",
+        question: "【2024 問題1(1)型】次のソースコードを実行した時の出力結果を選べ。",
+        code: `class Drink {
+    String name;
+    int price;
+    public Drink() {
+        name = "Tea";
+        price = 150;
+    }
+}
+class CafeDrink extends Drink {
+    public String toString() {
+        return name + ":" + price;
+    }
+}
+public class Main {
+    String name = "Coffee";
+    int price = 300;
+    public static void main(String[] args) {
+        CafeDrink d = new CafeDrink();
+        System.out.println(d);
+    }
+}`,
+        choices: [
+          { id: "a", text: "Tea:150" },
+          { id: "b", text: "Coffee:300" },
+          { id: "c", text: "null:0" },
+          { id: "d", text: "Tea:300" },
+        ],
+        correctId: "a",
+        explanation:
+          "2024過去問1(1)の完全類題！`Main`クラスの`Coffee:300`はフェイク。`new CafeDrink()`で親`Drink()`のコンストラクタが呼ばれ、`toString()`が自動実行されて==`Tea:150`==になるよ！",
+      },
+      {
+        id: "pred-c2",
+        mode: "classic",
+        category: "継承・多態性",
+        qNum: "王道予想 2",
+        question: "【2024 問題1(2)型】次のコードを実行した時の出力結果を選べ（super呼び出しなしトラップに注意！）。",
+        code: `class Item {
+    int price = 500;
+    public Item() { price = 100; }
+    public Item(int p) { price = p; }
+}
+class Book extends Item {
+    int page;
+    public Book(int p, int pg) {
+        // super()の明示呼び出しなし！
+        page = pg;
+    }
+    public String toString() {
+        return "price=" + price + ", page=" + page;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Book(800, 200));
+    }
+}`,
+        choices: [
+          { id: "a", text: "price=100, page=200" },
+          { id: "b", text: "price=800, page=200" },
+          { id: "c", text: "price=500, page=200" },
+          { id: "d", text: "price=0, page=200" },
+        ],
+        correctId: "a",
+        explanation:
+          "超危険なワナ！`Book(int p, int pg)`の中で`super(p);`を書き忘れているため、Javaが自動的に==引数なしの `super();`（`Item()`）を呼び出す==んだ！よって`p=800`は使われず`price=100, page=200`が出力されるよ！",
+      },
+      {
+        id: "pred-c3",
+        mode: "classic",
+        category: "スレッド",
+        qNum: "王道予想 3",
+        question: "【2024 問題1(3)型】次のマルチスレッドプログラムの出力結果を選べ。",
+        code: `class Worker extends Thread {
+    int t; String msg;
+    Worker(int t, String msg) { this.t = t; this.msg = msg; }
+    public void run() {
+        for (int i = 0; i < 3; i++) {
+            try { sleep(t); System.out.print(msg); }
+            catch (InterruptedException e) {}
+        }
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Worker w1 = new Worker(10, "X");
+        Worker w2 = new Worker(6, "Y");
+        w1.start();
+        w2.start();
+        System.out.print("S");
+        try { w1.join(); w2.join(); } catch (InterruptedException e) {}
+        System.out.print("E");
+    }
+}`,
+        choices: [
+          { id: "a", text: "SYXYYXXE" },
+          { id: "b", text: "SYXYXYXE" },
+          { id: "c", text: "SXYXYXYE" },
+          { id: "d", text: "SYYYXXXE" },
+        ],
+        correctId: "a",
+        explanation:
+          "タイムラインで整理しよう！\n0ms: `S`\n6ms: `Y` (1回目)\n10ms: `X` (1回目)\n12ms: `Y` (2回目)\n18ms: `Y` (3回目)\n20ms: `X` (2回目)\n30ms: `X` (3回目)\n終了後: `E`\n繋げると==`SYXYYXXE`==！12msと18msでYが2連続出るのがポイントだよ！",
+      },
+      {
+        id: "pred-c4",
+        mode: "classic",
+        category: "スレッド",
+        qNum: "王道予想 4",
+        question: "【2024 問題1(3)応用】もし `m1.join(); m2.join();` を書いた直後ではなく、`m1.start()` の直後に `m1.join()` を書いたら出力はどう変わるか？",
+        code: `MyThread m1 = new MyThread(15, "C");
+MyThread m2 = new MyThread(8, "D");
+m1.start();
+try { m1.join(); } catch (InterruptedException e) {}
+m2.start();
+try { m2.join(); } catch (InterruptedException e) {}`,
+        choices: [
+          { id: "a", text: "CCCDDD（m1が3回全部終わってからm2が始まる）" },
+          { id: "b", text: "DCDDCC（同時並行なので順番は変わらない）" },
+          { id: "c", text: "DDDCCC（速いm2が先に全部終わる）" },
+          { id: "d", text: "何も出力されない" },
+        ],
+        correctId: "a",
+        explanation:
+          "`m1.start()`の直後に`m1.join()`すると、`m1`が完全に終わるまで次の行（`m2.start()`）に進まないんだ！つまり文化祭で『焼きそばを全部作り終えてからフランクフルトを焼き始める』状態になり、==`CCCDDD`==になるよ！",
+      },
+      {
+        id: "pred-c5",
+        mode: "classic",
+        category: "継承・多態性",
+        qNum: "王道予想 5",
+        question: "【2024 問題2(1)型】多態性を使った次のコードを実行した時の出力結果を選べ。",
+        code: `class Animal {
+    void speak() { System.out.print("... "); }
+}
+class Cat extends Animal {
+    void speak() { System.out.print("ニャー "); }
+}
+class Dog extends Animal {
+    void speak() { System.out.print("ワン "); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Animal[] list = { new Cat(), new Animal(), new Dog() };
+        for (Animal a : list) {
+            a.speak();
+        }
+    }
+}`,
+        choices: [
+          { id: "a", text: "ニャー ... ワン" },
+          { id: "b", text: "... ... ..." },
+          { id: "c", text: "ニャー ニャー ワン" },
+          { id: "d", text: "コンパイルエラーになる" },
+        ],
+        correctId: "a",
+        explanation:
+          "これぞ【多態性|たたいせい】の真骨頂！配列の型は親の`Animal[]`だけど、ループで`a.speak()`を呼ぶと、それぞれの==実体（`Cat`, `Animal`, `Dog`）でオーバーライドされたメソッド==が自動的に動くよ！",
+      },
+      {
+        id: "pred-c6",
+        mode: "classic",
+        category: "継承・多態性",
+        qNum: "王道予想 6",
+        question: "【2024 問題2(1)応用】サブクラスのオーバーライドメソッド内から、親クラスの同名メソッドを呼び出したい時の正しい記述はどれか。",
+        code: `class Base {
+    public void show() { System.out.println("Base"); }
+}
+class Sub extends Base {
+    public void show() {
+        // ここで親の show() を呼び出したい！
+        System.out.println("Sub");
+    }
+}`,
+        choices: [
+          { id: "a", text: "super.show();" },
+          { id: "b", text: "this.show();" },
+          { id: "c", text: "Base.show();" },
+          { id: "d", text: "parent.show();" },
+        ],
+        correctId: "a",
+        explanation:
+          "親クラスのメソッドを明示的に呼ぶには==`super.show();`==！もし`this.show();`と書いてしまうと自分自身を無限に呼び続けて`StackOverflowError`になってしまうよ！",
+      },
+      {
+        id: "pred-c7",
+        mode: "classic",
+        category: "GUI(Swing)",
+        qNum: "王道予想 7",
+        question: "【2024 問題2(2)型】ボタンが押されるたびにカウントを+1してラベルに表示するSwingコードの空欄 (a)(b) に入る組み合わせを選べ。",
+        code: `class CountPanel extends JPanel {
+    private int count = 0;
+    private JLabel label = new JLabel("0");
+    private JButton btn = new JButton("+1");
+    public CountPanel() {
+        add(btn); add(label);
+        btn.addActionListener(new CountListener());
+    }
+    class CountListener [ (a) ] ActionListener {
+        public void [ (b) ](ActionEvent e) {
+            count++;
+            label.setText(Integer.toString(count));
+        }
+    }
+}`,
+        choices: [
+          { id: "a", text: "(a) implements   (b) actionPerformed" },
+          { id: "b", text: "(a) extends   (b) actionPerformed" },
+          { id: "c", text: "(a) implements   (b) onClick" },
+          { id: "d", text: "(a) implements   (b) performAction" },
+        ],
+        correctId: "a",
+        explanation:
+          "`ActionListener`インターフェースの実装は==`implements`==、そしてオーバーライドすべき唯一のメソッド名は==`actionPerformed`==（スペルまで書けるようにしておこう！）だよ。",
+      },
+      {
+        id: "pred-c8",
+        mode: "classic",
+        category: "参照・instanceof",
+        qNum: "王道予想 8",
+        question: "【2024 問題3(1)型】次のコードの1行目〜3行目の出力結果の組み合わせを選べ。",
+        code: `class Box {
+    int v;
+    Box(int v) { this.v = v; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Box b1 = new Box(10);
+        Box b2 = b1;
+        Box b3 = new Box(10);
+        b2.v = 99;
+        System.out.println(b1.v);          // 1行目
+        System.out.println(b1.equals(b2)); // 2行目
+        System.out.println(b1.equals(b3)); // 3行目
+    }
+}`,
+        choices: [
+          { id: "a", text: "1: 99,  2: true,  3: false" },
+          { id: "b", text: "1: 10,  2: true,  3: false" },
+          { id: "c", text: "1: 99,  2: false,  3: true" },
+          { id: "d", text: "1: 10,  2: false,  3: true" },
+        ],
+        correctId: "a",
+        explanation:
+          "`b2 = b1`で同じ箱を指す合鍵になったため、`b2.v = 99`をすると`b1.v`も==`99`==！同じ実体なので`b1.equals(b2)`は`true`、別インスタンスの`b3`とは`false`になるよ！",
+      },
+      {
+        id: "pred-c9",
+        mode: "classic",
+        category: "参照・instanceof",
+        qNum: "王道予想 9",
+        question: "【2024 問題3(2)型】次のコードを実行した時の1行目〜3行目の出力結果を選べ。",
+        code: `interface Flyable {}
+class Bird {}
+class Eagle extends Bird implements Flyable {}
+class Penguin extends Bird {}
+
+public class Main {
+    public static void main(String[] args) {
+        Bird b1 = new Eagle();
+        Bird b2 = new Penguin();
+        System.out.println(b1 instanceof Flyable); // 1行目
+        System.out.println(b2 instanceof Flyable); // 2行目
+        System.out.println(b1 instanceof Bird);    // 3行目
+    }
+}`,
+        choices: [
+          { id: "a", text: "1: true,  2: false,  3: true" },
+          { id: "b", text: "1: false,  2: false,  3: true" },
+          { id: "c", text: "1: true,  2: true,  3: true" },
+          { id: "d", text: "1: true,  2: false,  3: false" },
+        ],
+        correctId: "a",
+        explanation:
+          "`b1`の変数型は`Bird`でも実体は`Eagle`！`Eagle`は`Flyable`を実装しかつ`Bird`を継承しているので1行目・3行目とも==`true`==！一方`b2`の実体は`Penguin`で`Flyable`を持たないので2行目は`false`だよ！",
+      },
+      {
+        id: "pred-c10",
+        mode: "classic",
+        category: "UML図",
+        qNum: "王道予想 10",
+        question: "【2024 問題4型】次のJavaコードのフィールド・メソッドをUMLクラス図で正しく表記したものはどれか。",
+        code: `class Student {
+    protected int id;
+    private String name;
+    public boolean isPass(int score) { return score >= 60; }
+}`,
+        choices: [
+          { id: "a", text: "# id : int / - name : String / + isPass(score : int) : boolean" },
+          { id: "b", text: "- id : int / # name : String / + boolean : isPass(int score)" },
+          { id: "c", text: "+ id : int / - name : String / # isPass(int) : boolean" },
+          { id: "d", text: "~ id : int / - name : String / + isPass(score : int) : void" },
+        ],
+        correctId: "a",
+        explanation:
+          "`protected`は==`#`==、`private`は==`-`==、`public`は==`+`==！そしてUMLではメソッドも引数もすべて「名前 : 型」の順（`isPass(score : int) : boolean`）で書くよ！",
+      },
+      {
+        id: "pred-c11",
+        mode: "classic",
+        category: "UML図",
+        qNum: "王道予想 11",
+        question: "【2024 問題4(2)型】次のコードにおけるクラス `Radio` とインターフェース `Switchable` の関係を表すUML矢印はどれか。",
+        code: `interface Switchable { void turnOn(); }
+class Radio implements Switchable {
+    public void turnOn() { ... }
+}`,
+        choices: [
+          { id: "a", text: "実現（破線＋白抜き三角）", uml: "realization" },
+          { id: "b", text: "汎化（実線＋白抜き三角）", uml: "generalization" },
+          { id: "c", text: "集約（白抜きひし形＋矢印）", uml: "aggregation" },
+          { id: "d", text: "コンポジション（黒塗りひし形＋矢印）", uml: "composition" },
+        ],
+        correctId: "a",
+        explanation:
+          "クラスの継承（`extends`）は実線＋白抜き三角、インターフェースの実装（`implements`）は==破線＋白抜き三角（【実現|じつげん】）==！この違いは超狙われやすいので確実に覚えよう！",
+      },
+      {
+        id: "pred-c12",
+        mode: "classic",
+        category: "継承・多態性",
+        qNum: "王道予想 12",
+        question: "【2024 問題1・2統合型】フィールドの隠蔽（シャドーイング）とメソッドのオーバーライドが混ざった時、次の出力結果はどうなるか？（2024問題4のDog/Poodleコードを実行した場合！）",
+        code: `class Dog {
+    public String name = "ポチ";
+    void bark() { System.out.println(name + "「ワン」"); }
+}
+class Poodle extends Dog {
+    private String name = "ribon";
+    void bark() { System.out.println(name + "「キャン」"); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Dog d = new Poodle();
+        d.bark();
+    }
+}`,
+        choices: [
+          { id: "a", text: "ribon「キャン」" },
+          { id: "b", text: "ポチ「キャン」" },
+          { id: "c", text: "ポチ「ワン」" },
+          { id: "d", text: "コンパイルエラーになる" },
+        ],
+        correctId: "a",
+        explanation:
+          "2024過去問4のコードを実際に動かしたらどうなるかという良問！`d`の実体は`Poodle`なので`Poodle`の`bark()`が呼ばれ、`Poodle`内の`name`は自分自身の`\"ribon\"`を参照するため==`ribon「キャン」`==が出力されるよ！",
+      },
+
+      /* ========== B. 変化球・未出題ジャンルパターン（12問） ========== */
+      {
+        id: "pred-w1",
+        mode: "wildcard",
+        category: "スレッド",
+        qNum: "変化球 1",
+        question: "【未出題：synchronizedブロック】メソッド全体ではなく、特定の処理ブロックだけ排他制御したい時の正しい書き方はどれか？",
+        code: `public void deposit(int money) {
+    // 前処理（同期不要）
+    [ 空欄 ] {
+        balance += money;
+    }
+}`,
+        choices: [
+          { id: "a", text: "synchronized (this)" },
+          { id: "b", text: "synchronized ()" },
+          { id: "c", text: "lock (this)" },
+          { id: "d", text: "thread.sync(this)" },
+        ],
+        correctId: "a",
+        explanation:
+          "第10回資料の重要構文！メソッド全体なら`public synchronized void ...`、一部だけなら==`synchronized (this) { ... }`==のようにロック対象のオブジェクトをカッコ内に指定するよ！",
+      },
+      {
+        id: "pred-w2",
+        mode: "wildcard",
+        category: "スレッド",
+        qNum: "変化球 2",
+        question: "【未出題：Runnableインターフェース】Javaでは多重継承ができないため、別クラスを既に継承しているクラスをスレッド化したい時によく使う方法はどれか？",
+        code: `class MyTask extends JPanel [ 空欄 ] {
+    public void run() { ... }
+}`,
+        choices: [
+          { id: "a", text: "implements Runnable とし、new Thread(new MyTask()).start() で起動する" },
+          { id: "b", text: "extends JPanel, Thread と書いて両方継承する" },
+          { id: "c", text: "implements Thread と書く" },
+          { id: "d", text: "別クラスを継承したクラスはスレッド化できない" },
+        ],
+        correctId: "a",
+        explanation:
+          "Javaのクラス継承は1つだけ（単一継承）！だから既に`JPanel`等を継承している場合は==`implements Runnable`==を使い、`Thread`のコンストラクタに渡して`start()`するんだ！過去問は`extends Thread`ばかりだったので変化球で狙われるよ！",
+      },
+      {
+        id: "pred-w3",
+        mode: "wildcard",
+        category: "static・I/O・設計",
+        qNum: "変化球 3",
+        question: "【未出題：static変数の共有】次のコードを実行した時の出力結果を選べ。",
+        code: `class Counter {
+    static int total = 0;
+    int id;
+    Counter() {
+        total++;
+        id = total;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        Counter c1 = new Counter();
+        Counter c2 = new Counter();
+        System.out.println(c1.id + "," + c2.id + "," + Counter.total);
+    }
+}`,
+        choices: [
+          { id: "a", text: "1,2,2" },
+          { id: "b", text: "1,1,2" },
+          { id: "c", text: "2,2,2" },
+          { id: "d", text: "1,2,1" },
+        ],
+        correctId: "a",
+        explanation:
+          "`total`は`static`（共用ホワイトボード）なので、`c1`作成時に1、`c2`作成時に2へ増える！一方`id`は各インスタンス個人のメモ帳なので、`c1.id`は1のまま、`c2.id`は2！よって==`1,2,2`==になるよ！",
+      },
+      {
+        id: "pred-w4",
+        mode: "wildcard",
+        category: "static・I/O・設計",
+        qNum: "変化球 4",
+        question: "【未出題：ファイル書き込みI/O】第6回講義より：テキストファイルに1行ずつ書き出すために組み合わせて使う3つのストリームクラスはどれか？",
+        code: null,
+        choices: [
+          { id: "a", text: "PrintWriter / BufferedWriter / FileWriter" },
+          { id: "b", text: "BufferedReader / FileReader / Scanner" },
+          { id: "c", text: "SystemWriter / TextWriter / OutputFile" },
+          { id: "d", text: "FileWriter / StringBuilder / PrintStream" },
+        ],
+        correctId: "a",
+        explanation:
+          "第6回スライドのまとめから出題予想！書き込みは==`PrintWriter`（1行書き出し）→`BufferedWriter`（バッファ経由）→`FileWriter`（ファイルへ書き込む）==の3段重ね！読み込みは`BufferedReader`＋`FileReader`とセットで覚えよう！",
+      },
+      {
+        id: "pred-w5",
+        mode: "wildcard",
+        category: "static・I/O・設計",
+        qNum: "変化球 5",
+        question: "【未出題：例外処理 try-catch-finally】次のコードを実行した時の出力結果を選べ。",
+        code: `public class Main {
+    public static void main(String[] args) {
+        try {
+            int[] a = new int[2];
+            System.out.print("A");
+            a[5] = 10;
+            System.out.print("B");
+        } catch (ArrayIndexOutOfBoundsException e) {
+            System.out.print("C");
+        } finally {
+            System.out.print("D");
+        }
+        System.out.print("E");
+    }
+}`,
+        choices: [
+          { id: "a", text: "ACDE" },
+          { id: "b", text: "ABCDE" },
+          { id: "c", text: "ACD" },
+          { id: "d", text: "ACE" },
+        ],
+        correctId: "a",
+        explanation:
+          "`a[5] = 10`で配列の範囲外例外が発生した瞬間に`try`ブロックを飛び出し、`B`はスキップされる！その後`catch`で`C`、==例外の有無に関わらず必ず実行される `finally`==で`D`、最後に`E`が出て==`ACDE`==になるよ！",
+      },
+      {
+        id: "pred-w6",
+        mode: "wildcard",
+        category: "UML図",
+        qNum: "変化球 6",
+        question: "【未出題：UML多重度の読み方】第12回スライドより：UMLの多重度表記と意味の組み合わせで【誤っている】ものはどれか？",
+        code: null,
+        choices: [
+          { id: "a", text: "0..* ・・・ 1以上（少なくとも1つ必須）" },
+          { id: "b", text: "1..* ・・・ 1以上" },
+          { id: "c", text: "0..1 ・・・ 最小0、最大1（あってもなくてもよい）" },
+          { id: "d", text: "4 ・・・ ちょうど4個" },
+        ],
+        correctId: "a",
+        explanation:
+          "`*`は「上限なし（いくつでも）」を表すよ！だから==`0..*`は「0以上」==であって「1以上」ではない（1以上は`1..*`）！ひっかけ問題に気をつけよう。",
+      },
+      {
+        id: "pred-w7",
+        mode: "wildcard",
+        category: "UML図",
+        qNum: "変化球 7",
+        question: "【未出題：集約 vs コンポジション】UMLクラス図で「白抜きひし形（集約）」と「黒塗りひし形（コンポジション）」の違いとして正しいものはどれか？",
+        code: null,
+        choices: [
+          { id: "a", text: "コンポジションは全体が消滅すると部分も一緒に消滅する強い所有関係を表す" },
+          { id: "b", text: "集約は全体が消滅すると部分も同時に消滅する関係を表す" },
+          { id: "c", text: "コンポジションはインターフェースの実装関係を表す" },
+          { id: "d", text: "どちらも全く同じ意味で、好みで塗りつぶすだけ" },
+        ],
+        correctId: "a",
+        explanation:
+          "部活で例えると、『吹奏楽部と部員』は部が廃部になっても部員本人は生き続けるから==白抜き◇（【集約|しゅうやく】）==。『人間と心臓』のように全体が消えると部品も消える運命共同体が==黒塗り◆（【コンポジション|こんぽじしょん】）==だよ！",
+      },
+      {
+        id: "pred-w8",
+        mode: "wildcard",
+        category: "UML図",
+        qNum: "変化球 8",
+        question: "【未出題：UMLシーケンス図の記号】講義スライドのシーケンス図において、インスタンスを新規生成（`new`）する時に矢印に添えられる表記（ステレオタイプ）はどれか？",
+        code: null,
+        choices: [
+          { id: "a", text: "<<create>>" },
+          { id: "b", text: "<<extends>>" },
+          { id: "c", text: "<<static>>" },
+          { id: "d", text: "<<return>>" },
+        ],
+        correctId: "a",
+        explanation:
+          "講義のastah*画面のシーケンス図にも出ていたよ！新しくオブジェクトを生成するメッセージには==`<<create>>`==と書き、矢印の先端が新しいオブジェクトの箱そのものに向かうんだ。",
+      },
+      {
+        id: "pred-w9",
+        mode: "wildcard",
+        category: "継承・多態性",
+        qNum: "変化球 9",
+        question: "【未出題：抽象クラス abstract】次のコードでコンパイルエラーになる行はどれか？",
+        code: `abstract class Shape {
+    abstract double getArea();
+}
+class Circle extends Shape {
+    double r = 2.0;
+    double getArea() { return 3.14 * r * r; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Shape s1 = new Circle(); // ①
+        Shape s2 = new Shape();  // ②
+        System.out.println(s1.getArea()); // ③
+    }
+}`,
+        choices: [
+          { id: "a", text: "②（抽象クラスは直接 new でインスタンス化できない）" },
+          { id: "b", text: "①（抽象クラス型の変数にサブクラスは代入できない）" },
+          { id: "c", text: "③（抽象メソッドは呼び出せない）" },
+          { id: "d", text: "エラーになる行はない" },
+        ],
+        correctId: "a",
+        explanation:
+          "【抽象クラス|ちゅうしょうくらす】は「未完成の設計図」なので、==`new Shape()`と直接インスタンスを作る②はコンパイルエラー==！ただし、`Shape s1 = new Circle();`（①）のように==変数の型として使うのはOK==だよ！",
+      },
+      {
+        id: "pred-w10",
+        mode: "wildcard",
+        category: "static・I/O・設計",
+        qNum: "変化球 10",
+        question: "【未出題：ネットワーク通信】第12回講義より：JavaでTCP通信のサーバー側がクライアントからの接続を待ち受けるために使うクラスとメソッドはどれか？",
+        code: null,
+        choices: [
+          { id: "a", text: "ServerSocket クラスの accept() メソッド" },
+          { id: "b", text: "Socket クラスの waitClient() メソッド" },
+          { id: "c", text: "HttpClient クラスの listen() メソッド" },
+          { id: "d", text: "URLConnection クラスの start() メソッド" },
+        ],
+        correctId: "a",
+        explanation:
+          "第12回ネットワークの基本！サーバー側は==`ServerSocket`==を作成して==`accept()`==で接続が来るまで待機し、クライアント側は`new Socket(ホスト名, ポート番号)`で接続しにいくよ！",
+      },
+      {
+        id: "pred-w11",
+        mode: "wildcard",
+        category: "GUI(Swing)",
+        qNum: "変化球 11",
+        question: "【未出題：Swing描画とレイアウト】JPanelに図形や線を描画するためにオーバーライドするメソッドとして正しいものはどれか？",
+        code: `class DrawPanel extends JPanel {
+    @Override
+    protected void [ 空欄 ](Graphics g) {
+        super.paintComponent(g);
+        g.drawOval(10, 10, 50, 50);
+    }
+}`,
+        choices: [
+          { id: "a", text: "paintComponent" },
+          { id: "b", text: "drawGraphics" },
+          { id: "c", text: "actionPerformed" },
+          { id: "d", text: "renderPanel" },
+        ],
+        correctId: "a",
+        explanation:
+          "第12回の『図形の形や色を変える』演習でおなじみ！Swingの`JPanel`にカスタム図形を描くには==`paintComponent(Graphics g)`==をオーバーライドし、再描画を依頼する時は`repaint()`を呼ぶよ！",
+      },
+      {
+        id: "pred-w12",
+        mode: "wildcard",
+        category: "継承・多態性",
+        qNum: "変化球 12",
+        question: "【未出題：finalキーワード】クラスやメソッド、変数に `final` を付けた時の効果の組み合わせとして正しいものはどれか？",
+        code: null,
+        choices: [
+          { id: "a", text: "変数：値の再代入不可 ／ メソッド：オーバーライド不可 ／ クラス：継承不可" },
+          { id: "b", text: "変数：変更可能 ／ メソッド：最後に自動実行 ／ クラス：抽象化" },
+          { id: "c", text: "変数：全インスタンス共有 ／ メソッド：同期実行 ／ クラス：公開" },
+          { id: "d", text: "finally ブロックの短縮形で、例外処理にのみ使う" },
+        ],
+        correctId: "a",
+        explanation:
+          "`final`は「これが最終決定！もう変えさせない！」という意味だよ。だから==変数なら定数化、メソッドならオーバーライド禁止、クラスなら継承禁止==！`finally`（例外処理）との混同に注意！",
+      },
+    ];
+
+    /* ============================================================
+       11. 配列シャッフル関数（Fisher-Yates）
+       ============================================================ */
+    const shuffleArray = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    /* ============================================================
+       12. クイズ実行コンポーネント（ランダム選択肢・緑/赤判定・アニメ解説展開）
+       ============================================================ */
+    const QuizRunner = ({ questions, title, subtitle, onBack, solvedMap, onRecordResult }) => {
+      // 各問題の選択肢をセッション開始時にランダム化
+      const preparedQuestions = useMemo(() => {
+        return questions.map((q) => ({
+          ...q,
+          shuffledChoices: shuffleArray(q.choices),
+        }));
+      }, [questions]);
+
+      const [idx, setIdx] = useState(0);
+      const [selectedId, setSelectedId] = useState(null);
+      const [results, setResults] = useState([]); // { qId, isCorrect }
+      const [finished, setFinished] = useState(false);
+
+      const currentQ = preparedQuestions[idx];
+
+      const handleSelect = (choiceId) => {
+        if (selectedId !== null) return;
+        setSelectedId(choiceId);
+        const isCorrect = choiceId === currentQ.correctId;
+        setResults((prev) => [...prev, { qId: currentQ.id, isCorrect }]);
+        onRecordResult(currentQ.id, isCorrect);
+      };
+
+      const handleNext = () => {
+        if (idx + 1 < preparedQuestions.length) {
+          setIdx(idx + 1);
+          setSelectedId(null);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          setFinished(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
+
+      const handleRetryWrong = () => {
+        const wrongIds = new Set(results.filter((r) => !r.isCorrect).map((r) => r.qId));
+        const wrongQs = questions.filter((q) => wrongIds.has(q.id));
+        if (wrongQs.length === 0) return;
+        // 再スタート（親に戻さず内部でリトライ）
+        setIdx(0);
+        setSelectedId(null);
+        setResults([]);
+        setFinished(false);
+      };
+
+      const correctCount = results.filter((r) => r.isCorrect).length;
+      const accuracy = results.length ? Math.round((correctCount / results.length) * 100) : 0;
+
+      // 終了画面
+      if (finished) {
+        const wrongCount = results.length - correctCount;
+        return (
+          <div className="page-enter space-y-5 pb-8">
+            <div className="glass-strong rounded-3xl p-6 text-center">
+              <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center shadow-lg">
+                <Icons.Award className="w-9 h-9" />
+              </div>
+              <span className="text-xs font-bold text-indigo-600">{title} 完了！</span>
+              <h2 className="text-2xl font-black tracking-tight text-slate-800 mt-1">
+                {accuracy >= 90 ? "完璧！試験本番も無双できる！" : accuracy >= 70 ? "ナイス！あと少しで満点圏内！" : "伸びしろ抜群！解説を復習しよう！"}
+              </h2>
+
+              <div className="my-5 flex items-center justify-center gap-6">
+                <div>
+                  <div className="text-4xl font-black text-indigo-600">{accuracy}%</div>
+                  <div className="text-xs font-bold text-slate-500">正答率</div>
+                </div>
+                <div className="h-10 w-px bg-slate-200"></div>
+                <div>
+                  <div className="text-4xl font-black text-emerald-600">
+                    {correctCount}<span className="text-lg text-slate-400">/{results.length}</span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-500">正解数</div>
+                </div>
+              </div>
+
+              {/* 問題別ドット */}
+              <div className="flex flex-wrap justify-center gap-1.5 mb-6">
+                {results.map((r, i) => (
+                  <span
+                    key={i}
+                    className={`w-7 h-7 rounded-xl text-xs font-bold flex items-center justify-center ${
+                      r.isCorrect ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                ))}
+              </div>
+
+              <div className="space-y-2.5">
+                {wrongCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const wrongIds = new Set(results.filter((r) => !r.isCorrect).map((r) => r.qId));
+                      const wrongList = questions.filter((q) => wrongIds.has(q.id));
+                      onBack(wrongList);
+                    }}
+                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2"
+                  >
+                    <Icons.RotateCcw className="w-4 h-4" />
+                    間違えた {wrongCount} 問だけリベンジ！
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onBack(null)}
+                  className="w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-bold shadow-md active:scale-[0.98] transition"
+                >
+                  一覧に戻る
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      if (!currentQ) return null;
+
+      const isAnswered = selectedId !== null;
+      const isCorrect = selectedId === currentQ.correctId;
+      const progressPct = ((idx + (isAnswered ? 1 : 0)) / preparedQuestions.length) * 100;
+
+      return (
+        <div className="page-enter space-y-4 pb-8">
+          {/* 進捗バー */}
+          <div className="glass rounded-2xl px-4 py-3">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+              <span>{currentQ.setName || subtitle} ・ {currentQ.qNum}</span>
+              <span className="text-indigo-600 font-black">
+                {idx + 1} / {preparedQuestions.length}
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+
+          {/* 問題カード */}
+          <div className="glass-strong rounded-3xl p-5">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-100 text-indigo-700">
+                {currentQ.category}
+              </span>
+              {solvedMap[currentQ.id] === true && (
+                <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                  前回正解済
+                </span>
+              )}
+            </div>
+
+            <h3 className="text-[15px] font-bold text-slate-800 leading-relaxed mb-3">
+              <RichText text={currentQ.question} />
+            </h3>
+
+            {currentQ.show2024Uml && <Exam2024UmlDiagram />}
+
+            {currentQ.code && (
+              <pre className="code-scroll p-3.5 rounded-2xl bg-slate-900 text-slate-100 text-[12px] leading-relaxed overflow-x-auto mb-4 shadow-inner">
+                <code>{currentQ.code}</code>
+              </pre>
+            )}
+
+            {/* 選択肢（ランダム配置・正解は緑・不正解は赤） */}
+            <div className="space-y-2.5">
+              {currentQ.shuffledChoices.map((choice, cIdx) => {
+                const labels = ["A", "B", "C", "D"];
+                const isThisSelected = selectedId === choice.id;
+                const isThisCorrect = choice.id === currentQ.correctId;
+
+                let btnStyle = "bg-white/85 border-slate-200/90 text-slate-800 hover:border-indigo-300";
+                let badgeStyle = "bg-slate-100 text-slate-600";
+
+                if (isAnswered) {
+                  if (isThisCorrect) {
+                    btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-400/50";
+                    badgeStyle = "bg-emerald-500 text-white";
+                  } else if (isThisSelected && !isThisCorrect) {
+                    btnStyle = "bg-rose-50 border-rose-500 text-rose-950 ring-2 ring-rose-400/50";
+                    badgeStyle = "bg-rose-500 text-white";
+                  } else {
+                    btnStyle = "bg-white/45 border-slate-200/50 text-slate-400 opacity-70";
+                    badgeStyle = "bg-slate-100 text-slate-400";
+                  }
+                }
+
+                return (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    disabled={isAnswered}
+                    onClick={() => handleSelect(choice.id)}
+                    className={`w-full p-3.5 rounded-2xl border-2 text-left transition-all flex items-center gap-3 active:scale-[0.99] ${btnStyle}`}
+                  >
+                    <span className={`flex-shrink-0 w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center ${badgeStyle}`}>
+                      {labels[cIdx]}
+                    </span>
+                    <div className="flex-1 min-w-0 text-sm font-bold leading-snug">
+                      {choice.uml && (
+                        <div className="mb-1.5 bg-white/90 inline-block px-2 py-1 rounded-xl border border-slate-200">
+                          <UmlArrowSvg type={choice.uml} vertical={Boolean(choice.vertical)} />
+                        </div>
+                      )}
+                      <div className="break-words">{choice.text}</div>
+                    </div>
+                    {isAnswered && isThisCorrect && (
+                      <Icons.CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0" />
+                    )}
+                    {isAnswered && isThisSelected && !isThisCorrect && (
+                      <Icons.XCircle className="w-5 h-5 text-rose-600 flex-shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 解答後の詳細解説（アニメーション展開） */}
+          {isAnswered && (
+            <div
+              className={`rounded-3xl p-5 border-2 shadow-lg animate-expand ${
+                isCorrect
+                  ? "bg-emerald-50/90 border-emerald-300"
+                  : "bg-rose-50/90 border-rose-300"
+              }`}
+              style={{ backdropFilter: "blur(16px)" }}
+            >
+              <div className="flex items-center gap-2 mb-2.5">
+                {isCorrect ? (
+                  <Icons.CheckCircle className="w-6 h-6 text-emerald-600" />
+                ) : (
+                  <Icons.XCircle className="w-6 h-6 text-rose-600" />
+                )}
+                <h4 className={`text-lg font-black tracking-tight ${isCorrect ? "text-emerald-800" : "text-rose-800"}`}>
+                  {isCorrect ? "正解！ナイス理解！" : "おしい！ここを押さえれば本番OK！"}
+                </h4>
+              </div>
+
+              <div className="text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-white/75 rounded-2xl p-4 border border-white">
+                <RichText text={currentQ.explanation} />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNext}
+                className="mt-4 w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2"
+              >
+                {idx + 1 < preparedQuestions.length ? "次の問題へ進む" : "結果を見る"}
+                <Icons.ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    /* ============================================================
+       13. メインアプリ（3タブ構成：復習 / 過去問 / 予想問題）
+       ============================================================ */
+    function App() {
+      // タブ: 'review' | 'past' | 'predict'
+      const [activeTab, setActiveTab] = useState("review");
+
+      // 復習モード：詳細チャプター表示
+      const [selectedChapter, setSelectedChapter] = useState(null);
+
+      // 過去問モード：フィルター
+      const [pastSetFilter, setPastSetFilter] = useState("all"); // 'all' | '2024' | 'training'
+      const [pastCatFilter, setPastCatFilter] = useState("すべて");
+
+      // 予想問題モード：セグメンテッドコントロール ('classic' | 'wildcard')
+      const [predictSegment, setPredictSegment] = useState("classic");
+      const [predictCatFilter, setPredictCatFilter] = useState("すべて");
+
+      // 進行中のクイズセッション
+      const [quizSession, setQuizSession] = useState(null);
+      // { questions, title, subtitle }
+
+      // 解答履歴（localStorage保存、安全ガード付き）
+      const [solvedMap, setSolvedMap] = useState(() => {
+        try {
+          const raw = localStorage.getItem("oop_exam_mastery_v1");
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      });
+
+      const recordResult = (qId, isCorrect) => {
+        setSolvedMap((prev) => {
+          const next = { ...prev, [qId]: isCorrect };
+          try {
+            localStorage.setItem("oop_exam_mastery_v1", JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      };
+
+      const totalQuestionsCount = PAST_EXAM_QUESTIONS.length + PREDICTION_QUESTIONS.length;
+      const masteredCount = Object.values(solvedMap).filter(Boolean).length;
+      const overallPct = Math.round((masteredCount / totalQuestionsCount) * 100);
+
+      // 戻るボタン判定
+      const canGoBack = Boolean(quizSession || (activeTab === "review" && selectedChapter));
+
+      const handleBack = () => {
+        if (quizSession) {
+          setQuizSession(null);
+        } else if (selectedChapter) {
+          setSelectedChapter(null);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const switchTab = (tab) => {
+        setActiveTab(tab);
+        setQuizSession(null);
+        setSelectedChapter(null);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      // 過去問フィルター結果
+      const pastCategories = ["すべて", "継承・多態性", "スレッド", "GUI(Swing)", "参照・instanceof", "UML図", "static・I/O・設計"];
+      const filteredPastQuestions = useMemo(() => {
+        return PAST_EXAM_QUESTIONS.filter((q) => {
+          const matchSet = pastSetFilter === "all" || q.set === pastSetFilter;
+          const matchCat = pastCatFilter === "すべて" || q.category === pastCatFilter;
+          return matchSet && matchCat;
+        });
+      }, [pastSetFilter, pastCatFilter]);
+
+      // 予想問題フィルター結果
+      const currentPredictPool = useMemo(
+        () => PREDICTION_QUESTIONS.filter((q) => q.mode === predictSegment),
+        [predictSegment]
+      );
+      const predictCategories = useMemo(() => {
+        const cats = Array.from(new Set(currentPredictPool.map((q) => q.category)));
+        return ["すべて", ...cats];
+      }, [currentPredictPool]);
+
+      const filteredPredictQuestions = useMemo(() => {
+        return currentPredictPool.filter(
+          (q) => predictCatFilter === "すべて" || q.category === predictCatFilter
+        );
+      }, [currentPredictPool, predictCatFilter]);
+
+      // セグメント切替時にカテゴリをリセット
+      const handleSegmentChange = (seg) => {
+        setPredictSegment(seg);
+        setPredictCatFilter("すべて");
+      };
+
+      // ヘッダータイトル計算
+      const headerTitle = quizSession
+        ? quizSession.title
+        : activeTab === "review"
+        ? selectedChapter
+          ? selectedChapter.title
+          : "復習ガイド"
+        : activeTab === "past"
+        ? "過去問演習"
+        : "予想問題チャレンジ";
+
+      return (
+        <div className="min-h-screen flex flex-col max-w-xl mx-auto">
+          {/* トップ固定ヘッダー（スマホアプリ風・戻るボタン付き） */}
+          <header className="sticky top-0 z-30 px-4 pt-3 pb-2">
+            <div className="glass-strong rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {canGoBack ? (
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="flex items-center gap-1 pl-1.5 pr-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 active:scale-95 transition"
+                  >
+                    <Icons.ChevronLeft className="w-4 h-4" />
+                    戻る
+                  </button>
+                ) : (
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+                    <Icons.Cpu className="w-4 h-4" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold text-indigo-600/80 leading-none">
+                    オブジェクト指向設計論 期末対策
+                  </div>
+                  <h1 className="text-base font-black tracking-tight text-slate-800 truncate leading-tight mt-0.5">
+                    {headerTitle}
+                  </h1>
+                </div>
+              </div>
+
+              {/* マスター進捗バッジ */}
+              <div className="flex-shrink-0 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200/80 text-right">
+                <div className="text-[9px] font-bold text-emerald-700 leading-none">習得率</div>
+                <div className="text-xs font-black text-emerald-700 leading-tight">
+                  {masteredCount}/{totalQuestionsCount} ({overallPct}%)
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* メインコンテンツ領域 */}
+          <main className="flex-1 px-4 pt-2 pb-28">
+            {/* クイズ実行中ならQuizRunnerを表示 */}
+            {quizSession ? (
+              <QuizRunner
+                questions={quizSession.questions}
+                title={quizSession.title}
+                subtitle={quizSession.subtitle}
+                solvedMap={solvedMap}
+                onRecordResult={recordResult}
+                onBack={(retryList) => {
+                  if (retryList && retryList.length > 0) {
+                    setQuizSession({
+                      ...quizSession,
+                      questions: retryList,
+                      title: `${quizSession.title}（復習）`,
+                    });
+                  } else {
+                    setQuizSession(null);
+                  }
+                }}
+              />
+            ) : (
+              <>
+                {/* ==================== タブ1：復習モード ==================== */}
+                {activeTab === "review" && !selectedChapter && (
+                  <div className="page-enter space-y-4">
+                    {/* ウェルカム＆傾向分析バナー */}
+                    <div className="glass-strong rounded-3xl p-5">
+                      <div className="flex items-center gap-2 text-indigo-600 text-xs font-bold mb-1">
+                        <Icons.Flame className="w-4 h-4" />
+                        過去問分析から逆算した最短攻略ルート
+                      </div>
+                      <h2 className="text-xl font-black tracking-tight text-slate-800 leading-snug mb-2">
+                        丸暗記ゼロ！身近な例え＆シミュレーターで一発理解
+                      </h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        期末テストでは==継承・スレッド・Swing・参照型・UMLクラス図==が毎年ド真ん中で出題されるよ。各章のミニ・シミュレーターを触りながら「なぜそう動くか」を体感しよう！
+                      </p>
+                    </div>
+
+                    {/* チャプター一覧 */}
+                    <div className="space-y-3">
+                      {REVIEW_CHAPTERS.map((ch, idx) => {
+                        const IconComp = Icons[ch.icon] || Icons.BookOpen;
+                        return (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedChapter(ch);
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }}
+                            className="w-full glass rounded-3xl p-4 text-left flex items-center gap-3.5 hover:bg-white/80 active:scale-[0.99] transition"
+                          >
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500/90 to-purple-500/90 text-white flex items-center justify-center shadow-md flex-shrink-0">
+                              <IconComp className="w-6 h-6" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${ch.badgeColor}`}>
+                                  {ch.badge}
+                                </span>
+                                {ch.simulator && (
+                                  <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800">
+                                    シミュレーター付
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="text-[15px] font-black tracking-tight text-slate-800 leading-snug">
+                                {idx + 1}. {ch.title}
+                              </h3>
+                              <p className="text-xs text-slate-500 truncate mt-0.5">{ch.subtitle}</p>
+                            </div>
+                            <Icons.ChevronRight className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 復習モード：チャプター詳細画面 */}
+                {activeTab === "review" && selectedChapter && (
+                  <div className="page-enter space-y-4">
+                    {/* 身近な例えカード */}
+                    <div className="glass-strong rounded-3xl p-5 border-l-4 border-l-indigo-500">
+                      <span className="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-bold mb-2">
+                        身近な例えでイメージ！
+                      </span>
+                      <h2 className="text-lg font-black tracking-tight text-slate-800 mb-2">
+                        {selectedChapter.analogyTitle}
+                      </h2>
+                      <p className="text-sm text-slate-700 leading-relaxed">
+                        <RichText text={selectedChapter.analogyText} />
+                      </p>
+                    </div>
+
+                    {/* ミニ・シミュレーター（該当章に埋め込み） */}
+                    {selectedChapter.simulator === "thread" && <ThreadSimulator />}
+                    {selectedChapter.simulator === "reference" && <ReferenceSimulator />}
+                    {selectedChapter.simulator === "uml" && <UmlSimulator />}
+
+                    {/* 重要ポイント解説 */}
+                    <div className="space-y-3">
+                      {selectedChapter.points.map((pt, i) => (
+                        <div key={i} className="glass rounded-3xl p-4">
+                          <h3 className="text-sm font-black tracking-tight text-indigo-700 flex items-center gap-2 mb-1.5">
+                            <span className="w-5 h-5 rounded-lg bg-indigo-600 text-white text-xs flex items-center justify-center flex-shrink-0">
+                              {i + 1}
+                            </span>
+                            {pt.heading}
+                          </h3>
+                          <p className="text-sm text-slate-700 leading-relaxed">
+                            <RichText text={pt.body} />
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* アコーディオン式 TipBox */}
+                    <div>
+                      {selectedChapter.tips.map((tip, i) => (
+                        <TipBox key={i} title={tip.title} content={tip.content} />
+                      ))}
+                    </div>
+
+                    {/* 関連する過去問へジャンプボタン */}
+                    <button
+                      type="button"
+                      onClick={() => switchTab("past")}
+                      className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2"
+                    >
+                      <Icons.FileText className="w-4 h-4" />
+                      過去問タブで実戦演習する！
+                    </button>
+                  </div>
+                )}
+
+                {/* ==================== タブ2：過去問モード ==================== */}
+                {activeTab === "past" && (
+                  <div className="page-enter space-y-4">
+                    {/* 過去問分析カード */}
+                    <div className="glass-strong rounded-3xl p-5">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">
+                          過去問完全マスター（全{PAST_EXAM_QUESTIONS.length}問）
+                        </span>
+                        <span className="text-xs font-bold text-slate-500">選択肢は毎回ランダム</span>
+                      </div>
+                      <h2 className="text-lg font-black tracking-tight text-slate-800 mb-1.5">
+                        2セットの過去問を年代・カテゴリー別に攻略！
+                      </h2>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        <RichText text="資料の==2024年度期末本試験（問題1〜4全小問）==を完全収録し、さらに講義スライドの定番出題形式をまとめた==過去問トレーニング②==の計2回分で万全に仕上げよう！" />
+                      </p>
+
+                      {/* 2セット選択ボタン */}
+                      <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 rounded-2xl bg-slate-200/60">
+                        {[
+                          { id: "all", label: "すべて(22)" },
+                          { id: "2024", label: "2024年度(12)" },
+                          { id: "training", label: "第2セット(10)" },
+                        ].map((s) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => setPastSetFilter(s.id)}
+                            className={`py-2 px-2 rounded-xl text-xs font-bold transition ${
+                              pastSetFilter === s.id
+                                ? "bg-white text-indigo-700 shadow-sm"
+                                : "text-slate-600 hover:text-slate-800"
+                            }`}
+                          >
+                            {s.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* カテゴリーフィルター */}
+                      <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 code-scroll">
+                        {pastCategories.map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setPastCatFilter(cat)}
+                            className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                              pastCatFilter === cat
+                                ? "bg-indigo-600 text-white shadow-sm"
+                                : "bg-white/75 text-slate-600 border border-slate-200/80"
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* 演習スタートボタン */}
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          disabled={filteredPastQuestions.length === 0}
+                          onClick={() =>
+                            setQuizSession({
+                              questions: filteredPastQuestions,
+                              title: pastSetFilter === "2024" ? "2024年度 本試験" : pastSetFilter === "training" ? "過去問トレーニング②" : "過去問演習",
+                              subtitle: pastCatFilter,
+                            })
+                          }
+                          className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 disabled:opacity-40 text-white font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2"
+                        >
+                          <Icons.Play className="w-4 h-4" />
+                          絞り込んだ {filteredPastQuestions.length} 問を解く
+                        </button>
+                        <button
+                          type="button"
+                          disabled={filteredPastQuestions.length === 0}
+                          onClick={() =>
+                            setQuizSession({
+                              questions: shuffleArray(filteredPastQuestions),
+                              title: "過去問シャッフル",
+                              subtitle: `${filteredPastQuestions.length}問ランダム`,
+                            })
+                          }
+                          className="px-4 py-3.5 rounded-2xl bg-white/90 border border-indigo-200 text-indigo-700 font-bold shadow-sm active:scale-[0.98] transition flex items-center justify-center"
+                          title="出題順もランダムで開始"
+                        >
+                          <Icons.Shuffle className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 問題リスト（1問ずつ指定して解くことも可能） */}
+                    <div className="space-y-2.5">
+                      <div className="text-xs font-bold text-slate-500 px-1">
+                        収録問題一覧（タップでその問題からスタート）
+                      </div>
+                      {filteredPastQuestions.map((q) => {
+                        const status = solvedMap[q.id];
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() =>
+                              setQuizSession({
+                                questions: [q],
+                                title: `${q.setName} ${q.qNum}`,
+                                subtitle: q.category,
+                              })
+                            }
+                            className="w-full glass rounded-2xl p-3.5 text-left flex items-center gap-3 active:scale-[0.99] transition"
+                          >
+                            <span
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                                status === true
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : status === false
+                                  ? "bg-rose-100 text-rose-700"
+                                  : "bg-slate-100 text-slate-400"
+                              }`}
+                            >
+                              {status === true ? (
+                                <Icons.Check className="w-4 h-4" />
+                              ) : status === false ? (
+                                <Icons.XCircle className="w-4 h-4" />
+                              ) : (
+                                <Icons.FileText className="w-4 h-4" />
+                              )}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                                  {q.setName}
+                                </span>
+                                <span className="text-[10px] font-bold text-slate-500">{q.qNum}</span>
+                                <span className="text-[10px] font-bold text-purple-600">・{q.category}</span>
+                              </div>
+                              <p className="text-xs font-bold text-slate-700 truncate mt-1">{q.question}</p>
+                            </div>
+                            <Icons.ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* ==================== タブ3：予想問題モード（セグメンテッドコントロール） ==================== */}
+                {activeTab === "predict" && (
+                  <div className="page-enter space-y-4">
+                    {/* セグメンテッドコントロール */}
+                    <div className="glass-strong rounded-3xl p-4">
+                      <div className="text-xs font-bold text-slate-500 mb-2 text-center">
+                        出題傾向モードを切り替えよう
+                      </div>
+
+                      {/* iOS風セグメンテッドコントロール */}
+                      <div className="relative grid grid-cols-2 p-1 rounded-2xl bg-slate-200/75">
+                        <div
+                          className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-xl bg-white shadow-md transition-all duration-300 ease-out ${
+                            predictSegment === "classic" ? "left-1" : "left-[calc(50%+2px)]"
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSegmentChange("classic")}
+                          className={`relative z-10 py-2.5 px-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
+                            predictSegment === "classic" ? "text-indigo-700" : "text-slate-500"
+                          }`}
+                        >
+                          <Icons.Flame className="w-4 h-4" />
+                          例年通り・王道(12)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSegmentChange("wildcard")}
+                          className={`relative z-10 py-2.5 px-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
+                            predictSegment === "wildcard" ? "text-purple-700" : "text-slate-500"
+                          }`}
+                        >
+                          <Icons.Zap className="w-4 h-4" />
+                          変化球・未出題(12)
+                        </button>
+                      </div>
+
+                      {/* セグメント別説明 */}
+                      <div className="mt-4 p-3.5 rounded-2xl bg-white/75 border border-white">
+                        {predictSegment === "classic" ? (
+                          <>
+                            <div className="text-xs font-black text-indigo-700 mb-1">
+                              王道パターン（過去問と同傾向の的中狙い！）
+                            </div>
+                            <p className="text-xs text-slate-600 leading-relaxed">
+                              <RichText text="2024年度の出題構造（==コード実行結果・継承空欄・Threadタイムライン・Swingリスナー・equals/instanceof・UMLクラス図==）を忠実に再現し、よくある引っかけを追加した12問！" />
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <div className="text-xs font-black text-purple-700 mb-1">
+                              変化球パターン（過去問で漏れた全講義範囲！）
+                            </div>
+                            <p className="text-xs text-slate-600 leading-relaxed">
+                              <RichText text="もし今年傾向が変わっても満点を取るための対策！==synchronized・Runnable・static・ファイルI/O・例外処理・UML多重度＆コンポジション・シーケンス図・abstract・Socket通信・paintComponent==を完全網羅した12問！" />
+                            </p>
+                          </>
+                        )}
+                      </div>
+
+                      {/* カテゴリー絞り込み */}
+                      <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 code-scroll">
+                        {predictCategories.map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setPredictCatFilter(cat)}
+                            className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                              predictCatFilter === cat
+                                ? predictSegment === "classic"
+                                  ? "bg-indigo-600 text-white"
+                                  : "bg-purple-600 text-white"
+                                : "bg-white/75 text-slate-600 border border-slate-200/80"
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* スタートボタン */}
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQuizSession({
+                              questions: filteredPredictQuestions,
+                              title: predictSegment === "classic" ? "王道予想テスト" : "変化球予想テスト",
+                              subtitle: predictCatFilter,
+                            })
+                          }
+                          className={`flex-1 py-3.5 rounded-2xl text-white font-bold shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2 ${
+                            predictSegment === "classic"
+                              ? "bg-gradient-to-r from-indigo-600 to-sky-500"
+                              : "bg-gradient-to-r from-purple-600 to-pink-500"
+                          }`}
+                        >
+                          <Icons.Sparkles className="w-4 h-4" />
+                          全 {filteredPredictQuestions.length} 問にチャレンジ！
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setQuizSession({
+                              questions: shuffleArray(filteredPredictQuestions),
+                              title: "予想問題シャッフル",
+                              subtitle: `${filteredPredictQuestions.length}問ランダム`,
+                            })
+                          }
+                          className="px-4 py-3.5 rounded-2xl bg-white/90 border border-purple-200 text-purple-700 font-bold shadow-sm active:scale-[0.98] transition"
+                          title="ランダム順でスタート"
+                        >
+                          <Icons.Shuffle className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 予想問題リスト */}
+                    <div className="space-y-2.5">
+                      {filteredPredictQuestions.map((q) => {
+                        const status = solvedMap[q.id];
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() =>
+                              setQuizSession({
+                                questions: [q],
+                                title: q.qNum,
+                                subtitle: q.category,
+                              })
+                            }
+                            className="w-full glass rounded-2xl p-3.5 text-left flex items-center gap-3 active:scale-[0.99] transition"
+                          >
+                            <span
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                                status === true
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : status === false
+                                  ? "bg-rose-100 text-rose-700"
+                                  : predictSegment === "classic"
+                                  ? "bg-indigo-50 text-indigo-500"
+                                  : "bg-purple-50 text-purple-500"
+                              }`}
+                            >
+                              {status === true ? (
+                                <Icons.Check className="w-4 h-4" />
+                              ) : status === false ? (
+                                <Icons.XCircle className="w-4 h-4" />
+                              ) : (
+                                <Icons.Sparkles className="w-4 h-4" />
+                              )}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                                    predictSegment === "classic"
+                                      ? "bg-indigo-50 text-indigo-700"
+                                      : "bg-purple-50 text-purple-700"
+                                  }`}
+                                >
+                                  {q.qNum}
+                                </span>
+                                <span className="text-[10px] font-bold text-slate-500">{q.category}</span>
+                              </div>
+                              <p className="text-xs font-bold text-slate-700 truncate mt-1">{q.question}</p>
+                            </div>
+                            <Icons.ChevronRight className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </main>
+
+          {/* 下部固定タブバー（復習 / 過去問 / 予想問題） */}
+          <nav className="fixed bottom-0 left-0 right-0 z-30 px-4 pb-3 pt-1 pointer-events-none">
+            <div className="max-w-xl mx-auto glass-strong rounded-3xl p-1.5 grid grid-cols-3 gap-1 pointer-events-auto shadow-xl">
+              {[
+                { id: "review", label: "復習", icon: Icons.BookOpen },
+                { id: "past", label: "過去問", icon: Icons.FileText },
+                { id: "predict", label: "予想問題", icon: Icons.Sparkles },
+              ].map((tab) => {
+                const isActive = activeTab === tab.id;
+                const TabIcon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => switchTab(tab.id)}
+                    className={`py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 ${
+                      isActive
+                        ? "bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md"
+                        : "text-slate-500 hover:text-slate-800 hover:bg-white/50"
+                    }`}
+                  >
+                    <TabIcon className="w-5 h-5" />
+                    <span className="text-[11px] font-black tracking-tight">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
